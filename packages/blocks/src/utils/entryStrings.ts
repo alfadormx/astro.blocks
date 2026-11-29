@@ -12,6 +12,7 @@ const en = {
   tags: 'Tags',
   results: 'Results',
   gallery: 'Project gallery',
+  onThisPage: 'On this page',
 };
 
 export type EntryStrings = typeof en;
@@ -32,6 +33,7 @@ const STRINGS: Record<string, EntryStrings> = {
     tags: 'Etiquetas',
     results: 'Resultados',
     gallery: 'Galería del proyecto',
+    onThisPage: 'En esta página',
   },
 };
 

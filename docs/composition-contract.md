@@ -153,9 +153,11 @@ mergeConfigs<ThemeToggleProps>(
 - Internal defaults may only use utilities a consumer can cancel with a same-group counter-utility (`shadow-none`, `p-0`, `rounded-none`).
 - Defaults never use `!important`.
 - **A default a consumer replaces with another utility group is dropped, not merged.** Hero's `bg-base/60` overlay applies only while `container.background.overlayClass` is unset, because a gradient (`bg-linear-*`) cannot cancel a background colour. Setting the field, even to `''`, replaces the default.
-- **Positioning flags add cancellable internal defaults** placed before the consumer class (Tabs `tabList.sticky` → `sticky top-(--scroll-padding-top,0px) z-10 bg-background`). A sticky offset reads Header's `--scroll-padding-top` with a `0px` fallback and never writes it. Inside a nested scroll box under a page-level sticky Header, the consumer cancels the offset with `top-0`.
+- **Positioning flags add cancellable internal defaults** placed before the consumer class (Tabs `tabList.sticky` → `sticky top-(--scroll-padding-top,0px) z-10 bg-background`). A sticky offset reads Header's `--scroll-padding-top` with a `0px` fallback and never writes it. Inside a nested scroll box under a page-level sticky Header, the consumer cancels the offset with `top-0`. A sticky box taller than the viewport caps its height at the viewport minus the offset (`max-h-[calc(100dvh-var(--scroll-padding-top,0px))] overflow-y-auto`) and scrolls on its own (Toc `sticky`).
 - **Every class a stylesheet or a script selects is a hook, and must be `data-*`.** Dead hooks are deleted.
 - Script and CSS state lives in `data-*` attributes or the `hidden` attribute, never in a Tailwind utility inside a class string a consumer can merge into.
+- **Runtime state a script writes** is a `data-*` attribute plus its ARIA counterpart (Toc: `data-active` + `aria-current="location"`; ContentCarousel indicators: `aria-selected`).
+- Defaults style that state through a `data-*:` or `aria-*:` variant in the cancellable internal class string, so a consumer overrides it with the same variant (`linkClass: 'data-active:text-normal'`).
 - State that consumer classes must not affect goes on a skeleton wrapper the consumer class can't reach.
 
 Named exceptions that stay classes:

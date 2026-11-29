@@ -1,0 +1,37 @@
+---
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
+import Headline from '@alfadormx/blocks/primitives/Headline.astro';
+---
+
+<div class="grid gap-8 md:grid-cols-[3fr_1fr]">
+  <article id="toc-scan-article">
+    <Headline title="Installing" anchorId="installing" class="mt-0 mb-2" titleClass="text-2xl" />
+    <p>Add the package to your site and register the integration in your Astro config.</p>
+    <Headline
+      title="From the registry"
+      htmlTag="h3"
+      anchorId="from-the-registry"
+      class="mt-4 mb-2"
+      titleClass="text-xl"
+    />
+    <p>Install it with your package manager like any other dependency.</p>
+    <Headline title="No id, not listed" htmlTag="h3" class="mt-4 mb-2" titleClass="text-xl" />
+    <p>This heading has no id, so the Toc can't link to it and leaves it out.</p>
+    <Headline title="Configuring" anchorId="configuring" class="mt-6 mb-2" titleClass="text-2xl" />
+    <p>Site settings live in one YAML file, read through a virtual module.</p>
+  </article>
+  <Toc
+    scope="#toc-scan-article"
+    headline={{ title: 'On this page', class: 'mt-0 mb-3', titleClass: 'text-lg' }}
+  />
+</div>
+<Headline
+  title="Outside the scope"
+  anchorId="outside-scope"
+  htmlTag="h3"
+  class="mt-6 mb-0"
+  titleClass="text-xl"
+/>
+<p class="mt-2">
+  This heading sits outside the Toc's <code>scope</code>, so it isn't listed.
+</p>

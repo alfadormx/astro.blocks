@@ -52,7 +52,7 @@ for (const base of localePaths) {
     for (const id of ['services', 'about', 'reviews', 'visit']) {
       await page.locator('[data-header] nav').first().locator(`a[href="${home}#${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`${home}#${id}$`));
-      await expect(page.locator(`[data-headline]:has([id="${id}"])`)).toBeInViewport();
+      await expect(page.locator(`[data-headline][id="${id}"]`)).toBeInViewport();
     }
   });
 

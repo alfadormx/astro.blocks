@@ -1,0 +1,56 @@
+---
+title: Toc
+description: Table of contents built from the page's headings, with optional sticky positioning and scroll tracking.
+section: composite
+order: 30
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import MarkdownHeadings from '~/examples/composite/Toc/markdown-headings.astro';
+import markdownHeadingsSource from '~/examples/composite/Toc/markdown-headings.astro?raw';
+import BrowserScan from '~/examples/composite/Toc/browser-scan.astro';
+import browserScanSource from '~/examples/composite/Toc/browser-scan.astro?raw';
+import StickySidebar from '~/examples/composite/Toc/sticky-sidebar.astro';
+import stickySidebarSource from '~/examples/composite/Toc/sticky-sidebar.astro?raw';
+import NoTracking from '~/examples/composite/Toc/no-tracking.astro';
+import noTrackingSource from '~/examples/composite/Toc/no-tracking.astro?raw';
+
+## Markdown headings
+
+On a collection entry page, `renderEntry()` returns `headings`. Pass them to Toc to render the list on the server. This example passes a literal array in the same shape, listing this page's own sections. The `depth: 1` entry is the page title; the default range, `minDepth: 2` to `maxDepth: 3`, leaves it out. The entries are an ordered list (`<ol>`) shown without numbers; add `listClass: 'list-decimal'` to number them.
+
+<Example name="markdown-headings" source={markdownHeadingsSource}>
+  <MarkdownHeadings />
+</Example>
+
+## Browser scan
+
+Without `headings`, the Toc reads the headings inside `scope` (a CSS selector, `main` by default) once the page loads. A heading is listed only if it, or the Headline wrapper around it, has an id: set `anchorId` on a Headline to list it. Headings outside the scope and the Toc's own headline are left out. `scope` is ignored when `headings` is set.
+
+<Example name="browser-scan" source={browserScanSource}>
+  <BrowserScan />
+</Example>
+
+## Sticky in a sidebar
+
+`sticky` keeps the Toc in view below a sticky Header: it reads the `--scroll-padding-top` the Header writes. A Toc taller than the viewport caps its height and scrolls on its own. Inside a nested scroll box, where the Header offset doesn't apply, cancel it with `class: 'top-0'`.
+
+<Example name="sticky-sidebar" source={stickySidebarSource}>
+  <StickySidebar />
+</Example>
+
+## Scroll tracking
+
+With `trackActive` (on by default), the entry of the last heading whose top has passed the Header is marked with `data-active` and `aria-current="location"`. At the bottom of the page the last entry is marked, so a short final section can still become current. Style the current entry with a `data-active:` variant in `linkClass`, for example `linkClass: 'data-active:text-normal'`. Set `trackActive: false` to turn it off.
+
+<Example name="no-tracking" source={noTrackingSource}>
+  <NoTracking />
+</Example>
+
+## Limits
+
+- Tracking follows the window only. In a nested scroll box, the links work but no entry is marked.
+- Headings inside hidden Tabs panels or closed `<details>` are listed in scan mode but never become active.
+
+<ApiReferenceTable component="Toc" category="composite" />

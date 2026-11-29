@@ -42,3 +42,17 @@ describe('Headline rich text', () => {
     expect(html).toMatch(/<h2 [^>]*>Slot<\/h2>/);
   });
 });
+
+describe('Headline anchorId', () => {
+  it('puts anchorId on the data-headline wrapper', async () => {
+    const html = await render({ title: 'Title', anchorId: 'x' });
+
+    expect(html).toMatch(/<div [^>]*id="x"[^>]*data-headline/);
+  });
+
+  it('renders no empty anchor', async () => {
+    const html = await render({ title: 'Title', anchorId: 'x' });
+
+    expect(html).not.toMatch(/<a [^>]*id="x"/);
+  });
+});

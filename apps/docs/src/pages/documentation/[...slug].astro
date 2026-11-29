@@ -12,12 +12,13 @@ export async function getStaticPaths() {
   }));
 }
 
-const { Content, langCode, layout, metadata } = await renderEntry(Astro, 'documentation');
+const { Content, headings, langCode, layout, metadata } = await renderEntry(Astro, 'documentation');
 ---
 
 <Layout
   langCode={langCode}
   metadata={metadata}
+  headings={headings}
   headline={{
     tagline: sectionLabel(layout.section),
     title: layout.headline.title,

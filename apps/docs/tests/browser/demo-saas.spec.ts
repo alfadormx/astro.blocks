@@ -23,7 +23,7 @@ async function expectBelowHeader(page: Page, id: string) {
         .first()
         .evaluate((h) => h.getBoundingClientRect().bottom);
       const anchorTop = await page
-        .locator(`a#${id}`)
+        .locator(`[data-headline]#${id}`)
         .evaluate((a) => a.getBoundingClientRect().top);
       return anchorTop >= headerBottom - 1;
     })
@@ -42,7 +42,7 @@ for (const href of landingPages) {
   test(`${href} has every section anchor`, async ({ page }) => {
     await page.goto(href);
     for (const id of ANCHORS) {
-      await expect(page.locator(`[data-headline] a#${id}`)).toHaveCount(1);
+      await expect(page.locator(`[data-headline]#${id}`)).toHaveCount(1);
     }
   });
 }

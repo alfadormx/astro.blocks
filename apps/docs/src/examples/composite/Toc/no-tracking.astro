@@ -1,0 +1,11 @@
+---
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
+
+const headings = [
+  { depth: 2, slug: 'markdown-headings', text: 'Markdown headings' },
+  { depth: 2, slug: 'browser-scan', text: 'Browser scan' },
+  { depth: 2, slug: 'sticky-in-a-sidebar', text: 'Sticky in a sidebar' },
+];
+---
+
+<Toc headings={headings} trackActive={false} />

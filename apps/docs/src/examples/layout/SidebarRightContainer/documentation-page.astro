@@ -1,5 +1,6 @@
 ---
 import SidebarRightContainer from '@alfadormx/blocks/layout/SidebarRightContainer.astro';
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
 import Headline from '@alfadormx/blocks/primitives/Headline.astro';
 ---
 
@@ -15,10 +16,10 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
   gap="loose"
   spacing={{ margin: 'mb-8' }}
 >
-  <div slot="main" class="bg-surface p-8 rounded border border-border">
+  <div slot="main" id="api-guide" class="bg-surface p-8 rounded border border-border">
     <Headline
       title="API Authentication Guide"
-      htmlTag="h4"
+      htmlTag="h2"
       class="my-0"
       titleClass="mb-4 text-3xl"
     />
@@ -27,43 +28,30 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
       Learn how to authenticate your API requests securely using our authentication system. This
       guide covers OAuth 2.0, API keys, and best practices for secure integration.
     </p>
-    <Headline title="Getting Started" htmlTag="h4" class="mt-6 mb-0" titleClass="mb-2 text-xl" />
+    <Headline
+      title="Getting Started"
+      htmlTag="h3"
+      anchorId="getting-started"
+      class="mt-6 mb-0"
+      titleClass="mb-2 text-xl"
+    />
     <p>
       Before making API calls, you'll need to obtain credentials from your developer dashboard.
       Choose the authentication method that best fits your use case.
     </p>
-    <Headline title="API Keys" htmlTag="h4" class="mt-6 mb-0" titleClass="mb-2 text-xl" />
+    <Headline
+      title="API Keys"
+      htmlTag="h3"
+      anchorId="api-keys"
+      class="mt-6 mb-0"
+      titleClass="mb-2 text-xl"
+    />
     <p>
       API keys are simple to use and perfect for server-to-server communication. Keep your keys
       secure and never expose them in client-side code.
     </p>
   </div>
-  <div slot="sidebar" class="space-y-6">
-    <div class="bg-surface p-6 rounded border border-border">
-      <Headline title="On This Page" htmlTag="h4" class="my-0" titleClass="mb-3 text-lg" />
-      <ul class="space-y-2">
-        <li>
-          <a href="#" class="text-sm text-link hover:underline">
-            Getting Started
-          </a>
-        </li>
-        <li>
-          <a href="#" class="text-sm text-link hover:underline">
-            API Keys
-          </a>
-        </li>
-        <li>
-          <a href="#" class="text-sm text-link hover:underline">
-            OAuth 2.0
-          </a>
-        </li>
-        <li>
-          <a href="#" class="text-sm text-link hover:underline">
-            Best Practices
-          </a>
-        </li>
-      </ul>
-    </div>
+  <div slot="sidebar" class="h-full space-y-6">
     <div class="bg-surface p-6 rounded border border-border">
       <Headline title="Related Docs" htmlTag="h4" class="my-0" titleClass="mb-3 text-lg" />
       <ul class="space-y-2">
@@ -89,5 +77,11 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
         <strong>Note:</strong> API v1 will be deprecated on June 1, 2026.
       </p>
     </div>
+    <Toc
+      sticky
+      scope="#api-guide"
+      headline={{ title: 'On This Page', htmlTag: 'h4', class: 'my-0', titleClass: 'mb-3 text-lg' }}
+      class="bg-surface p-6 rounded border border-border"
+    />
   </div>
 </SidebarRightContainer>

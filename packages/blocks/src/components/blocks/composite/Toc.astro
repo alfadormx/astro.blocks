@@ -1,0 +1,265 @@
+---
+import Headline from '#components/blocks/primitives/Headline.astro';
+import type { HeadlineProps } from '#types/headline.types';
+import type { TocProps } from '#types/toc.types';
+import { entryStrings } from '#utils/entryStrings';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { cn } from '#utils/styles';
+import { nestHeadings } from '#utils/toc';
+import TocList from './TocList.astro';
+
+type Props = TocProps;
+
+const {
+  headings,
+  scope = 'main',
+  minDepth = 2,
+  maxDepth = 3,
+  sticky = false,
+  trackActive = true,
+  ariaLabel,
+  langCode,
+  headline,
+  class: className,
+  listClass,
+  childrenClass,
+  itemClass,
+  linkClass,
+} = Astro.props;
+
+const strings = entryStrings(langCode);
+const label = ariaLabel ?? strings.onThisPage;
+const track = trackActive ? '' : undefined;
+
+const navClass =
+  cn(
+    sticky &&
+      'sticky top-(--scroll-padding-top,0px) self-start max-h-[calc(100dvh-var(--scroll-padding-top,0px))] overflow-y-auto',
+    className
+  ) || undefined;
+
+const listDefault = 'm-0 list-none p-0';
+
+const classes = {
+  list: cn(listDefault, listClass),
+  children: cn(listDefault, listClass, 'pl-3', childrenClass),
+  item: cn(itemClass),
+  link: cn(
+    'text-sm text-muted no-underline hover:text-normal data-active:font-medium data-active:text-primary',
+    linkClass
+  ),
+};
+
+const headlineConfig = headline
+  ? mergeConfigs<HeadlineProps>({}, { htmlTag: 'h2' }, headline)
+  : undefined;
+
+const nodes = headings ? nestHeadings(headings, minDepth, maxDepth) : [];
+---
+
+{headings ? (
+  nodes.length > 0 && (
+    <nav class={navClass} aria-label={label} data-toc data-toc-track={track}>
+      {headlineConfig && <Headline {...headlineConfig} />}
+      <TocList nodes={nodes} classes={classes} />
+    </nav>
+  )
+) : (
+  <nav
+    class={navClass}
+    aria-label={label}
+    hidden
+    data-toc
+    data-toc-scope={scope}
+    data-toc-min={minDepth}
+    data-toc-max={maxDepth}
+    data-toc-track={track}
+  >
+    {headlineConfig && <Headline {...headlineConfig} />}
+    <ol class={classes.list} data-toc-list />
+    <template data-toc-template="list">
+      <ol class={classes.children} />
+    </template>
+    <template data-toc-template="item">
+      <li class={classes.item || undefined}>
+        <a class={classes.link} />
+      </li>
+    </template>
+  </nav>
+)}
+
+<script>
+  import type { TocDepth, TocHeading } from '#types/toc.types';
+  import { nestHeadings, type TocNode } from '#utils/toc';
+
+  const ROOT = '[data-toc]';
+  const initialised = new WeakSet<HTMLElement>();
+
+  function headingId(h: HTMLElement): string {
+    return h.id || h.closest<HTMLElement>('[data-headline][id]')?.id || '';
+  }
+
+  function scan(nav: HTMLElement): TocHeading[] {
+    let region: Element | null;
+    try {
+      region = document.querySelector(nav.dataset.tocScope ?? 'main');
+    } catch {
+      return [];
+    }
+    if (!region) return [];
+    return [...region.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')]
+      .filter((h) => !h.closest(ROOT))
+      .map((h) => ({
+        depth: Number(h.tagName[1]),
+        slug: headingId(h),
+        text: h.textContent?.trim() ?? '',
+      }))
+      .filter((h) => h.slug);
+  }
+
+  function build(nav: HTMLElement): void {
+    const list = nav.querySelector<HTMLOListElement>('[data-toc-list]');
+    const listTpl = nav.querySelector<HTMLTemplateElement>('[data-toc-template="list"]');
+    const itemTpl = nav.querySelector<HTMLTemplateElement>('[data-toc-template="item"]');
+    if (!list || !listTpl || !itemTpl) return;
+
+    const fill = (parent: HTMLElement, nodes: TocNode[]): void => {
+      for (const node of nodes) {
+        const li = itemTpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+        const a = li.querySelector('a')!;
+        a.href = `#${node.slug}`;
+        a.textContent = node.text;
+        if (node.children.length) {
+          const ol = listTpl.content.firstElementChild!.cloneNode(true) as HTMLOListElement;
+          fill(ol, node.children);
+          li.append(ol);
+        }
+        parent.append(li);
+      }
+    };
+
+    const min = Number(nav.dataset.tocMin) as TocDepth;
+    const max = Number(nav.dataset.tocMax) as TocDepth;
+    const nodes = nestHeadings(scan(nav), min, max);
+    list.replaceChildren();
+    fill(list, nodes);
+    nav.hidden = nodes.length === 0;
+  }
+
+  interface Tracked {
+    nav: HTMLElement;
+    links: HTMLAnchorElement[];
+    targets: HTMLElement[];
+    active: number;
+  }
+
+  const tracked = new Set<Tracked>();
+  let listening = false;
+  let frame = 0;
+
+  function offset(): number {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(
+      '--scroll-padding-top'
+    );
+    return Number.parseFloat(value) || 0;
+  }
+
+  function register(nav: HTMLElement): void {
+    const pairs = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+      .map((link) => ({
+        link,
+        target: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+      }))
+      .filter((p): p is { link: HTMLAnchorElement; target: HTMLElement } => p.target !== null);
+    if (!pairs.length) return;
+    for (const { link } of pairs) {
+      delete link.dataset.active;
+      link.removeAttribute('aria-current');
+    }
+    tracked.add({
+      nav,
+      links: pairs.map((p) => p.link),
+      targets: pairs.map((p) => p.target),
+      active: -1,
+    });
+  }
+
+  function activeIndex(targets: HTMLElement[], top: number, atBottom: boolean): number {
+    if (atBottom) return targets.length - 1;
+    let index = -1;
+    targets.forEach((t, i) => {
+      if (t.getBoundingClientRect().top <= top + 1) index = i;
+    });
+    return index;
+  }
+
+  function keepVisible(nav: HTMLElement, link: HTMLElement): void {
+    if (nav.scrollHeight <= nav.clientHeight) return;
+    const n = nav.getBoundingClientRect();
+    const l = link.getBoundingClientRect();
+    if (l.top < n.top) nav.scrollTop -= n.top - l.top;
+    else if (l.bottom > n.bottom) nav.scrollTop += l.bottom - n.bottom;
+  }
+
+  function update(): void {
+    frame = 0;
+    const top = offset();
+    const root = document.documentElement;
+    // A page that doesn't scroll would otherwise mark its last entry on load.
+    const atBottom =
+      window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 1;
+    for (const t of tracked) {
+      const next = activeIndex(t.targets, top, atBottom);
+      if (next === t.active) continue;
+      const prev = t.links[t.active];
+      if (prev) {
+        delete prev.dataset.active;
+        prev.removeAttribute('aria-current');
+      }
+      const link = t.links[next];
+      if (link) {
+        link.dataset.active = '';
+        link.setAttribute('aria-current', 'location');
+        keepVisible(t.nav, link);
+      }
+      t.active = next;
+    }
+  }
+
+  function schedule(): void {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+
+  function listen(): void {
+    if (listening || !tracked.size) return;
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    listening = true;
+  }
+
+  function unlisten(): void {
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+    listening = false;
+    tracked.clear();
+  }
+
+  function init(): void {
+    document.querySelectorAll<HTMLElement>(ROOT).forEach((nav) => {
+      if (!initialised.has(nav)) {
+        initialised.add(nav);
+        if (nav.querySelector('[data-toc-list]')) build(nav);
+        nav.dataset.tocReady = '';
+      }
+      if ('tocTrack' in nav.dataset) register(nav);
+    });
+    listen();
+    schedule();
+  }
+
+  init();
+  document.addEventListener('astro:after-swap', () => {
+    unlisten();
+    init();
+  });
+</script>

@@ -7,6 +7,7 @@ import type { MetaData } from '#types/metadata.types';
 import type { CaseStudyLayoutProps } from '#types/casestudylayout.types';
 import type { EventLayoutProps } from '#types/eventlayout.types';
 import type { PostLayoutProps } from '#types/postlayout.types';
+import type { TocHeading } from '#types/toc.types';
 import type { CollectionSettings, PresetName } from '../utils/configBuilder';
 import {
   assertNoReservedSlug,
@@ -309,7 +310,7 @@ function metadataOf(preset: PresetName, data: BlocksEntry['data']): Partial<Meta
   };
 }
 
-/** The current entry, its rendered body, layout props and metadata; also fills the alternates. */
+/** The current entry, its rendered body and headings, layout props and metadata; also fills the alternates. */
 export async function renderEntry<N extends CollectionName>(astro: AstroGlobal, _name?: N) {
   const { langCode, collection, key } = astro.props as EntryProps;
   const all = await linked(collection);
@@ -317,7 +318,7 @@ export async function renderEntry<N extends CollectionName>(astro: AstroGlobal, 
   if (!current) throw new Error(`No entry "${key}" in ${langCode} for collection "${collection}"`);
 
   const { preset, route } = settingsOf(collection);
-  const { Content } = await render(current.entry as never);
+  const { Content, headings } = await render(current.entry as never);
   const readingTime = readingMinutes(current.entry.body);
 
   const langsWithList = new Set<string>(
@@ -339,6 +340,7 @@ export async function renderEntry<N extends CollectionName>(astro: AstroGlobal, 
   return {
     entry: current.entry as BlocksEntry<PresetOf<N>>,
     Content,
+    headings: headings as TocHeading[],
     langCode,
     readingTime,
     layout: toLayout(collection, current, readingTime) as LayoutByPreset[PresetOf<N>],

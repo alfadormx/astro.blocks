@@ -51,8 +51,7 @@ const mergedSubtitleClass = cn(
 );
 ---
 
-<div class={mergedClass} data-headline>
-  {anchorId ? <a id={anchorId} /> : null}
+<div class={mergedClass} id={anchorId} data-headline>
   {tagline && <p class={mergedTaglineClass}>{tagline}</p>}
   {title && (
     <TitleTag class={mergedTitleClass}>

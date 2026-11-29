@@ -1,0 +1,17 @@
+---
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
+
+const headings = [
+  { depth: 1, slug: 'toc', text: 'Toc' },
+  { depth: 2, slug: 'markdown-headings', text: 'Markdown headings' },
+  { depth: 2, slug: 'browser-scan', text: 'Browser scan' },
+  { depth: 2, slug: 'sticky-in-a-sidebar', text: 'Sticky in a sidebar' },
+  { depth: 2, slug: 'scroll-tracking', text: 'Scroll tracking' },
+  { depth: 2, slug: 'limits', text: 'Limits' },
+];
+---
+
+<Toc
+  headings={headings}
+  headline={{ title: 'On this page', class: 'mt-0 mb-3', titleClass: 'text-lg' }}
+/>

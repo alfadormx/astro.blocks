@@ -58,3 +58,42 @@ test.describe('below md', () => {
     await expect(page).toHaveURL(/\/documentation\/layout\/Container$/);
   });
 });
+
+test.describe('article Toc', () => {
+  const INSTALLING = '/documentation/guides/Installing';
+  const toc = '[data-docs-toc] [data-toc]';
+
+  test('lists the page sections beside the article on a wide window', async ({ page }) => {
+    await page.setViewportSize({ width: 1680, height: 900 });
+    await page.goto(INSTALLING);
+    const nav = page.locator(toc);
+    await expect(nav).toBeVisible();
+    await expect(nav).toHaveAttribute('data-toc-ready', '');
+    await expect(nav.locator('a').first()).toHaveAttribute('href', '#install');
+    const main = (await page.locator('main').boundingBox())!;
+    const box = (await nav.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(main.x + main.width - 1);
+  });
+
+  test('is hidden when a third column would narrow the article', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(INSTALLING);
+    await expect(page.locator(toc)).toBeHidden();
+  });
+
+  test('marks the section scrolled under the Header', async ({ page }) => {
+    await page.setViewportSize({ width: 1680, height: 900 });
+    await page.goto(INSTALLING);
+    const nav = page.locator(toc);
+    await expect(nav).toHaveAttribute('data-toc-ready', '');
+    const href = await nav.locator('a').nth(1).getAttribute('href');
+    await nav.locator(`a[href="${href}"]`).click();
+    await expect(nav.locator('[data-active]')).toHaveAttribute('href', href!);
+  });
+
+  test('is absent on the Overview', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/documentation');
+    await expect(page.locator('[data-docs-toc]')).toHaveCount(0);
+  });
+});

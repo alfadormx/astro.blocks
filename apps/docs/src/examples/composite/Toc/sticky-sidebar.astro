@@ -1,0 +1,60 @@
+---
+import SidebarRightContainer from '@alfadormx/blocks/layout/SidebarRightContainer.astro';
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
+import Headline from '@alfadormx/blocks/primitives/Headline.astro';
+
+const sections = [
+  { id: 'sticky-overview', title: 'Overview' },
+  { id: 'sticky-setup', title: 'Setup' },
+  { id: 'sticky-usage', title: 'Usage' },
+  { id: 'sticky-options', title: 'Options' },
+  { id: 'sticky-faq', title: 'FAQ' },
+];
+---
+
+<SidebarRightContainer containerWidthType="full" gap="loose">
+  <article slot="main" id="toc-sticky-article">
+    {sections.map((section, i) => (
+      <>
+        <Headline
+          title={section.title}
+          anchorId={section.id}
+          class={i === 0 ? 'mt-0 mb-2' : 'mt-8 mb-2'}
+          titleClass="text-2xl"
+        />
+        <p class="mb-4">
+          Each section is long enough that the window scrolls well past the example, so the Toc in
+          the sidebar has room to travel while it sticks under the Header.
+        </p>
+        <p class="mb-4">
+          As you scroll, the entry of the section whose heading last passed the Header is marked.
+          Clicking an entry lands its heading just below the Header.
+        </p>
+        <p class="mb-4">
+          The sidebar cell stretches to the height of the main column, which is what lets the sticky
+          nav follow the reader down the page and stop at the end of the example.
+        </p>
+        {section.id === 'sticky-usage' && (
+          <>
+            <Headline
+              title="In a sidebar"
+              htmlTag="h3"
+              anchorId="sticky-usage-sidebar"
+              class="mt-6 mb-2"
+              titleClass="text-xl"
+            />
+            <p class="mb-4">
+              An h3 nests under its h2. The default range lists h2 and h3 headings.
+            </p>
+          </>
+        )}
+      </>
+    ))}
+  </article>
+  <Toc
+    slot="sidebar"
+    sticky
+    scope="#toc-sticky-article"
+    headline={{ title: 'On this page', class: 'mt-0 mb-3', titleClass: 'text-lg' }}
+  />
+</SidebarRightContainer>

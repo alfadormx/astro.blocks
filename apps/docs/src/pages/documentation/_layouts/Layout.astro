@@ -11,6 +11,7 @@ import Container from '@alfadormx/blocks/layout/Container.astro';
 import type { MetaData } from '@alfadormx/blocks/types/metadata';
 import type { ContainerProps } from '@alfadormx/blocks/types/container';
 import type { HeadlineProps } from '@alfadormx/blocks/types/headline';
+import type { TocHeading } from '@alfadormx/blocks/types/toc';
 import type {
   NavigationTreeItem,
   NavigationTreeProps,
@@ -19,6 +20,7 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
 import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import Header from '@alfadormx/blocks/composite/Header.astro';
 import Pager from '@alfadormx/blocks/composite/Pager.astro';
+import Toc from '@alfadormx/blocks/composite/Toc.astro';
 import Modal from '@alfadormx/blocks/layout/Modal.astro';
 import { mergeConfigs } from '@alfadormx/blocks/utils/mergeConfigs';
 import merge from 'lodash.merge';
@@ -31,9 +33,10 @@ export type Props = {
   metadata?: Partial<MetaData>;
   topmostContainer?: Partial<ContainerProps>;
   headline?: Partial<HeadlineProps>;
+  headings?: TocHeading[];
 };
 
-const { langCode, metadata, topmostContainer, headline } = Astro.props;
+const { langCode, metadata, topmostContainer, headline, headings } = Astro.props;
 
 const currentLang =
   I18N.languages.find((lang: (typeof I18N.languages)[number]) => lang.code === langCode) ||
@@ -101,6 +104,7 @@ const docsNav: NavigationTreeProps = {
 };
 const { previous, next } = neighbours(links, path);
 const pagerButton = (l?: DocLink) => (l ? { href: l.href, subtitle: l.title } : undefined);
+const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 <!doctype html>
@@ -182,7 +186,15 @@ const pagerButton = (l?: DocLink) => (l ? { href: l.href, subtitle: l.title } : 
       <Container
         htmlTag="div"
         content={{ widthType: 'full', air: 'none' }}
-        layout={{ type: 'grid', class: 'grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)]' }}
+        layout={{
+          type: 'grid',
+          class: [
+            'grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)]',
+            hasToc && 'min-[101rem]:grid-cols-[17rem_minmax(0,1fr)_15rem]',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        }}
       >
         {/* 57px: the sticky header (py-2, a 40px button, a 1px border). */}
         <aside
@@ -207,6 +219,22 @@ const pagerButton = (l?: DocLink) => (l ? { href: l.href, subtitle: l.title } : 
             )}
           </div>
         </main>
+        {/* 101rem = sidebar 17rem + main padding 5rem + max-w-5xl 64rem + Toc 15rem: the Toc never narrows the article. */}
+        {hasToc && (
+          <aside class="hidden min-[101rem]:block py-10 pr-4" data-docs-toc>
+            <Toc
+              headings={headings}
+              sticky
+              langCode={htmlLang}
+              headline={{
+                title: 'On this page',
+                class: 'mt-0 mb-3',
+                titleClass: 'text-sm font-semibold font-sans',
+              }}
+              class="pt-4"
+            />
+          </aside>
+        )}
       </Container>
     </Container>
     <script>
