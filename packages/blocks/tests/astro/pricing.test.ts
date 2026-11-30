@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import Pricing from '~/components/blocks/composite/Pricing.astro';
+import type { PricingProps, PricingTier } from '~/types/pricing.types';
 
 const render = async (description: string) => {
   const container = await AstroContainer.create();
@@ -24,5 +25,71 @@ describe('Pricing rich text', () => {
     const html = await render('**Best** for teams');
 
     expect(html).toMatch(/<p class="[^"]*">\s*<strong>Best<\/strong> for teams\s*<\/p>/);
+  });
+});
+
+type OrderOverrides = {
+  tier?: Partial<PricingTier>;
+  defaultTierConfig?: PricingProps['defaultTierConfig'];
+  highlightedTierConfig?: PricingProps['highlightedTierConfig'];
+};
+
+const action = { label: 'Buy', href: '#' };
+
+const highlightedClassTokens = async ({
+  tier,
+  defaultTierConfig,
+  highlightedTierConfig,
+}: OrderOverrides = {}) => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(Pricing, {
+    props: {
+      tiers: [
+        { name: 'Basic', price: { monthly: 5 }, features: ['One'], action },
+        {
+          name: 'Team',
+          price: { monthly: 10 },
+          features: ['One'],
+          action,
+          highlighted: true,
+          ...tier,
+        },
+        { name: 'Scale', price: { monthly: 20 }, features: ['One'], action },
+      ],
+      defaultTierConfig,
+      highlightedTierConfig,
+    },
+  });
+  const cls = html.match(/<div class="([^"]*)"[^>]*\bdata-highlighted\b/)?.[1] ?? '';
+  return cls.split(/\s+/).filter(Boolean);
+};
+
+describe('Pricing highlighted tier order', () => {
+  it("a highlighted tier's own order-last beats the move-first default", async () => {
+    const tokens = await highlightedClassTokens({ tier: { class: 'order-last' } });
+
+    expect(tokens).toContain('order-last');
+    expect(tokens).not.toContain('order-first');
+  });
+
+  it('highlightedTierConfig order-none beats the move-first default', async () => {
+    const tokens = await highlightedClassTokens({ highlightedTierConfig: { class: 'order-none' } });
+
+    expect(tokens).toContain('order-none');
+    expect(tokens).not.toContain('order-first');
+  });
+
+  it('defaultTierConfig order-last beats the move-first default', async () => {
+    const tokens = await highlightedClassTokens({ defaultTierConfig: { class: 'order-last' } });
+
+    expect(tokens).toContain('order-last');
+    expect(tokens).not.toContain('order-first');
+  });
+
+  it('with no consumer order the highlighted tier moves first until three columns', async () => {
+    const tokens = await highlightedClassTokens();
+
+    expect(tokens).toContain('order-first');
+    expect(tokens).toContain('@3xl:order-none');
   });
 });

@@ -62,13 +62,12 @@ const internalTier: Partial<TierLayer> = {
   action: { width: 'full', variant: 'outline' },
 };
 
+const count = tiers.length as PricingColumns;
+
 const internalHighlightedTier: Partial<TierLayer> = {
-  class: 'border-2 border-primary shadow-lg',
+  class: cn('border-2 border-primary shadow-lg', pricingOrderClass(count)),
   action: { variant: 'solid' },
 };
-
-const count = tiers.length as PricingColumns;
-const orderClass = pricingOrderClass(count);
 
 const mergedTiers: PricingTier[] = tiers.map(({ features, highlighted = false, ...tier }) => {
   const merged = mergeConfigs<TierLayer>(
@@ -79,12 +78,7 @@ const mergedTiers: PricingTier[] = tiers.map(({ features, highlighted = false, .
     highlighted ? highlightedTierConfig : {},
     tier as TierLayer
   );
-  return {
-    ...merged,
-    class: highlighted ? cn(merged.class, orderClass) : merged.class,
-    features,
-    highlighted,
-  };
+  return { ...merged, features, highlighted };
 });
 
 const gridClass = cn('grid pt-3', pricingColumnsClass(count), pricingGapClass(gap), tiersClass);
