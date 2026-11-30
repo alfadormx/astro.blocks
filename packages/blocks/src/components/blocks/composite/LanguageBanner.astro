@@ -1,0 +1,92 @@
+---
+import type { LanguageBannerProps } from '#types/languagebanner.types';
+import type { ButtonProps } from '#types/button.types';
+import type { ContainerProps } from '#types/container.types';
+import type { LanguageToggleProps } from '#types/languagetoggle.types';
+import Container from '#components/blocks/layout/Container.astro';
+import Button from '#components/blocks/primitives/Button.astro';
+import LanguageToggle from '#components/blocks/primitives/LanguageToggle.astro';
+import { I18N } from 'site-config';
+import { currentLanguage } from '#utils/currentLanguage';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { renderInlineRichText } from '#utils/richText';
+import { cn } from '#utils/styles';
+
+type Language = (typeof I18N.languages)[number];
+
+type Props = LanguageBannerProps;
+
+const {
+  messages = {},
+  languageToggle,
+  closeButton,
+  container,
+  class: className,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  children: _children,
+  ...attrs
+} = Astro.props;
+
+const internalContainer: ContainerProps = {
+  htmlTag: 'div',
+  content: { air: 'none' },
+  spacing: { padding: 'py-3 px-4 md:py-4 md:px-6 lg:px-8' },
+  class: 'bg-surface border-b border-border',
+};
+
+const internalLanguageToggle: Partial<LanguageToggleProps> = {
+  gap: 'tight',
+  defaultButtonConfig: { size: 'sm' },
+};
+
+const internalCloseButton: Partial<ButtonProps> = {
+  icon: { name: 'heroicons:x-mark' },
+  variant: 'ghost',
+  intent: 'neutral',
+  size: 'sm',
+  'aria-label': 'Close',
+};
+
+const mergedContainer = mergeConfigs<ContainerProps>({}, internalContainer, container);
+const mergedLanguageToggle = mergeConfigs<LanguageToggleProps>(
+  {},
+  internalLanguageToggle,
+  languageToggle
+);
+const mergedCloseButton =
+  closeButton === false
+    ? undefined
+    : mergeConfigs<ButtonProps>({}, internalCloseButton, closeButton);
+
+const pageLanguage = currentLanguage(Astro.url.pathname, I18N).code;
+const languages = I18N.languages.map((lang: Language) => lang.code).join(' ');
+const entries = Object.entries(messages);
+---
+
+<div
+  class={cn(className) || undefined}
+  {...attrs}
+  hidden
+  data-language-banner
+  data-page-language={pageLanguage}
+  data-languages={languages}
+>
+  <Container {...mergedContainer}>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {entries.length > 0 && (
+        <p class="m-0 min-w-0 flex-1 text-sm">
+          {entries.map(([code, message]) => (
+            <span
+              lang={code}
+              hidden
+              data-language-banner-message={code}
+              set:html={renderInlineRichText(message)}
+            />
+          ))}
+        </p>
+      )}
+      <LanguageToggle {...mergedLanguageToggle} />
+      {mergedCloseButton && <Button {...mergedCloseButton} data-language-banner-close />}
+    </div>
+  </Container>
+</div>

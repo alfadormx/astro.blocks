@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import ContentCarousel from '~/components/blocks/composite/ContentCarousel.astro';
 import Header from '~/components/blocks/composite/Header.astro';
+import LanguageBanner from '~/components/blocks/composite/LanguageBanner.astro';
 import NavigationTreeHorizontal from '~/components/blocks/composite/NavigationTreeHorizontal.astro';
 import Modal from '~/components/blocks/layout/Modal.astro';
 import Checkbox from '~/components/blocks/primitives/Checkbox.astro';
@@ -31,6 +32,7 @@ const blocks = [
   ],
   ['LanguageToggle', LanguageToggle, {}],
   ['Header', Header, {}],
+  ['LanguageBanner', LanguageBanner, {}],
   ['ContentCarousel', ContentCarousel, { items: [] }],
   ['Modal', Modal, {}],
   ['NavigationTreeHorizontal', NavigationTreeHorizontal, { items: [{ label: 'A', href: '/a' }] }],

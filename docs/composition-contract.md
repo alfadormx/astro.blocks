@@ -299,6 +299,11 @@ Decisions that apply to a family of blocks, not a single prop.
 
 A category holds identity (`name`, `heading`, `camera`, `triggerButton`), content (`options`, `value`, `fieldLabel`) and selection semantics (`mode`, `min`, `max`). Appearance goes in `toggleGroup` / `itemsGrid` / `textArea`, so the three `default…Config` layers stay symmetric.
 
+### Per-language content
+
+- Copy a visitor may need to read in a language other than the page's (LanguageBanner `messages`) is a `Record<string, RichText>` keyed by `I18N` code. The block renders every entry with its `lang` and `hidden`, and a script reveals one at runtime.
+- All other copy stays a resolved string from `useCopy`.
+
 ---
 
 ## Checklist for a new block or prop
