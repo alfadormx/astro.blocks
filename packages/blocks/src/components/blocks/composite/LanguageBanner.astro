@@ -93,6 +93,7 @@ const entries = Object.entries(messages);
 
 <script>
   const ROOT_SELECTOR = '[data-language-banner]';
+  const DISMISSED_KEY = 'blocks-language-banner-dismissed';
 
   const initialised = new WeakSet<HTMLElement>();
 
@@ -108,6 +109,22 @@ const entries = Object.entries(messages);
 
   function preferences(): readonly string[] {
     return navigator.languages?.length ? navigator.languages : [navigator.language];
+  }
+
+  function isDismissed(): boolean {
+    try {
+      return localStorage.getItem(DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function dismiss(): void {
+    try {
+      localStorage.setItem(DISMISSED_KEY, '1');
+    } catch {
+      // Without storage the dismissal lasts for this page only.
+    }
   }
 
   function show(root: HTMLElement, code: string): void {
@@ -130,7 +147,11 @@ const entries = Object.entries(messages);
     document.querySelectorAll<HTMLElement>(ROOT_SELECTOR).forEach((root) => {
       if (initialised.has(root)) return;
       initialised.add(root);
-      decide(root);
+      root.querySelector('[data-language-banner-close]')?.addEventListener('click', () => {
+        root.hidden = true;
+        dismiss();
+      });
+      if (!isDismissed()) decide(root);
       root.dataset.languageBannerReady = '';
     });
   }

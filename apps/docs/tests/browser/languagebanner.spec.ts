@@ -57,3 +57,40 @@ test.describe('LanguageBanner detection', () => {
     expect(await page.evaluate(() => (window as ClsWindow).__cls ?? 0)).toBeLessThan(0.1);
   });
 });
+
+const DISMISSED_KEY = 'blocks-language-banner-dismissed';
+
+test.describe('LanguageBanner dismissal', () => {
+  test('closing hides the banner and keeps it hidden after a reload', async ({ page }) => {
+    const banner = await openBanner(page, ['es-MX', 'en']);
+    await banner.locator('[data-language-banner-close]').click();
+    await expect(banner).toBeHidden();
+    await page.reload();
+    await expect(banner).toHaveAttribute('data-language-banner-ready', '');
+    await expect(banner).toBeHidden();
+  });
+
+  test('shows and closes without errors when storage throws', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.addInitScript((key: string) => {
+      const { getItem, setItem } = Storage.prototype;
+      Storage.prototype.getItem = function (this: Storage, k: string) {
+        if (k === key) throw new DOMException('Storage denied', 'SecurityError');
+        return getItem.call(this, k);
+      };
+      Storage.prototype.setItem = function (this: Storage, k: string, v: string) {
+        if (k === key) throw new DOMException('Storage denied', 'SecurityError');
+        setItem.call(this, k, v);
+      };
+    }, DISMISSED_KEY);
+    const banner = await openBanner(page, ['es-MX', 'en']);
+    await expect(banner).toBeVisible();
+    await banner.locator('[data-language-banner-close]').click();
+    await expect(banner).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+});
