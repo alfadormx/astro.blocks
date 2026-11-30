@@ -1,6 +1,7 @@
 ---
 import type { ContainerProps } from '#types/container.types';
 import Background from '#components/blocks/primitives/Background.astro';
+import RevealRuntime from '#components/blocks/primitives/RevealRuntime.astro';
 import { renderRichText } from '#utils/richText';
 import { cn } from '#utils/styles';
 
@@ -26,6 +27,7 @@ const {
   width: widthClass = '',
   minHeight: minHeightClass = '',
   equalHeight = false,
+  reveal = false,
   overflow,
   content: {
     widthType: contentWidthType = 'boxed',
@@ -78,13 +80,14 @@ const contentClass = cn(
 );
 ---
 
+{reveal && <RevealRuntime />}
 <ContainerTag class={containerClass} style={containerStyle}>
   {Astro.slots.background ? (
     <slot name="background" />
   ) : background ? (
     <Background {...background} />
   ) : null}
-  <div class={contentClass}>
+  <div class={contentClass} data-reveal={reveal ? '' : undefined}>
     {items && items.length > 0 ? (
       items.map((item) => (
         <div class={item.class} id={item.id} set:html={renderRichText(item.content)} />

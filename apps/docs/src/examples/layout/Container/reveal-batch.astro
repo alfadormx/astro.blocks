@@ -1,0 +1,22 @@
+---
+import Container from '@alfadormx/blocks/layout/Container.astro';
+---
+
+<div class="grid grid-cols-2 gap-4">
+  <Container
+    reveal
+    htmlTag="div"
+    content={{ air: 'tight' }}
+    border={{ width: 'border', color: 'border-border' }}
+  >
+    <p>Enters first</p>
+  </Container>
+  <Container
+    reveal
+    htmlTag="div"
+    content={{ air: 'tight' }}
+    border={{ width: 'border', color: 'border-border' }}
+  >
+    <p>Enters one step later</p>
+  </Container>
+</div>

@@ -41,6 +41,10 @@ import MinHeightCenter from '~/examples/layout/Container/min-height-center.astro
 import minHeightCenterSource from '~/examples/layout/Container/min-height-center.astro?raw';
 import MinHeightFullCenter from '~/examples/layout/Container/min-height-full-center.astro';
 import minHeightFullCenterSource from '~/examples/layout/Container/min-height-full-center.astro?raw';
+import Reveal from '~/examples/layout/Container/reveal.astro';
+import revealSource from '~/examples/layout/Container/reveal.astro?raw';
+import RevealBatch from '~/examples/layout/Container/reveal-batch.astro';
+import revealBatchSource from '~/examples/layout/Container/reveal-batch.astro?raw';
 
 The Container block provides flexible layout control with support for various width configurations and rich background options.
 
@@ -164,6 +168,20 @@ Control how child elements are arranged using the `layout` prop with Flexbox or 
 
 <Example name="min-height-full-center" source={minHeightFullCenterSource}>
   <MinHeightFullCenter />
+</Example>
+
+## Scroll reveal
+
+Set `reveal` to fade the content box in as it scrolls into view. It plays once, at every screen size, and only for readers who haven't asked for reduced motion. With JavaScript off, or if the script fails to load, the content stays visible. Composites that wrap a Container take it through their `container` field: `container={{ reveal: true }}`.
+
+<Example name="reveal" source={revealSource}>
+  <Reveal />
+</Example>
+
+Boxes that enter the viewport together are staggered in page order.
+
+<Example name="reveal-batch" source={revealBatchSource}>
+  <RevealBatch />
 </Example>
 
 <ApiReferenceTable component="Container" category="layout" />

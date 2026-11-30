@@ -157,9 +157,10 @@ mergeConfigs<ThemeToggleProps>(
 - **Positioning flags add cancellable internal defaults** placed before the consumer class (Tabs `tabList.sticky` → `sticky top-(--scroll-padding-top,0px) z-10 bg-background`). A sticky offset reads Header's `--scroll-padding-top` with a `0px` fallback and never writes it. Inside a nested scroll box under a page-level sticky Header, the consumer cancels the offset with `top-0`. A sticky box taller than the viewport caps its height at the viewport minus the offset (`max-h-[calc(100dvh-var(--scroll-padding-top,0px))] overflow-y-auto`) and scrolls on its own (Toc `sticky`).
 - **Every class a stylesheet or a script selects is a hook, and must be `data-*`.** Dead hooks are deleted.
 - Script and CSS state lives in `data-*` attributes or the `hidden` attribute, never in a Tailwind utility inside a class string a consumer can merge into.
-- **Runtime state a script writes** is a `data-*` attribute plus its ARIA counterpart (Toc: `data-active` + `aria-current="location"`; ContentCarousel indicators: `aria-selected`).
+- **Runtime state a script writes** is a `data-*` attribute plus its ARIA counterpart (Toc: `data-active` + `aria-current="location"`; ContentCarousel indicators: `aria-selected`). Visual-only state with no meaning for assistive tech has no ARIA counterpart (scroll reveal's `data-revealed`).
 - Defaults style that state through a `data-*:` or `aria-*:` variant in the cancellable internal class string, so a consumer overrides it with the same variant (`linkClass: 'data-active:text-normal'`).
 - State that consumer classes must not affect goes on a skeleton wrapper the consumer class can't reach.
+- **Scroll reveal hooks.** Blocks write `data-reveal` (the element is a target) or `data-reveal="items"` (each direct child is a target) on a skeleton element, only while `reveal` is on. The internal `RevealRuntime` writes `data-revealed` on each target it plays, `data-reveal-ready` and `data-reveal-observing` on `<html>`, and `--reveal-order` as an inline custom property: a position-derived value, the target's index in its entry batch.
 
 Named exceptions that stay classes:
 

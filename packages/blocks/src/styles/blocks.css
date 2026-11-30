@@ -60,9 +60,22 @@
   --color-code-bg: var(--color-surface0);
 }
 
+@keyframes reveal-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}
+
 @layer base {
   ::selection {
     @apply bg-accent text-background;
+  }
+
+  :root {
+    --reveal-duration: 1s;
+    --reveal-distance: 2rem;
+    --reveal-step: 100ms;
   }
 
   html {
@@ -297,6 +310,18 @@
 
     [data-accordion-item][open]::details-content {
       block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-reveal-ready] [data-reveal='']:not([data-revealed]),
+    html[data-reveal-ready] [data-reveal='items'] > :not([data-revealed]) {
+      opacity: 0;
+    }
+
+    html[data-reveal-ready] [data-revealed] {
+      animation: reveal-fade-in-up var(--reveal-duration) ease-out backwards;
+      animation-delay: calc(var(--reveal-order, 0) * var(--reveal-step));
     }
   }
 

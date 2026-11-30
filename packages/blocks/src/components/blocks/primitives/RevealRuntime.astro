@@ -1,0 +1,88 @@
+---
+// Internal to Container, ItemsGrid, ItemsTimeline, ItemsTimelineHorizontal, Testimonials, Headline, Hero: one scroll-reveal runtime, rendered only when a block's `reveal` is on, so pages without one ship no script.
+// The inline script runs before the targets after it are parsed, so above-fold content is hidden before first paint.
+---
+
+<script is:inline>
+  (() => {
+    const html = document.documentElement;
+    if (html.hasAttribute('data-reveal-ready')) return;
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    html.setAttribute('data-reveal-ready', '');
+    // A runtime that never arms must not leave content hidden.
+    setTimeout(() => {
+      if (!html.hasAttribute('data-reveal-observing')) html.removeAttribute('data-reveal-ready');
+    }, 3000);
+  })();
+</script>
+
+<script>
+  const READY = 'data-reveal-ready';
+  const OBSERVING = 'data-reveal-observing';
+  const REVEALED = 'data-revealed';
+  const TARGETS =
+    '[data-reveal=""]:not([data-revealed]), [data-reveal="items"] > :not([data-revealed])';
+  const MOTION = '(prefers-reduced-motion: no-preference)';
+  const OPTIONS: IntersectionObserverInit = { threshold: 0, rootMargin: '0px 0px -15% 0px' };
+  const SCROLL_END = 'onscrollend' in window ? 'scrollend' : 'scroll';
+
+  const html = document.documentElement;
+  let observer: IntersectionObserver | undefined;
+  let listeners: AbortController | undefined;
+
+  function byDocumentOrder(a: Element, b: Element): number {
+    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  }
+
+  function play(targets: Element[], self: IntersectionObserver): void {
+    targets
+      .filter((target) => !target.hasAttribute(REVEALED))
+      .sort(byDocumentOrder)
+      .forEach((target, order) => {
+        (target as HTMLElement).style.setProperty('--reveal-order', String(order));
+        target.setAttribute(REVEALED, '');
+        self.unobserve(target);
+      });
+  }
+
+  function onIntersect(entries: IntersectionObserverEntry[], self: IntersectionObserver): void {
+    play(
+      entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target),
+      self
+    );
+  }
+
+  // The trigger line sits 15% above the viewport's bottom, which a short target ending the page never crosses.
+  function playAtBottom(): void {
+    if (!observer) return;
+    if (scrollY + innerHeight < html.scrollHeight - 1) return;
+    const inView = [...document.querySelectorAll(TARGETS)].filter((target) => {
+      const { top, bottom } = target.getBoundingClientRect();
+      return top < innerHeight && bottom > 0;
+    });
+    play(inView, observer);
+  }
+
+  function init(): void {
+    observer?.disconnect();
+    observer = undefined;
+    listeners?.abort();
+    listeners = undefined;
+    if (!html.hasAttribute(READY)) return;
+    const next = new IntersectionObserver(onIntersect, OPTIONS);
+    document.querySelectorAll(TARGETS).forEach((target) => next.observe(target));
+    observer = next;
+    listeners = new AbortController();
+    addEventListener(SCROLL_END, playAtBottom, { passive: true, signal: listeners.signal });
+    html.setAttribute(OBSERVING, '');
+    playAtBottom();
+  }
+
+  document.addEventListener('astro:after-swap', () => {
+    if (matchMedia(MOTION).matches && document.querySelector('[data-reveal]')) {
+      html.setAttribute(READY, '');
+    }
+    init();
+  });
+  init();
+</script>

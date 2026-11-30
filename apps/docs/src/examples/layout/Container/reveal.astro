@@ -1,0 +1,13 @@
+---
+import Container from '@alfadormx/blocks/layout/Container.astro';
+---
+
+<Container
+  reveal
+  layout={{ type: 'grid', class: 'grid-cols-2 gap-6' }}
+  content={{ spacing: { padding: 'py-8' } }}
+  border={{ width: 'border', color: 'border-border' }}
+>
+  <div class="bg-primary text-background p-6 rounded">Fades in</div>
+  <div class="bg-secondary text-background p-6 rounded">with its box</div>
+</Container>

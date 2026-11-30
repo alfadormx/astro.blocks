@@ -68,6 +68,8 @@ export interface ContainerProps {
   minHeight?: string;
   /** Stretches all direct children to equal height (default: false) */
   equalHeight?: boolean;
+  /** Fades the content box in when it scrolls into view; composites reach it through `container` (default: false) */
+  reveal?: boolean;
   /** Simple content items rendered as direct children when no default slot content is provided */
   items?: ContainerItem[];
 }
