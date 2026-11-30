@@ -4,8 +4,8 @@ import type { LayerConfig } from './config.types';
 /** A navigation entry: Button props plus optional nested `children` rendered as a sub-tree. */
 export type NavigationTreeItem = Omit<ButtonProps, 'as'> & { children?: NavigationTreeItem[] };
 
-export type ExpansionStrategy =
-  'always' | 'active-only' | 'first-level' | 'depth' | 'active-siblings' | 'toggleable';
+/** Which parents start expanded: `'always'` every parent, `'active-only'` the active item's ancestors, `'first-level'` none, `'depth'` parents above `maxDepth`. Every parent can still be toggled open or closed. */
+export type ExpansionStrategy = 'always' | 'active-only' | 'first-level' | 'depth';
 
 export type ToggleMode =
   | 'button' // Whole button toggles children (default, mobile-friendly)
@@ -34,7 +34,7 @@ export interface NavigationTreeProps {
   inactiveItemConfig?: LayerConfig<Omit<ButtonProps, 'as'>>;
   /** Button config merged over `defaultItemConfig` on the active item; the active item also gets `aria-current="page"` when it renders as a link, which this layer or the item can override. */
   activeItemConfig?: LayerConfig<Omit<ButtonProps, 'as'>>;
-  /** The strategy that decides whether an item's children are shown (default: `'active-only'`). */
+  /** The strategy that decides which parents start expanded; every tree toggles whatever its strategy (default: `'active-only'`). */
   expansionStrategy?: ExpansionStrategy;
   /** The maximum depth expanded when `expansionStrategy` is `'depth'` (default: `Infinity`). */
   maxDepth?: number;

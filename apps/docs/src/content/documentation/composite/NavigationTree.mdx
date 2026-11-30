@@ -46,6 +46,8 @@ A flat list with no nesting.
 
 ## Expansion strategies
 
+`expansionStrategy` decides which parents start expanded: `always`, `active-only` (default), `first-level` or `depth`. Every tree can still be toggled, whatever its strategy.
+
 ### Always expanded
 
 All children visible at all times.
@@ -64,7 +66,7 @@ Only shows children of active items.
 
 ### First level only
 
-Shows only root-level items, no children.
+No parent starts expanded; children open on toggle.
 
 <Example name="first-level" source={firstLevelSource}>
   <FirstLevel />
@@ -78,9 +80,9 @@ Expands children up to the specified depth.
   <MaxDepth />
 </Example>
 
-### Toggleable (interactive)
+### Toggling
 
-Click parent items to expand or collapse children. The active path is expanded automatically.
+Every tree toggles, whatever its strategy: click a parent to expand or collapse its children. The active path starts expanded.
 
 <Example name="toggleable" source={toggleableSource}>
   <Toggleable />

@@ -48,7 +48,6 @@ const isActiveOrHasActiveChild = (item: NavigationTreeItem): boolean =>
   isCurrentPath(item.href, currentPath) ||
   (item.children?.some((child) => isActiveOrHasActiveChild(child)) ?? false);
 
-// Determine if children should be shown based on expansion strategy
 const shouldShowChildren = (
   item: NavigationTreeItem,
   isActive: boolean,
@@ -66,13 +65,12 @@ const shouldShowChildren = (
       return false;
     case 'depth':
       return level < maxDepth;
-    case 'active-siblings':
+    default: {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const _exhaustive: never = expansionStrategy;
+      // Untyped input (e.g. a YAML-driven config) can still carry a removed value.
       return isActive || hasActiveChild;
-    case 'toggleable':
-      // Will require JS implementation
-      return isActive || hasActiveChild;
-    default:
-      return isActive || hasActiveChild;
+    }
   }
 };
 
@@ -107,7 +105,7 @@ const buildItemConfig = (
 };
 ---
 
-<nav class={className} data-navigation-tree data-expansion-strategy={expansionStrategy}>
+<nav class={className} data-navigation-tree>
   <ul class="list-none m-0 p-0 space-y-1">
     {items.map((item) => {
       const { children, ...buttonProps } = item;
