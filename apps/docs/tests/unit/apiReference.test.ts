@@ -135,3 +135,19 @@ describe('API reference defaults', () => {
     expect(Object.values(defaults)[0]).toBe(expected);
   });
 });
+
+describe('reveal rows', () => {
+  it.each([
+    ['Container', 'layout'],
+    ['ItemsGrid', 'composite'],
+    ['ItemsTimeline', 'composite'],
+    ['ItemsTimelineHorizontal', 'composite'],
+    ['Testimonials', 'composite'],
+    ['Headline', 'primitives'],
+    ['Hero', 'composite'],
+  ] as const)('lists %s reveal with default false', (component, category) => {
+    const row = getPropRows(component, category).rows.find((r) => r.name === 'reveal');
+    expect(row?.type).toBe('boolean');
+    expect(row?.default).toBe('false');
+  });
+});

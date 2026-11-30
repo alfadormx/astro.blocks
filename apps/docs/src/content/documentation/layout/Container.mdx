@@ -184,4 +184,11 @@ Boxes that enter the viewport together are staggered in page order.
   <RevealBatch />
 </Example>
 
+### Tuning and limits
+
+- **Tokens.** `--reveal-duration` (`1s`), `--reveal-distance` (`2rem`) and `--reveal-step` (`100ms`, the delay between targets that enter together). Override them on `:root` in the site stylesheet. `--reveal-distance: 0` gives a plain fade.
+- **Nesting.** A revealed Container holding a revealed list animates both: the box first, then its items.
+- **Carousels.** Don't set `reveal` on a carousel slide's container: slides enter sideways, and loop clones copy the revealed state. Testimonials' own `reveal` fades its carousel as one.
+- **Other blocks with `reveal`.** [ItemsGrid](/documentation/composite/ItemsGrid#scroll-reveal), [ItemsTimeline](/documentation/composite/ItemsTimeline#scroll-reveal), [ItemsTimelineHorizontal](/documentation/composite/ItemsTimelineHorizontal#scroll-reveal), [Testimonials](/documentation/composite/Testimonials#scroll-reveal), [Headline](/documentation/primitives/Headline#scroll-reveal) and [Hero](/documentation/composite/Hero#scroll-reveal).
+
 <ApiReferenceTable component="Container" category="layout" />

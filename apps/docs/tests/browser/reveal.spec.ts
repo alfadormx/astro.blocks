@@ -75,6 +75,26 @@ test.describe('Container reveal', () => {
     await expect(last).toHaveCSS('opacity', '1');
   });
 
+  test('re-arms after astro:after-swap and reveals new targets', async ({ page }) => {
+    await open(page);
+    const box = targets(page, 'reveal');
+    await centre(box);
+    await expect(box).toHaveAttribute('data-revealed', '');
+
+    await page.evaluate(() => {
+      const original = document.querySelector('[data-doc-section="reveal"] [data-reveal]')!;
+      const clone = original.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('data-revealed');
+      clone.removeAttribute('style');
+      clone.setAttribute('data-reveal-clone', '');
+      original.after(clone);
+      document.dispatchEvent(new Event('astro:after-swap'));
+    });
+
+    await expect(page.locator('[data-reveal-clone]')).toHaveAttribute('data-revealed', '');
+    await expect(html(page)).toHaveAttribute('data-reveal-observing', '');
+  });
+
   test('shows the content when the runtime fails to load', async ({ page }) => {
     await page.route(
       (url) => url.pathname.endsWith('RevealRuntime.astro') && url.searchParams.has('astro'),
