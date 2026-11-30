@@ -76,7 +76,7 @@ ToggleGroup is a `single` selection group, so a subscriber sees the same payload
 
 ## Image-only cells
 
-With `hideLabel`, the label is screen-reader-only but still names the input, and the image keeps its own size. An image without `alt` gets `alt=""`.
+With `hideLabel`, the label is screen-reader-only but still names the input, and the image keeps its own size. An image without `alt` gets `alt=""`. An option image takes every Image prop except `id`: each option renders once per state, so an id would repeat.
 
 <Example name="font" source={fontSource}>
   <Font />
