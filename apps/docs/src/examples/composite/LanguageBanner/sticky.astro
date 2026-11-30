@@ -1,0 +1,20 @@
+---
+import LanguageBanner from '@alfadormx/blocks/composite/LanguageBanner.astro';
+---
+
+<LanguageBanner
+  sticky
+  messages={{
+    en: 'Prefer to read in another language?',
+    es: '¿Prefieres leer en otro idioma?',
+  }}
+  languageToggle={{ preservePath: false }}
+/>
+<article id="language-banner-sticky-article" class="mt-4">
+  {Array.from({ length: 10 }, (_, i) => (
+    <p class="mb-4">
+      Paragraph {i + 1}. Scroll the window: the banner stays below the sticky Header until this
+      example leaves the screen.
+    </p>
+  ))}
+</article>

@@ -17,6 +17,9 @@ export interface LanguageBannerProps extends Omit<HTMLAttributes<'div'>, 'class'
   /** The bar's box, merged over the internal default: a full-width `div` with `bg-surface`, a bottom border and Header's padding. */
   container?: ContainerProps;
 
-  /** CSS class merged onto the banner's root, after the internal defaults */
+  /** Sticks the banner below a sticky Header, reading the `--scroll-padding-top` it writes (default: false) */
+  sticky?: boolean;
+
+  /** CSS class merged onto the banner's root, after the internal defaults; with `sticky`, `top-0` cancels the Header offset (e.g. inside a nested scroll box) */
   class?: string;
 }

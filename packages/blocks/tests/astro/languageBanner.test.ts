@@ -88,4 +88,21 @@ describe('LanguageBanner', () => {
   it('merges class onto the root', async () => {
     expect(rootTag(await render({ class: 'shadow-sm' }))).toContain('shadow-sm');
   });
+
+  it('sticks below the Header offset when sticky', async () => {
+    const root = rootTag(await render({ sticky: true }));
+    expect(root).toContain('sticky');
+    expect(root).toContain('top-(--scroll-padding-top,0px)');
+    expect(root).toContain('z-30');
+  });
+
+  it('stays in flow by default', async () => {
+    expect(rootTag(await render())).not.toMatch(/\bclass="[^"]*\bsticky\b/);
+  });
+
+  it('lets class cancel the sticky offset', async () => {
+    const root = rootTag(await render({ sticky: true, class: 'top-0' }));
+    expect(root).toContain('top-0');
+    expect(root).not.toContain('top-(--scroll-padding-top,0px)');
+  });
 });

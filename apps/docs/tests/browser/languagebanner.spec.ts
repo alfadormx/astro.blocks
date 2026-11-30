@@ -94,3 +94,53 @@ test.describe('LanguageBanner dismissal', () => {
     expect(errors).toEqual([]);
   });
 });
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function overlaps(a: Box, b: Box) {
+  return (
+    a.x + a.width > b.x + 0.5 &&
+    b.x + b.width > a.x + 0.5 &&
+    a.y + a.height > b.y + 0.5 &&
+    b.y + b.height > a.y + 0.5
+  );
+}
+
+test.describe('LanguageBanner placement', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('in flow, the banner pushes the next element down instead of covering it', async ({
+    page,
+  }) => {
+    const banner = await openBanner(page, ['es-MX', 'en']);
+    await expect(banner).toBeVisible();
+    const bannerBox = (await banner.boundingBox())!;
+    const nextBox = (await banner
+      .locator('xpath=following-sibling::*[not(self::script)][1]')
+      .boundingBox())!;
+    expect(overlaps(bannerBox, nextBox)).toBe(false);
+    expect(nextBox.y).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height - 0.5);
+  });
+
+  test('a sticky banner stays directly below the sticky Header', async ({ page }) => {
+    const banner = await openBanner(page, ['es-MX', 'en'], 'sticky');
+    await expect(banner).toBeVisible();
+    await page.evaluate(() => {
+      const article = document.getElementById('language-banner-sticky-article')!;
+      const box = article.getBoundingClientRect();
+      window.scrollTo({ top: box.top + window.scrollY + box.height * 0.6, behavior: 'instant' });
+    });
+    await expect
+      .poll(async () => {
+        const top = await banner.evaluate((el) => el.getBoundingClientRect().top);
+        const offset = await page.evaluate(
+          () =>
+            parseFloat(
+              getComputedStyle(document.documentElement).getPropertyValue('--scroll-padding-top')
+            ) || 0
+        );
+        return Math.abs(top - offset);
+      })
+      .toBeLessThanOrEqual(1);
+  });
+});

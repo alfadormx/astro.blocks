@@ -8,6 +8,8 @@ order: 20
 import Example from '@alfadormx/blocks/composite/Example.astro';
 import Basic from '~/examples/composite/LanguageBanner/basic.astro';
 import basicSource from '~/examples/composite/LanguageBanner/basic.astro?raw';
+import Sticky from '~/examples/composite/LanguageBanner/sticky.astro';
+import stickySource from '~/examples/composite/LanguageBanner/sticky.astro?raw';
 
 LanguageBanner renders hidden. When the page loads, a script walks the browser's preferred languages in order and picks the first one the site offers, matching on the primary subtag (`es-MX` → `es`). If that language isn't the page's, the banner appears with its message and links to every language. Without JavaScript, the banner stays hidden.
 
@@ -17,4 +19,12 @@ Place it in the layout right after Header. It sits in flow, so it pushes the pag
 
 <Example name="basic" source={basicSource}>
   <Basic />
+</Example>
+
+## Sticky under the Header
+
+`sticky` keeps the banner in view below a sticky Header. It reads the `--scroll-padding-top` the Header writes and sits under the Header's layer. Inside a nested scroll box, cancel the offset with `class: 'top-0'`.
+
+<Example name="sticky" source={stickySource}>
+  <Sticky />
 </Example>

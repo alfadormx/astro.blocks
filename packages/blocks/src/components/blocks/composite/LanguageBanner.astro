@@ -21,6 +21,7 @@ const {
   languageToggle,
   closeButton,
   container,
+  sticky = false,
   class: className,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   children: _children,
@@ -58,13 +59,16 @@ const mergedCloseButton =
     ? undefined
     : mergeConfigs<ButtonProps>({}, internalCloseButton, closeButton);
 
+const rootClass =
+  cn(sticky && 'sticky top-(--scroll-padding-top,0px) z-30', className) || undefined;
+
 const pageLanguage = currentLanguage(Astro.url.pathname, I18N).code;
 const languages = I18N.languages.map((lang: Language) => lang.code).join(' ');
 const entries = Object.entries(messages);
 ---
 
 <div
-  class={cn(className) || undefined}
+  class={rootClass}
   {...attrs}
   hidden
   data-language-banner
