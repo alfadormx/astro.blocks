@@ -25,3 +25,32 @@ describe('Footer footnote and disclaimer defaults', () => {
     expect(classOfBlockHolding(html, 'Footnote')).toBe('text-sm text-muted border-t');
   });
 });
+
+describe('Footer footnote row', () => {
+  it('renders no footnote block without footnote', async () => {
+    const html = await render({ socialButtons: [{ label: 'X', href: '#' }] });
+
+    expect(html).toContain('href="#"');
+    expect(html).not.toContain('class="text-sm text-muted"');
+  });
+
+  it('renders no footnote row with neither footnote nor socialButtons', async () => {
+    const html = await render({ languageToggle: {} });
+
+    expect(html).toContain('<footer');
+    expect(html).not.toContain('md:justify-between');
+  });
+
+  it('pushes social buttons to the end at md so they stay right without a footnote', async () => {
+    const html = await render({ socialButtons: [{ label: 'X', href: '#' }] });
+
+    expect(html).toMatch(/<div class="[^"]*\bmd:ml-auto\b[^"]*">/);
+  });
+
+  it('keeps the row and the footnote when footnote is set', async () => {
+    const html = await render({ footnote: 'Footnote' });
+
+    expect(html).toContain('md:justify-between');
+    expect(classOfBlockHolding(html, 'Footnote')).toBe('text-sm text-muted');
+  });
+});
