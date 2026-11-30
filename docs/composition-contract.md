@@ -138,7 +138,7 @@ mergeConfigs<ThemeToggleProps>(
 
 **Rule.**
 
-- **Instance fields** use the child's own `XProps`, never `Partial<>`. When the parent supplies some fields itself, it `Omit`s exactly those (`items: Omit<ButtonProps, 'id'>[]`).
+- **Instance fields** use the child's own `XProps`, never `Partial<>`. When the parent supplies some fields itself, it `Omit`s exactly those (`items: Omit<ButtonProps, 'id' | 'name'>[]`).
 - **Layers** use `LayerConfig<…>` (rule 11).
 - An instance field is **required only** when the parent can render nothing meaningful without it.
 - Don't widen a type with fields the block ignores. Every advertised field must have an effect.
@@ -189,7 +189,7 @@ Named exceptions that stay classes:
 **Rule.** Per-instance fields are `id`, `name`, `anchorId`, and any field the parent derives itself.
 
 - **Decorative copy:** when one copy is decorative (`aria-hidden`), the parent strips those fields from it.
-- **Parent-owned field:** when every copy is real and the parent assigns the field, the field type `Omit`s it (Tabs `items: Omit<ButtonProps, 'id'>[]`).
+- **Parent-owned field:** when every copy is real and the parent assigns the field or cannot keep it unique, the field type `Omit`s it. Tabs `items: Omit<ButtonProps, 'id' | 'name'>[]`: Tabs assigns the trigger ids. ToggleGroup option `image: Omit<ImageProps, 'id'>`: every option renders once per state, so no image id stays unique; ToggleGroup also drops it at render, for untyped data.
 - Prefer a single render where the skeleton allows it.
 
 **Why.** No duplicate DOM ids, and no consumer `id` silently overwritten.

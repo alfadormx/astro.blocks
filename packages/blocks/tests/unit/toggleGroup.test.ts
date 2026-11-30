@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { ConfiguratorToggleOption } from '~/types/configurator.types';
+import type { PricingToggleGroup } from '~/types/pricing.types';
 import type { ToggleGroupOption, ToggleGroupProps } from '~/types/togglegroup.types';
 import { toggleGroupName, validateToggleGroup } from '~/utils/toggleGroup';
 
@@ -74,5 +76,52 @@ describe('validateToggleGroup', () => {
 describe('toggleGroupName', () => {
   it('returns distinct names for the same group', () => {
     expect(toggleGroupName('g')).not.toBe(toggleGroupName('g'));
+  });
+});
+
+type OptionImage = NonNullable<ToggleGroupOption['image']>;
+type LayerImage = NonNullable<NonNullable<ToggleGroupProps['defaultOptionConfig']>['image']>;
+type ConfiguratorOptionImage = NonNullable<ConfiguratorToggleOption['image']>;
+type PricingOptionImage = NonNullable<NonNullable<PricingToggleGroup['options']>[number]['image']>;
+
+describe('toggle group option image types', () => {
+  it('an option image rejects id and keeps src, alt and class', () => {
+    const image: OptionImage = {
+      src: '/a.jpg',
+      // @ts-expect-error each option renders once per state, so an image id would repeat
+      id: 'img',
+    };
+    expectTypeOf(image).toBeObject();
+    expectTypeOf<{ src: string; alt: string; class: string }>().toExtend<OptionImage>();
+  });
+
+  it('an option layer image rejects id and keeps src, alt and class', () => {
+    const image: LayerImage = {
+      src: '/a.jpg',
+      // @ts-expect-error a layer image reaches every option in both states
+      id: 'img',
+    };
+    expectTypeOf(image).toBeObject();
+    expectTypeOf<{ src: string; alt: string; class: string }>().toExtend<LayerImage>();
+  });
+
+  it('a configurator toggle option image rejects id and keeps src, alt and class', () => {
+    const image: ConfiguratorOptionImage = {
+      src: '/a.jpg',
+      // @ts-expect-error Configurator options render through ToggleGroup
+      id: 'img',
+    };
+    expectTypeOf(image).toBeObject();
+    expectTypeOf<{ src: string; alt: string; class: string }>().toExtend<ConfiguratorOptionImage>();
+  });
+
+  it('a pricing billing option image rejects id and keeps src, alt and class', () => {
+    const image: PricingOptionImage = {
+      src: '/a.jpg',
+      // @ts-expect-error Pricing billing options render through ToggleGroup
+      id: 'img',
+    };
+    expectTypeOf(image).toBeObject();
+    expectTypeOf<{ src: string; alt: string; class: string }>().toExtend<PricingOptionImage>();
   });
 });

@@ -11,8 +11,11 @@ export interface ToggleGroupOption {
   hideLabel?: boolean;
   /** Icon shown next to the label. Ignored when `image` is set. */
   icon?: IconConfig;
-  /** Image shown next to the label; wins over `icon`. `alt` defaults to ''. */
-  image?: ImageProps;
+  /**
+   * Image shown next to the label; wins over `icon`. `alt` defaults to ''.
+   * Takes no `id`: each option renders once per state, so an id would repeat.
+   */
+  image?: Omit<ImageProps, 'id'>;
   /** Position of the icon or image relative to the label (default: 'left'). */
   iconPosition?: 'left' | 'right';
   /** Initially checked. At most one option may be selected. */
@@ -32,8 +35,11 @@ export interface ToggleGroupOptionConfig {
   labelClass?: string;
   /** Icon applied to every option this config layer reaches. */
   icon?: IconConfig;
-  /** Image applied to every option this config layer reaches. */
-  image?: ImageProps;
+  /**
+   * Image applied to every option this config layer reaches.
+   * Takes no `id`: it renders once per option and state.
+   */
+  image?: Omit<ImageProps, 'id'>;
 }
 
 export type ToggleGroupAppearance =
