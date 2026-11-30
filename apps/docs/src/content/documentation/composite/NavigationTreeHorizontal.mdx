@@ -122,6 +122,6 @@ Use different button variants for the navigation items.
 
 **Trigger modes.** Hover: dropdowns appear on mouse hover (best for desktop). Click: dropdowns appear on click and close when clicking outside or pressing Escape (better for touch devices).
 
-**Depth limitation.** This component is designed for 1–2 levels (parent → children). For deeply nested navigation, use the vertical NavigationTree component instead.
+**Depth limitation.** This component is designed for 1–2 levels (parent → children). For deeply nested navigation, use the vertical NavigationTree component instead. A grandchild written inline in `items` is a type error; one that arrives through a shared `NavigationTreeItem[]` is not rendered.
 
 <ApiReferenceTable component="NavigationTreeHorizontal" category="composite" />

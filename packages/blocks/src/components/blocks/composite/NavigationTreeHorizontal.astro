@@ -1,7 +1,9 @@
 ---
-import type { NavigationTreeHorizontalProps } from '#types/navigationtreehorizontal.types';
+import type {
+  NavigationTreeHorizontalItem,
+  NavigationTreeHorizontalProps,
+} from '#types/navigationtreehorizontal.types';
 import type { ButtonProps } from '#types/button.types';
-import type { NavigationTreeItem } from '#types/navigationtree.types';
 import { cn } from '#utils/styles';
 import Button from '#components/blocks/primitives/Button.astro';
 import { isCurrentPath } from '#utils/currentPath';
@@ -66,7 +68,7 @@ const dropdownPanelClass = cn(
 ---
 
 <nav class={navClass} {...attrs} data-nav-trigger={trigger}>
-  {items.map((item: NavigationTreeItem) => {
+  {items.map((item: NavigationTreeHorizontalItem) => {
     const { children, ...buttonProps } = item;
     const hasChildren = children && children.length > 0;
     // A click-mode parent loses its href below, so it renders as a <button>.
@@ -91,14 +93,12 @@ const dropdownPanelClass = cn(
         {hasChildren && (
           <div class={dropdownWrapperClass} data-nav-dropdown>
             <div class={dropdownPanelClass}>
-              {children!.map((child: NavigationTreeItem) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { children: _, ...childProps } = child;
+              {children!.map((child) => {
                 const mergedChildConfig = mergeConfigs<Partial<ButtonProps>>(
                   {},
                   internalChildConfig,
                   ...stateLayers(isCurrentPath(child.href, currentPath), true),
-                  childProps
+                  child
                 );
 
                 return <Button {...mergedChildConfig} />;

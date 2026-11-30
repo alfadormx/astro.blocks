@@ -1,13 +1,17 @@
 import type { HTMLAttributes } from 'astro/types';
 import type { LayerConfig } from './config.types';
 import type { ButtonProps } from './button.types';
-import type { NavigationTreeItem } from './navigationtree.types';
 
 export type NavigationTreeHorizontalTrigger = 'hover' | 'click';
 
+/** A top-level entry: Button props plus optional `children`, rendered one level deep as a dropdown. */
+export type NavigationTreeHorizontalItem = Omit<ButtonProps, 'as'> & {
+  children?: Omit<ButtonProps, 'as' | 'children'>[];
+};
+
 export interface NavigationTreeHorizontalProps extends Omit<HTMLAttributes<'nav'>, 'class'> {
-  /** Navigation items to render as top-level buttons; items with a `children` array render a dropdown menu; with `trigger: 'click'`, a parent's `href` is cleared so the button toggles its dropdown (default: []). */
-  items: NavigationTreeItem[];
+  /** Navigation items to render as top-level buttons; items with a `children` array render a dropdown menu one level deep, and a child's own `children` are not rendered; with `trigger: 'click'`, a parent's `href` is cleared so the button toggles its dropdown (default: []). */
+  items: NavigationTreeHorizontalItem[];
   /** Path matched against each item's own `href` to find the current page; exact match after trimming one trailing slash, and an href with `#` or `?` never matches (default: `Astro.url.pathname`). */
   currentPath?: string;
   /** How dropdown menus are triggered: 'hover' shows on mouse hover, 'click' toggles on click and closes on outside click or Escape (default: 'hover'). */
