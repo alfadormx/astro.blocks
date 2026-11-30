@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 — 2026-11-30
+
+### Fixes
+
+- **NavigationTreeHorizontal:** stack dropdown links inside the panel ([3d79be3](https://github.com/alfadormx/astro.blocks/commit/3d79be362634fc5f5b04a47f839b9bda97899c23))
+
 ## 0.6.0 — 2026-11-30
 
 ### Features
