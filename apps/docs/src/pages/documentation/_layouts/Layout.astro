@@ -19,6 +19,7 @@ import type {
 import Headline from '@alfadormx/blocks/primitives/Headline.astro';
 import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import Header from '@alfadormx/blocks/composite/Header.astro';
+import Footer from '@alfadormx/blocks/composite/Footer.astro';
 import Pager from '@alfadormx/blocks/composite/Pager.astro';
 import Toc from '@alfadormx/blocks/composite/Toc.astro';
 import Modal from '@alfadormx/blocks/layout/Modal.astro';
@@ -102,6 +103,7 @@ const docsNav: NavigationTreeProps = {
   inactiveItemConfig: { class: 'font-normal text-muted hover:text-normal' },
   activeItemConfig: { variant: 'ghost', intent: 'primary', class: 'bg-primary/10' },
 };
+const HOME = '/';
 const { previous, next } = neighbours(links, path);
 const pagerButton = (l?: DocLink) => (l ? { href: l.href, subtitle: l.title } : undefined);
 const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
@@ -178,6 +180,16 @@ const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
             class: 'md:hidden',
           },
         ]}
+        rightButtons={[
+          {
+            label: 'Home',
+            href: HOME,
+            icon: { name: 'heroicons:home' },
+            variant: 'ghost',
+            intent: 'neutral',
+            size: 'sm',
+          },
+        ]}
         themeToggle={{}}
       />
       <Modal id="docs-menu" position="left" size="sm" class="p-4 pt-16">
@@ -236,6 +248,23 @@ const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
           </aside>
         )}
       </Container>
+      <Footer
+        container={{
+          content: { widthType: 'full' },
+          border: { width: 'border-t', color: 'border-border' },
+          spacing: { padding: 'px-4 md:px-10' },
+        }}
+        logo={{
+          label: 'AstroBlocks',
+          href: HOME,
+          icon: { name: 'heroicons:cube' },
+          labelClass: 'text-lg font-bold',
+        }}
+        secondaryButtons={[
+          { label: 'Home', href: HOME, icon: { name: 'heroicons:home' } },
+          { label: 'Documentation', href: DOCS_HOME },
+        ]}
+      />
     </Container>
     <script>
       // Bring the current page into view in the sidebar without scrolling the window.

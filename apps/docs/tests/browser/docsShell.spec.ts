@@ -24,6 +24,16 @@ test('the sidebar holds every section and marks only the current page', async ({
   await expect(sidebar.getByRole('link', { name: 'Container', exact: true })).toBeVisible();
 });
 
+test('the header and footer link back to the home page', async ({ page }) => {
+  await page.goto(BUTTON);
+  await expect(
+    page.locator('[data-header]').getByRole('link', { name: 'Home', exact: true })
+  ).toHaveAttribute('href', '/');
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'Home', exact: true })
+  ).toHaveAttribute('href', '/');
+});
+
 test('Overview is current in the sidebar and has no pager', async ({ page }) => {
   await page.goto('/documentation');
   const sidebar = page.locator('[data-docs-sidebar]');
