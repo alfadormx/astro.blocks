@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 — 2026-11-30
+
+### Breaking changes
+
+- **Background,ContentCarousel:** omit script-owned hidden from toggles ([603e02a](https://github.com/alfadormx/astro.blocks/commit/603e02a72cab513169fea660e12331fcc975fb49))
+- **ToggleGroup:** omit id from option images ([b882fe5](https://github.com/alfadormx/astro.blocks/commit/b882fe5eff82189943f64bc7f8fad97da98b67ce))
+
+### Features
+
+- **styles:** add text-on and text-legible colour utilities ([64173e7](https://github.com/alfadormx/astro.blocks/commit/64173e7f70790b82f34c14b47ee775256419d895))
+- **integration:** wrap markdown tables in a scroll container ([d92b9dc](https://github.com/alfadormx/astro.blocks/commit/d92b9dcebdc19573d5cd6985f26ab95616782ce9))
+- **Toc:** add a table-of-contents block ([b560ff6](https://github.com/alfadormx/astro.blocks/commit/b560ff66c0a50436df253b0fbbbf33122175af08))
+
+### Fixes
+
+- **Button:** keep outline, ghost and link text legible on the page ([d543e97](https://github.com/alfadormx/astro.blocks/commit/d543e97cbf273f85121716dc7666a22efdc95d1d))
+- **Button:** derive solid text colour from the fill ([ce576f2](https://github.com/alfadormx/astro.blocks/commit/ce576f2a697463090153d74b2a99b3bcbc20dcb5))
+- **ToggleGroup:** drop option image ids at render ([8cc871d](https://github.com/alfadormx/astro.blocks/commit/8cc871d7fa4b33e1e3a81435030c700c995d19de))
+- **Pager:** merge titled-link styling under the consumer's layers ([08f4753](https://github.com/alfadormx/astro.blocks/commit/08f4753f0c355fe91280e7029308aa4852d5e502))
+- **Pricing:** let consumer order classes beat the highlighted default ([54cb241](https://github.com/alfadormx/astro.blocks/commit/54cb241a4a5205d7e2e602917f23cfae32b35cd1))
+
 ## 0.3.0 — 2026-11-26
 
 ### Features
