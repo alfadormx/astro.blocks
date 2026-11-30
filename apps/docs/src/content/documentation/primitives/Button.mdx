@@ -23,6 +23,10 @@ import IntentSolid from '~/examples/primitives/Button/intent-solid.astro';
 import intentSolidSource from '~/examples/primitives/Button/intent-solid.astro?raw';
 import IntentOutline from '~/examples/primitives/Button/intent-outline.astro';
 import intentOutlineSource from '~/examples/primitives/Button/intent-outline.astro?raw';
+import IntentGhost from '~/examples/primitives/Button/intent-ghost.astro';
+import intentGhostSource from '~/examples/primitives/Button/intent-ghost.astro?raw';
+import IntentLink from '~/examples/primitives/Button/intent-link.astro';
+import intentLinkSource from '~/examples/primitives/Button/intent-link.astro?raw';
 import Icons from '~/examples/primitives/Button/icons.astro';
 import iconsSource from '~/examples/primitives/Button/icons.astro?raw';
 import IconOnly from '~/examples/primitives/Button/icon-only.astro';
@@ -94,6 +98,18 @@ The `orientation` prop stacks the icon or image above the label. It has no liter
 
 <Example name="intent-outline" source={intentOutlineSource}>
   <IntentOutline />
+</Example>
+
+## Intent colors (ghost)
+
+<Example name="intent-ghost" source={intentGhostSource}>
+  <IntentGhost />
+</Example>
+
+## Intent colors (link)
+
+<Example name="intent-link" source={intentLinkSource}>
+  <IntentLink />
 </Example>
 
 ## With icons

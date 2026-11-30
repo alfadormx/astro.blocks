@@ -68,8 +68,10 @@ test('a focused neutral tab trigger shows the emphasis ring', async ({ page }) =
   await expectFocusRing(tab, await emphasisColour(page));
 });
 
-for (const mode of ['light', 'dark'] as const) {
-  test(`solid intent text reaches 4.5:1 in ${mode}`, async ({ page }) => {
-    await expectIntentContrast(page, 'solid', mode, INTENTS);
-  });
+for (const variant of ['solid', 'outline', 'ghost', 'link'] as const) {
+  for (const mode of ['light', 'dark'] as const) {
+    test(`${variant} intent text reaches 4.5:1 in ${mode}`, async ({ page }) => {
+      await expectIntentContrast(page, variant, mode, INTENTS);
+    });
+  }
 }
