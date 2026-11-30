@@ -90,3 +90,51 @@ const entries = Object.entries(messages);
     </div>
   </Container>
 </div>
+
+<script>
+  const ROOT_SELECTOR = '[data-language-banner]';
+
+  const initialised = new WeakSet<HTMLElement>();
+
+  const primary = (tag: string) => tag.toLowerCase().split('-')[0];
+
+  function suggested(offered: string[], prefs: readonly string[]): string | undefined {
+    for (const pref of prefs) {
+      const match = offered.find((code) => primary(code) === primary(pref));
+      if (match) return match;
+    }
+    return undefined;
+  }
+
+  function preferences(): readonly string[] {
+    return navigator.languages?.length ? navigator.languages : [navigator.language];
+  }
+
+  function show(root: HTMLElement, code: string): void {
+    const message =
+      root.querySelector<HTMLElement>(`[data-language-banner-message="${code}"]`) ??
+      root.querySelector<HTMLElement>(
+        `[data-language-banner-message="${root.dataset.pageLanguage}"]`
+      );
+    if (message) message.hidden = false;
+    root.hidden = false;
+  }
+
+  function decide(root: HTMLElement): void {
+    const offered = (root.dataset.languages ?? '').split(' ').filter(Boolean);
+    const match = suggested(offered, preferences());
+    if (match && match !== root.dataset.pageLanguage) show(root, match);
+  }
+
+  function init(): void {
+    document.querySelectorAll<HTMLElement>(ROOT_SELECTOR).forEach((root) => {
+      if (initialised.has(root)) return;
+      initialised.add(root);
+      decide(root);
+      root.dataset.languageBannerReady = '';
+    });
+  }
+
+  document.addEventListener('astro:after-swap', init);
+  init();
+</script>

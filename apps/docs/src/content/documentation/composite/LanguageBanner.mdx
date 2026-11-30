@@ -1,0 +1,20 @@
+---
+title: LanguageBanner
+description: Suggests the visitor's preferred language when the page is in another language the site offers.
+section: composite
+order: 20
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import Basic from '~/examples/composite/LanguageBanner/basic.astro';
+import basicSource from '~/examples/composite/LanguageBanner/basic.astro?raw';
+
+LanguageBanner renders hidden. When the page loads, a script walks the browser's preferred languages in order and picks the first one the site offers, matching on the primary subtag (`es-MX` → `es`). If that language isn't the page's, the banner appears with its message and links to every language. Without JavaScript, the banner stays hidden.
+
+## Basic
+
+Place it in the layout right after Header. It sits in flow, so it pushes the page down instead of covering it.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>

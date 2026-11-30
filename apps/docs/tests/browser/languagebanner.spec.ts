@@ -1,0 +1,59 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const PAGE_URL = '/documentation/composite/LanguageBanner';
+
+type ShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean };
+type ClsWindow = Window & { __cls?: number };
+
+async function preferLanguages(page: Page, languages: string[]): Promise<void> {
+  await page.addInitScript((langs: string[]) => {
+    Object.defineProperty(navigator, 'languages', { get: () => langs, configurable: true });
+    Object.defineProperty(navigator, 'language', { get: () => langs[0] ?? '', configurable: true });
+  }, languages);
+}
+
+async function openBanner(page: Page, languages: string[], section = 'basic'): Promise<Locator> {
+  await preferLanguages(page, languages);
+  await page.goto(PAGE_URL);
+  const banner = page.locator(`[data-doc-section="${section}"] [data-language-banner]`);
+  await expect(banner).toHaveAttribute('data-language-banner-ready', '');
+  return banner;
+}
+
+test.describe('LanguageBanner detection', () => {
+  test('shows the suggested language to a visitor who prefers another offered language', async ({
+    page,
+  }) => {
+    const banner = await openBanner(page, ['es-MX', 'en']);
+    await expect(banner).toBeVisible();
+    await expect(banner.locator('[data-language-banner-message="es"]')).toBeVisible();
+    await expect(banner.locator('[data-language-banner-message="en"]')).toBeHidden();
+    await expect(banner.locator('a[lang="es"]')).toHaveAttribute('href', '/es');
+  });
+
+  test('stays hidden when the preferred language is the page language', async ({ page }) => {
+    await expect(await openBanner(page, ['en-US'])).toBeHidden();
+  });
+
+  test('stays hidden when no preferred language is offered', async ({ page }) => {
+    await expect(await openBanner(page, ['fr'])).toBeHidden();
+  });
+
+  test('showing the banner keeps cumulative layout shift below 0.1', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as ClsWindow;
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as ShiftEntry[]) {
+          if (!entry.hadRecentInput) w.__cls = (w.__cls ?? 0) + entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    const banner = await openBanner(page, ['es-MX', 'en']);
+    await expect(banner).toBeVisible();
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    );
+    expect(await page.evaluate(() => (window as ClsWindow).__cls ?? 0)).toBeLessThan(0.1);
+  });
+});
