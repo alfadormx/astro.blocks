@@ -64,12 +64,12 @@ export function shapeClass(shape: Shape, mediaOnly = false): string {
 const INTENT_CLASSES: Record<Variant, Record<Intent, string>> = {
   solid: {
     primary: `bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover ${focusRingClass('primary')}`,
-    secondary: `bg-secondary text-background hover:bg-secondary-hover ${focusRingClass('secondary')}`,
-    tertiary: `bg-tertiary text-background hover:bg-tertiary-hover ${focusRingClass('tertiary')}`,
-    accent: `bg-accent text-background hover:bg-accent-hover ${focusRingClass('accent')}`,
-    success: `bg-success text-background hover:bg-success-hover ${focusRingClass('success')}`,
-    warning: `bg-warning text-background hover:bg-warning-hover ${focusRingClass('warning')}`,
-    error: `bg-error text-background hover:bg-error-hover ${focusRingClass('error')}`,
+    secondary: `bg-secondary text-on-secondary hover:bg-secondary-hover hover:text-on-secondary-hover ${focusRingClass('secondary')}`,
+    tertiary: `bg-tertiary text-on-tertiary hover:bg-tertiary-hover hover:text-on-tertiary-hover ${focusRingClass('tertiary')}`,
+    accent: `bg-accent text-on-accent hover:bg-accent-hover hover:text-on-accent-hover ${focusRingClass('accent')}`,
+    success: `bg-success text-on-success hover:bg-success-hover hover:text-on-success-hover ${focusRingClass('success')}`,
+    warning: `bg-warning text-on-warning hover:bg-warning-hover hover:text-on-warning-hover ${focusRingClass('warning')}`,
+    error: `bg-error text-on-error hover:bg-error-hover hover:text-on-error-hover ${focusRingClass('error')}`,
     neutral: `bg-surface text-normal hover:bg-elevated ${focusRingClass('neutral')}`,
   },
   outline: {
