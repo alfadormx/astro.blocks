@@ -197,6 +197,38 @@
   --tw-prose-td-borders: var(--color-border);
 }
 
+/* WCAG crossover: at relative luminance 0.1791 black and white both reach 4.58:1, so the pick
+   never falls below that. */
+@utility text-on-* {
+  color: color(
+    from --value(--color-*) srgb-linear
+      clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+      clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+      clamp(0, (0.1791 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+  );
+}
+
+/* Caps luminance at 4.6:1 against light `elevated` (Y 0.1225) and floors it at 4.6:1 against dark
+   `background` (Y 0.2445), keeping the hue; a colour that already passes is unchanged.
+   prettier-ignore: Prettier splits `--color-*` inside the nested rule. */
+/* prettier-ignore */
+@utility text-legible-* {
+  color: color(
+    from --value(--color-*) srgb-linear
+      calc(r * min(1, 0.1225 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(g * min(1, 0.1225 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(b * min(1, 0.1225 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+  );
+  @variant dark {
+    color: color(
+      from --value(--color-*) srgb-linear
+        calc(r + (1 - r) * max(0, (0.2445 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+        calc(g + (1 - g) * max(0, (0.2445 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+        calc(b + (1 - b) * max(0, (0.2445 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    );
+  }
+}
+
 @layer components {
   /* Undoes base element styles that `prose` doesn't set itself. */
   [data-entry-body] {

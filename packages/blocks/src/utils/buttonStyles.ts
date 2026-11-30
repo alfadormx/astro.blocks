@@ -63,7 +63,7 @@ export function shapeClass(shape: Shape, mediaOnly = false): string {
 
 const INTENT_CLASSES: Record<Variant, Record<Intent, string>> = {
   solid: {
-    primary: `bg-primary text-background hover:bg-primary-hover ${focusRingClass('primary')}`,
+    primary: `bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary-hover ${focusRingClass('primary')}`,
     secondary: `bg-secondary text-background hover:bg-secondary-hover ${focusRingClass('secondary')}`,
     tertiary: `bg-tertiary text-background hover:bg-tertiary-hover ${focusRingClass('tertiary')}`,
     accent: `bg-accent text-background hover:bg-accent-hover ${focusRingClass('accent')}`,
@@ -83,8 +83,7 @@ const INTENT_CLASSES: Record<Variant, Record<Intent, string>> = {
     neutral: `border-2 border-border text-normal hover:bg-surface ${focusRingClass('neutral')}`,
   },
   ghost: {
-    // Light-theme blue primary is 4.0:1 on the page; darkening at the element keeps demo theme overrides of --color-primary working.
-    primary: `text-[color:color-mix(in_oklch,var(--color-primary)_85%,black)] dark:text-primary hover:bg-primary/10 ${focusRingClass('primary')}`,
+    primary: `text-legible-primary hover:bg-primary/10 ${focusRingClass('primary')}`,
     secondary: `text-secondary hover:bg-secondary/10 ${focusRingClass('secondary')}`,
     tertiary: `text-tertiary hover:bg-tertiary/10 ${focusRingClass('tertiary')}`,
     accent: `text-accent hover:bg-accent/10 ${focusRingClass('accent')}`,

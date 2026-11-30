@@ -1,7 +1,45 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { contrastRatio } from './contrast';
 import { emphasisColour, expectFocusRing } from './focusRing';
 
 const PAGE_URL = '/documentation/primitives/Button';
+
+const INTENTS = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'accent',
+  'success',
+  'warning',
+  'error',
+  'neutral',
+] as const;
+type Intent = (typeof INTENTS)[number];
+type Variant = 'solid' | 'outline' | 'ghost' | 'link';
+type Mode = 'light' | 'dark';
+
+const label = (intent: Intent) => intent[0].toUpperCase() + intent.slice(1);
+
+async function expectIntentContrast(
+  page: Page,
+  variant: Variant,
+  mode: Mode,
+  intents: readonly Intent[]
+): Promise<void> {
+  await page.emulateMedia({ colorScheme: mode });
+  await page.goto(PAGE_URL);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+  const section = page.locator(`[data-doc-section="intent-${variant}"]`);
+  // SSR-only block: visibility is the ready signal.
+  await expect(section).toBeVisible();
+  await expect(section.getByRole('button')).toHaveCount(INTENTS.length);
+  for (const intent of intents) {
+    const button = section.getByRole('button', { name: label(intent), exact: true });
+    expect
+      .soft(await contrastRatio(button), `${variant} ${intent} ${mode}`)
+      .toBeGreaterThanOrEqual(4.5);
+  }
+}
 
 test('spread config children never reach the DOM', async ({ page }) => {
   await page.goto(PAGE_URL);
@@ -28,4 +66,8 @@ test('a focused neutral tab trigger shows the emphasis ring', async ({ page }) =
 
   await tab.focus();
   await expectFocusRing(tab, await emphasisColour(page));
+});
+
+test('solid primary text reaches 4.5:1 in light', async ({ page }) => {
+  await expectIntentContrast(page, 'solid', 'light', ['primary']);
 });
