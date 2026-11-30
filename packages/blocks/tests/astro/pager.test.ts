@@ -15,6 +15,12 @@ async function render(props: Record<string, unknown>, slots?: Record<string, str
 const attrs = '(?:[^>"]|"[^"]*")*';
 const linkTag = (html: string, which: 'prev' | 'next') =>
   html.match(new RegExp(`<a${attrs}data-pager-link="${which}"${attrs}>`))?.[0] ?? '';
+// An empty class list renders as a bare `class` attribute.
+const spanClass = (html: string, text: string) => {
+  const match = html.match(new RegExp(`<span(?: class(?:="([^"]*)")?)?>${text}<`));
+  if (!match) throw new Error(`no span with text "${text}"`);
+  return match[1] ?? '';
+};
 
 const both = {
   prevButton: { href: '/a', subtitle: 'Alpha page' },
@@ -82,7 +88,35 @@ describe('Pager', () => {
 
   it('mutes the label only when a subtitle is set', async () => {
     expect(await render(both)).toMatch(/<span class="[^"]*text-muted[^"]*">Previous</);
-    expect(await render({ prevButton: { href: '/a' } })).not.toContain('text-muted');
+    const untitled = await render({ prevButton: { href: '/a' } });
+    expect(untitled).not.toContain('text-muted');
+    const label = spanClass(untitled, 'Previous');
+    expect(label).not.toContain('text-xs');
+    expect(label).not.toContain('font-normal');
+  });
+
+  it('a titled link takes the instance labelClass over the titled default', async () => {
+    const html = await render({
+      nextButton: { href: '/b', subtitle: 'Next post', labelClass: 'text-lg' },
+    });
+    const label = spanClass(html, 'Next');
+    expect(label).toContain('text-lg');
+    expect(label).not.toContain('text-xs');
+    expect(label).toContain('text-muted');
+  });
+
+  it('defaultButtonConfig.subtitleClass reaches both titled links', async () => {
+    const html = await render({ ...both, defaultButtonConfig: { subtitleClass: 'italic' } });
+    expect(spanClass(html, 'Alpha page')).toContain('italic');
+    expect(spanClass(html, 'Beta page')).toContain('italic');
+  });
+
+  it('a titled primary link has no undefined or muted label colour', async () => {
+    const html = await render({ ...both, defaultButtonConfig: { intent: 'primary' } });
+    expect(html).not.toContain('text-bg-background');
+    const label = spanClass(html, 'Previous');
+    expect(label).toContain('text-xs');
+    expect(label).not.toContain('text-muted');
   });
 
   it('renders the slot between the links', async () => {

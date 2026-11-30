@@ -44,6 +44,12 @@ const internalNext: ButtonProps = {
   class: 'ms-auto text-end [&>span]:items-end',
 };
 
+// Two-line links invert Button's hierarchy: a small label over a prominent page title.
+const internalTitled = (intent: ButtonProps['intent']): ButtonProps => ({
+  labelClass: cn('text-xs font-normal', intent === 'neutral' && 'text-muted'),
+  subtitleClass: 'text-sm font-semibold opacity-100',
+});
+
 const link = (
   instance: ButtonProps | undefined,
   internal: ButtonProps,
@@ -52,33 +58,17 @@ const link = (
 ) => {
   if (!instance) return undefined;
   const titled = !!(instance.subtitle ?? defaultButtonConfig?.subtitle);
-
-  // Merge base config first to determine the final intent
-  const mergedWithDefaults = mergeConfigs<ButtonProps>(
+  const intent = instance.intent ?? defaultButtonConfig?.intent ?? internalShared.intent;
+  const merged = mergeConfigs<ButtonProps>(
     {},
     internalShared,
     internal,
+    titled ? internalTitled(intent) : undefined,
     { label },
     defaultButtonConfig,
     instance
   );
-
-  // Now apply title styling based on the determined intent
-  if (titled) {
-    const isPrimary =
-      mergedWithDefaults.intent === 'primary' || mergedWithDefaults.intent === 'secondary';
-    return {
-      ...mergedWithDefaults,
-      labelClass: cn('text-xs font-normal', isPrimary ? 'text-bg-background' : 'text-muted'),
-      subtitleClass: 'text-sm font-semibold opacity-100',
-      rel,
-    };
-  }
-
-  return {
-    ...mergedWithDefaults,
-    rel,
-  };
+  return { ...merged, rel };
 };
 
 const prev = link(prevButton, internalPrev, strings.prev, 'prev');
