@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { satteri } from '@astrojs/markdown-satteri';
 import type { AstroConfig } from 'astro';
 import icon from 'astro-icon';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +33,12 @@ const iconOptions = async (root: URL) => {
     options: Record<string, unknown>
   ) => Promise<void>;
   await setup({
-    config: { root, integrations: [], vite: { plugins: [] } } as unknown as AstroConfig,
+    config: {
+      root,
+      integrations: [],
+      vite: { plugins: [] },
+      markdown: { processor: satteri() },
+    } as unknown as AstroConfig,
     logger: { warn: vi.fn(), info: vi.fn() },
     updateConfig: vi.fn(),
     addWatchFile: vi.fn(),

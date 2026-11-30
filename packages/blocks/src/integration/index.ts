@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { isSatteriProcessor } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 import type { AstroConfig, AstroIntegration } from 'astro';
@@ -14,6 +15,7 @@ import { collectionRegistryDts } from './collections/registry';
 import { collectionsWithoutEntryPages } from './collections/routes';
 import { copyRegistryDts } from './copy/infer';
 import { loadCopy } from './copy/load';
+import { responsiveTables } from './markdown/responsiveTables';
 import { missingIconSets, readSitePackageJson } from './utils/iconSets';
 
 // Deps reached only via dynamic import are discovered late; Vite then reloads the page mid-test.
@@ -99,6 +101,18 @@ export default function blocks({
           );
         }
         copyDts = copyRegistryDts(copy, I18N.default);
+
+        // Extended in place: Astro's renderers read this options object, and a second
+        // `satteri()` through updateConfig would merge with the site's instead of replacing it.
+        const processor = config.markdown.processor;
+        if (isSatteriProcessor(processor)) {
+          const plugins = processor.options.hastPlugins;
+          if (!plugins.includes(responsiveTables)) plugins.push(responsiveTables);
+        } else {
+          logger.info(
+            `Markdown tables are not wrapped for horizontal scroll: the \`${processor.name}\` processor is not Sätteri.`
+          );
+        }
 
         const registered = (name: string) => config.integrations.some((i) => i.name === name);
         const hasTailwind = ((config.vite.plugins ?? []) as unknown[])

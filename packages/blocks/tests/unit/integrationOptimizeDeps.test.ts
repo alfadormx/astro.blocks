@@ -1,3 +1,4 @@
+import { satteri } from '@astrojs/markdown-satteri';
 import type { AstroConfig } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
 import blocks from '~/integration';
@@ -12,6 +13,7 @@ const optimizeDepsInclude = async () => {
       root: new URL('../fixture/', import.meta.url),
       integrations: [],
       vite: { plugins: [] },
+      markdown: { processor: satteri() },
     } as unknown as AstroConfig,
     logger: { warn: vi.fn(), info: vi.fn() },
     updateConfig,

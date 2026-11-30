@@ -25,4 +25,8 @@ describe('mdx entry', () => {
     expect(pre).toContain('--shiki-dark-bg');
     expect(pre).not.toMatch(/[;"]\s*color:/);
   });
+
+  it('wraps a markdown table in a horizontal scroll container', async () => {
+    expect(await render()).toMatch(/<div data-table-scroll[^>]*>\s*<table>/);
+  });
 });

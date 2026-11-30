@@ -213,6 +213,10 @@
     }
   }
 
+  [data-table-scroll] {
+    overflow-x: auto;
+  }
+
   /* CodeBlock: own spacing (no `prose` needed); check icon replaces the copy icon while copied. */
   [data-code-block] pre[data-code] {
     margin: 0;
