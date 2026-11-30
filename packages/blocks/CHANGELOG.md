@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 — 2026-11-30
+
+### Breaking changes
+
+- **NavigationTreeHorizontal:** type items one level deep ([99c1347](https://github.com/alfadormx/astro.blocks/commit/99c13478159da9d6e375afbe3ef9652d82b1d64e))
+- **NavigationTree:** drop strategies that alias active-only ([673c9c1](https://github.com/alfadormx/astro.blocks/commit/673c9c196b0866f1a975a76ea991bb897c2b49cf))
+
+### Fixes
+
+- **Content:** render the headline and image column on presence ([7423fd2](https://github.com/alfadormx/astro.blocks/commit/7423fd2e0063c8732af996058c0d3fa310564947))
+- **ItemsContent:** render the headline and items grid on presence ([efbdcda](https://github.com/alfadormx/astro.blocks/commit/efbdcdafd2188723d821f5633215fd097af2d77b))
+- **Footer:** render the footnote and its row on presence ([28dd720](https://github.com/alfadormx/astro.blocks/commit/28dd7201d02b00579ef7c39a0b28b6d6a4c7a10f))
+- **Example:** merge container classes into the Container root ([3b1810c](https://github.com/alfadormx/astro.blocks/commit/3b1810c2d7ff9f1b824dfdb8a0b35f81116bf59f))
+
 ## 0.4.0 — 2026-11-30
 
 ### Breaking changes
