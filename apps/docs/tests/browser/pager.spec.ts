@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { contrastRatio } from './contrast';
 
 const PAGE_URL = '/documentation/composite/Pager';
 
@@ -83,3 +84,15 @@ test('right-to-left puts next at the inline start and flips its arrow', async ({
   const scale = await link.locator('svg').evaluate((el) => getComputedStyle(el).scale);
   expect(scale).toBe('-1 1');
 });
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`a titled neutral label reaches 4.5:1 in ${mode}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: mode });
+    const nav = await openPager(page, 'both');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+    for (const which of ['prev', 'next']) {
+      const label = nav.locator(`[data-pager-link="${which}"]`).getByText(/^(Previous|Next)$/);
+      expect(await contrastRatio(label), `${which} label`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
