@@ -84,7 +84,9 @@ test.describe('LanguageBanner dismissal', () => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
+      // Dev-server asset failures (e.g. Vite's 504 Outdated Optimize Dep) aren't the banner's.
+      if (message.type() === 'error' && !message.text().startsWith('Failed to load resource'))
+        errors.push(message.text());
     });
     await page.addInitScript((key: string) => {
       const { getItem, setItem } = Storage.prototype;
