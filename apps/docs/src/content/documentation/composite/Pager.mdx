@@ -22,7 +22,7 @@ import slotSource from '~/examples/composite/Pager/slot.astro?raw';
 
 ## Previous and next
 
-`prevButton` and `nextButton` are Buttons; each renders when set. Its `subtitle` is the page title, shown under a small "Previous" or "Next".
+`prevButton` and `nextButton` are Buttons; each renders when set. Its `subtitle` is the page title, shown under a small "Previous" or "Next". That small label is muted on neutral links and takes the link's colour on other intents; `labelClass` and `subtitleClass` override either line.
 
 <Example name="both" source={bothSource}>
   <Both />
