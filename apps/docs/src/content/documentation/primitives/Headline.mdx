@@ -27,6 +27,8 @@ import HeadingLevel from '~/examples/primitives/Headline/heading-level.astro';
 import headingLevelSource from '~/examples/primitives/Headline/heading-level.astro?raw';
 import RichText from '~/examples/primitives/Headline/rich-text.astro';
 import richTextSource from '~/examples/primitives/Headline/rich-text.astro?raw';
+import Reveal from '~/examples/primitives/Headline/reveal.astro';
+import revealSource from '~/examples/primitives/Headline/reveal.astro?raw';
 
 ## Complete headline (left aligned)
 
@@ -90,6 +92,14 @@ import richTextSource from '~/examples/primitives/Headline/rich-text.astro?raw';
 
 <Example name="rich-text" source={richTextSource}>
   <RichText />
+</Example>
+
+## Scroll reveal
+
+Set `reveal` to fade the tagline, title and subtitle in one after another as they scroll into view. See [Container › Scroll reveal](/documentation/layout/Container#scroll-reveal) for how it behaves and how to tune it.
+
+<Example name="reveal" source={revealSource}>
+  <Reveal />
 </Example>
 
 <ApiReferenceTable component="Headline" category="primitives" />

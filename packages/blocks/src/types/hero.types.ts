@@ -28,4 +28,6 @@ export interface HeroProps {
   defaultActionConfig?: LayerConfig<ButtonProps>;
   /** Custom classes for the wrapper around the action buttons (default: 'flex flex-col md:flex-row gap-4', plus 'justify-center' in centered or 'justify-start' in split) */
   actionsClass?: string;
+  /** Fades the headline parts, actions and media in one after another; `headline.reveal` overrides it for the headline, and `container.reveal` fades the box separately (default: false) */
+  reveal?: boolean;
 }

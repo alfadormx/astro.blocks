@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const CONTAINER_URL = '/documentation/layout/Container';
 const ITEMS_GRID_URL = '/documentation/composite/ItemsGrid';
+const HERO_URL = '/documentation/composite/Hero';
 
 const html = (page: Page) => page.locator('html');
 const targets = (page: Page, section: string) =>
@@ -130,5 +131,47 @@ test.describe('ItemsGrid reveal', () => {
     expect(Math.abs(boxes[3]!.width - gridBox.width)).toBeLessThanOrEqual(1);
     expect(boxes[0]!.width).toBeLessThan(gridBox.width / 2);
     expect(new Set(boxes.slice(0, 3).map((b) => Math.round(b!.height))).size).toBe(1);
+  });
+});
+
+test.describe('Hero reveal in view on load', () => {
+  test.use({ viewport: { width: 1280, height: 1200 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      // Instant fragment jump: the site's smooth scroll would let the parts enter in separate batches.
+      new MutationObserver((_, self) => {
+        if (!document.documentElement) return;
+        document.documentElement.style.scrollBehavior = 'auto';
+        self.disconnect();
+      }).observe(document, { childList: true });
+      const w = window as unknown as { __targetsAtReady?: number };
+      new MutationObserver(() => {
+        if (w.__targetsAtReady !== undefined) return;
+        if (!document.documentElement.hasAttribute('data-reveal-ready')) return;
+        w.__targetsAtReady = document.querySelectorAll('[data-reveal]').length;
+      }).observe(document, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['data-reveal-ready'],
+      });
+    });
+    await page.goto(`${HERO_URL}#scroll-reveal`);
+  });
+
+  test('sets the ready flag before any reveal target is parsed', async ({ page }) => {
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __targetsAtReady?: number }).__targetsAtReady)
+      )
+      .toBe(0);
+  });
+
+  test('reveals tagline, title, subtitle, actions and media in order', async ({ page }) => {
+    const hero = page.locator('[data-doc-section="reveal"]');
+    const parts = hero.locator('[data-reveal="items"] > *, [data-reveal=""]');
+    await expect(parts).toHaveCount(5);
+    for (const part of await parts.all()) await expect(part).toHaveAttribute('data-revealed', '');
+    expect(await orders(parts)).toEqual([0, 1, 2, 3, 4]);
   });
 });

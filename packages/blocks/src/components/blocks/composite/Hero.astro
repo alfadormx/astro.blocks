@@ -5,6 +5,7 @@ import Headline from '#components/blocks/primitives/Headline.astro';
 import Button from '#components/blocks/primitives/Button.astro';
 import Image from '#components/blocks/primitives/Image.astro';
 import Video from '#components/blocks/primitives/Video.astro';
+import RevealRuntime from '#components/blocks/primitives/RevealRuntime.astro';
 import type { ButtonProps } from '#types/button.types';
 import type { ContainerProps, TwoColumnContainerProps } from '#types/container.types';
 import type { HeadlineProps } from '#types/headline.types';
@@ -28,6 +29,7 @@ const {
   actions = [],
   defaultActionConfig,
   actionsClass,
+  reveal = false,
 } = Astro.props;
 
 validateHero({ layout, contentPosition, image, video });
@@ -56,6 +58,7 @@ const mergedContainer = mergeConfigs<ContainerProps>(
 const defaultHeadline: Partial<HeadlineProps> = {
   htmlTag: 'h1',
   align: layout === 'centered' ? 'center' : 'left',
+  ...(reveal ? { reveal: true } : {}),
 };
 const mergedHeadline = headline && mergeConfigs<HeadlineProps>({}, defaultHeadline, headline);
 
@@ -89,12 +92,13 @@ const copySlot = mediaPosition === 'left' ? 'right' : 'left';
 const mediaSlot = mediaPosition === 'left' ? 'left' : 'right';
 ---
 
+{reveal && <RevealRuntime />}
 <Container {...mergedContainer}>
   {layout === 'centered' ? (
     <div data-hero-copy>
       {mergedHeadline && <Headline {...mergedHeadline} />}
       {actions.length > 0 && (
-        <div class={actionsWrapperClass}>
+        <div class={actionsWrapperClass} data-reveal={reveal ? '' : undefined}>
           {actions.map((action: ButtonProps) => (
             <Button {...mergeConfigs<ButtonProps>({}, defaultActionConfig, action)} />
           ))}
@@ -106,14 +110,14 @@ const mediaSlot = mediaPosition === 'left' ? 'left' : 'right';
       <div slot={copySlot} data-hero-copy>
         {mergedHeadline && <Headline {...mergedHeadline} />}
         {actions.length > 0 && (
-          <div class={actionsWrapperClass}>
+          <div class={actionsWrapperClass} data-reveal={reveal ? '' : undefined}>
             {actions.map((action: ButtonProps) => (
               <Button {...mergeConfigs<ButtonProps>({}, defaultActionConfig, action)} />
             ))}
           </div>
         )}
       </div>
-      <div slot={mediaSlot} data-hero-media>
+      <div slot={mediaSlot} data-hero-media data-reveal={reveal ? '' : undefined}>
         {mergedImage && <Image {...mergedImage} />}
         {video && <Video {...video} />}
       </div>

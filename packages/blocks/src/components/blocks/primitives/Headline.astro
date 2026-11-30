@@ -2,6 +2,7 @@
 import type { HeadlineProps } from '#types/headline.types';
 import { renderInlineRichText } from '#utils/richText';
 import { cn } from '#utils/styles';
+import RevealRuntime from './RevealRuntime.astro';
 
 type Props = HeadlineProps;
 
@@ -16,6 +17,7 @@ const {
   align = 'left',
   anchorId,
   htmlTag: TitleTag = 'h2',
+  reveal = false,
 } = Astro.props;
 
 const defaultAlignmentClass = {
@@ -51,7 +53,8 @@ const mergedSubtitleClass = cn(
 );
 ---
 
-<div class={mergedClass} id={anchorId} data-headline>
+{reveal && <RevealRuntime />}
+<div class={mergedClass} id={anchorId} data-headline data-reveal={reveal ? 'items' : undefined}>
   {tagline && <p class={mergedTaglineClass}>{tagline}</p>}
   {title && (
     <TitleTag class={mergedTitleClass}>

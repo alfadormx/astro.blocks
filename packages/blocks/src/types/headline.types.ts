@@ -21,4 +21,6 @@ export interface HeadlineProps {
   anchorId?: string;
   /** Heading element for the title; sets semantics only, not size — resize with `titleClass` (default: 'h2') */
   htmlTag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  /** Fades tagline, title and subtitle in one after another as they scroll into view (default: false) */
+  reveal?: boolean;
 }

@@ -17,6 +17,8 @@ import SplitRight from '~/examples/composite/Hero/split-right.astro';
 import splitRightSource from '~/examples/composite/Hero/split-right.astro?raw';
 import SplitLeft from '~/examples/composite/Hero/split-left.astro';
 import splitLeftSource from '~/examples/composite/Hero/split-left.astro?raw';
+import Reveal from '~/examples/composite/Hero/reveal.astro';
+import revealSource from '~/examples/composite/Hero/reveal.astro?raw';
 
 Hero renders its title as an `h1` by default, because it opens the page. The examples below pass `headline.htmlTag: 'h2'` only because this page already has its own `h1`. Leave it out when Hero is the first block.
 
@@ -56,6 +58,14 @@ Hero renders its title as an `h1` by default, because it opens the page. The exa
 
 <Example name="split-left" source={splitLeftSource}>
   <SplitLeft />
+</Example>
+
+## Scroll reveal
+
+Set `reveal` to fade the headline's tagline, title and subtitle, then the actions, then the media in one after another. A Hero at the top of the page plays on load. Pass `headline: { reveal: false }` to keep the headline still while the actions and media fade in, and `container: { reveal: true }` to fade the whole box instead. See [Container › Scroll reveal](/documentation/layout/Container#scroll-reveal) for how it behaves and how to tune it.
+
+<Example name="reveal" source={revealSource}>
+  <Reveal />
 </Example>
 
 <ApiReferenceTable component="Hero" category="composite" />
