@@ -38,20 +38,20 @@ export interface ExampleProps {
    */
   name?: string;
 
-  /** Classes added to the outer wrapper. */
+  /** Classes joined last onto the Container root, after `container.class`. */
   class?: string;
 
   /**
    * Container configuration for the Example wrapper.
    * This field is set on every render; to style only one context, use a default…Config layer.
    */
-  container?: Omit<ContainerProps, 'children' | 'default'>;
+  container?: ContainerProps;
 
   /**
    * Default Container config merged before the `container` instance.
    * Use this to set baseline padding, border, or spacing for all Example uses.
    */
-  defaultContainerConfig?: LayerConfig<Omit<ContainerProps, 'children' | 'default'>>;
+  defaultContainerConfig?: LayerConfig<ContainerProps>;
 
   /**
    * Props for the preview content wrapper (`<div data-doc-section>`).

@@ -7,6 +7,12 @@ const render = async (props: Record<string, unknown>) => {
   return container.renderToString(Example, { props });
 };
 
+const containerRoot = (html: string) => html.match(/<section(?:\s[^>]*)?>/)?.[0] ?? '';
+const rootClasses = (html: string) =>
+  containerRoot(html)
+    .match(/class="([^"]*)"/)?.[1]
+    .split(/\s+/) ?? [];
+
 describe('Example', () => {
   describe('Phase 2: Preview + Section Scoping', () => {
     it('renders preview with section scoping', async () => {
@@ -142,6 +148,78 @@ import Button from '~/components/blocks/primitives/Button.astro';
 
       expect(html).toContain('data-code-block-message="Done!"');
       expect(html).toContain('data-code-block');
+    });
+  });
+
+  describe('Container classes', () => {
+    it('applies container.class to the Container root', async () => {
+      const html = await render({ source: 'test', code: false, container: { class: 'my-8' } });
+
+      expect(containerRoot(html)).toContain('my-8');
+    });
+
+    it('applies defaultContainerConfig.class to the Container root', async () => {
+      const html = await render({
+        source: 'test',
+        code: false,
+        defaultContainerConfig: { class: 'my-4' },
+      });
+
+      expect(containerRoot(html)).toContain('my-4');
+    });
+
+    it('lets container.class win a conflict with defaultContainerConfig.class', async () => {
+      const html = await render({
+        source: 'test',
+        code: false,
+        defaultContainerConfig: { class: 'my-4' },
+        container: { class: 'my-8' },
+      });
+
+      expect(containerRoot(html)).toContain('my-8');
+      expect(containerRoot(html)).not.toContain('my-4');
+    });
+
+    it('keeps the internal border on the Container root without overrides', async () => {
+      const html = await render({ source: 'test', code: false });
+
+      expect(rootClasses(html)).toEqual(
+        expect.arrayContaining(['border', 'border-border', 'rounded-lg'])
+      );
+    });
+
+    it('adds the top-level class to the merged Container classes', async () => {
+      const html = await render({
+        source: 'test',
+        code: false,
+        defaultContainerConfig: { class: 'shadow-sm' },
+        container: { class: 'my-8' },
+        class: 'relative z-10',
+      });
+
+      expect(rootClasses(html)).toEqual(
+        expect.arrayContaining([
+          'shadow-sm',
+          'my-8',
+          'relative',
+          'z-10',
+          'border',
+          'border-border',
+          'rounded-lg',
+        ])
+      );
+    });
+
+    it('lets the top-level class win a conflict with container.class', async () => {
+      const html = await render({
+        source: 'test',
+        code: false,
+        container: { class: 'my-8' },
+        class: 'my-2',
+      });
+
+      expect(containerRoot(html)).toContain('my-2');
+      expect(containerRoot(html)).not.toContain('my-8');
     });
   });
 

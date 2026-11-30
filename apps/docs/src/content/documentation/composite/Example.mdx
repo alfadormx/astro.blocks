@@ -61,9 +61,9 @@ For didactic examples that prioritize clarity over completeness, use `sourceType
 - `code?: boolean | false` — Show CodeBlock (default: `true`)
 - `defaultCodeBlockConfig?: LayerConfig<Omit<CodeBlockProps, 'code'>>` — CodeBlock customization
 - `name?: string` — Section identifier for `data-doc-section`
-- `class?: string` — Wrapper class
-- `container?: Omit<ContainerProps, 'children' | 'default'>` — Container configuration
-- `defaultContainerConfig?: LayerConfig<...>` — Default Container config
+- `class?: string` — Classes joined last onto the Container root
+- `container?: ContainerProps` — Container configuration
+- `defaultContainerConfig?: LayerConfig<ContainerProps>` — Default Container config
 - `exampleSlot?: { class?: string }` — Preview wrapper config
 - `defaultExampleSlotConfig?: LayerConfig<...>` — Default preview wrapper config
 
