@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 — 2026-11-30
+
+### Features
+
+- **LanguageBanner:** add sticky placement under Header ([2127b1d](https://github.com/alfadormx/astro.blocks/commit/2127b1d39e272bd491bc0436900a6d57516afe19))
+- **LanguageBanner:** remember dismissal across pages ([37bd06c](https://github.com/alfadormx/astro.blocks/commit/37bd06c6d7316813f4851dfeb4c4cf91ba307d6e))
+- **LanguageBanner:** show it to visitors preferring another language ([9de17de](https://github.com/alfadormx/astro.blocks/commit/9de17de15c8c97b43563014b5ea0d889cf153185))
+- **LanguageBanner:** add server-rendered banner ([32fdbce](https://github.com/alfadormx/astro.blocks/commit/32fdbce65467514c1e9ec505027bfa6a231be7c9))
+- **Hero:** stagger headline parts, actions and media with reveal ([379f5de](https://github.com/alfadormx/astro.blocks/commit/379f5dec78e87f1ba6995e6d84839d80eb12ba65))
+- **lists:** add reveal to ItemsGrid, timelines and Testimonials ([bc5bf94](https://github.com/alfadormx/astro.blocks/commit/bc5bf941d3dfea647d7ae7502e3a7ffcc2e8b5b9))
+- **Container:** add scroll reveal ([fbf13df](https://github.com/alfadormx/astro.blocks/commit/fbf13df4af84aaf050afb452dc5301700fdc9dae))
+
+### Fixes
+
+- **LanguageBanner:** emphasise languages to switch to ([86ae6b1](https://github.com/alfadormx/astro.blocks/commit/86ae6b1b133e957df5bebd0d00ed12404353651e))
+
 ## 0.5.0 — 2026-11-30
 
 ### Breaking changes
