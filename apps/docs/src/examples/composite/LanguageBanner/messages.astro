@@ -1,0 +1,46 @@
+---
+import LanguageBanner from '@alfadormx/blocks/composite/LanguageBanner.astro';
+import Button from '@alfadormx/blocks/primitives/Button.astro';
+---
+
+<div data-banner-demo>
+  <LanguageBanner
+    messages={{
+      en: 'This page is also available in **English**.',
+      es: 'Esta página también está en **español**.',
+    }}
+    languageToggle={{ preservePath: false }}
+  />
+  <Button
+    label="Simulate a Spanish-speaking visitor"
+    size="sm"
+    variant="outline"
+    intent="neutral"
+    class="mt-4"
+    data-simulate-language="es"
+  />
+</div>
+
+<script>
+  function bind(): void {
+    document.querySelectorAll<HTMLElement>('[data-simulate-language]').forEach((button) => {
+      if ('simulateBound' in button.dataset) return;
+      button.dataset.simulateBound = '';
+      button.addEventListener('click', () => {
+        const banner = button
+          .closest('[data-banner-demo]')
+          ?.querySelector<HTMLElement>('[data-language-banner]');
+        if (!banner) return;
+        banner
+          .querySelector<HTMLElement>(
+            `[data-language-banner-message="${button.dataset.simulateLanguage}"]`
+          )
+          ?.removeAttribute('hidden');
+        banner.hidden = false;
+      });
+    });
+  }
+
+  document.addEventListener('astro:after-swap', bind);
+  bind();
+</script>

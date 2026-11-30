@@ -60,6 +60,16 @@ test.describe('LanguageBanner detection', () => {
 
 const DISMISSED_KEY = 'blocks-language-banner-dismissed';
 
+test('the docs simulate button reveals the example banner for a visitor of the page language', async ({
+  page,
+}) => {
+  const banner = await openBanner(page, ['en-US'], 'messages');
+  await expect(banner).toBeHidden();
+  await page.locator('[data-doc-section="messages"] [data-simulate-language]').click();
+  await expect(banner).toBeVisible();
+  await expect(banner.locator('[data-language-banner-message="es"]')).toBeVisible();
+});
+
 test.describe('LanguageBanner dismissal', () => {
   test('closing hides the banner and keeps it hidden after a reload', async ({ page }) => {
     const banner = await openBanner(page, ['es-MX', 'en']);

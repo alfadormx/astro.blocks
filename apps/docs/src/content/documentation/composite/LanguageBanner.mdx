@@ -6,25 +6,66 @@ order: 20
 ---
 
 import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
 import Basic from '~/examples/composite/LanguageBanner/basic.astro';
 import basicSource from '~/examples/composite/LanguageBanner/basic.astro?raw';
+import Messages from '~/examples/composite/LanguageBanner/messages.astro';
+import messagesSource from '~/examples/composite/LanguageBanner/messages.astro?raw';
 import Sticky from '~/examples/composite/LanguageBanner/sticky.astro';
 import stickySource from '~/examples/composite/LanguageBanner/sticky.astro?raw';
+import NoCloseButton from '~/examples/composite/LanguageBanner/no-close-button.astro';
+import noCloseButtonSource from '~/examples/composite/LanguageBanner/no-close-button.astro?raw';
 
 LanguageBanner renders hidden. When the page loads, a script walks the browser's preferred languages in order and picks the first one the site offers, matching on the primary subtag (`es-MX` → `es`). If that language isn't the page's, the banner appears with its message and links to every language. Without JavaScript, the banner stays hidden.
 
 ## Basic
 
-Place it in the layout right after Header. It sits in flow, so it pushes the page down instead of covering it.
+Place it in the layout right after Header. It sits in flow, so it pushes the page down instead of covering it. The Simulate button shows the banner as a Spanish-speaking visitor would see it.
 
 <Example name="basic" source={basicSource}>
   <Basic />
 </Example>
 
+## Messages per language
+
+`messages` holds one inline Markdown string per language code. The banner shows the message in the suggested language, so the visitor can read it; when there is none, it falls back to the page language's message. Each message renders with its own `lang`. The Simulate button shows the Spanish message a Spanish-speaking visitor would see.
+
+<Example name="messages" source={messagesSource}>
+  <Messages />
+</Example>
+
 ## Sticky under the Header
 
-`sticky` keeps the banner in view below a sticky Header. It reads the `--scroll-padding-top` the Header writes and sits under the Header's layer. Inside a nested scroll box, cancel the offset with `class: 'top-0'`.
+`sticky` keeps the banner in view below a sticky Header. It reads the `--scroll-padding-top` the Header writes and sits under the Header's layer. Inside a nested scroll box, cancel the offset with `class: 'top-0'`. The Simulate button shows the banner as a Spanish-speaking visitor would see it; scroll to watch it stick.
 
 <Example name="sticky" source={stickySource}>
   <Sticky />
 </Example>
+
+## Without a close button
+
+`closeButton: false` drops the close button, so the banner stays for as long as the visitor is on the page. The Simulate button shows the banner as a Spanish-speaking visitor would see it.
+
+<Example name="no-close-button" source={noCloseButtonSource}>
+  <NoCloseButton />
+</Example>
+
+## Dismissal
+
+Closing the banner hides it and stores `1` under the `localStorage` key `blocks-language-banner-dismissed`. The key is global, so a dismissed banner stays hidden on every page of the site. When storage is unavailable, closing hides the banner for the current page only.
+
+<ApiReferenceTable component="LanguageBanner" category="composite" />
+
+## Accessibility
+
+- Each message carries its own `lang`, so screen readers pronounce it in that language.
+- The link to the current language has `aria-current="page"`.
+- The close button's default accessible name is "Close". Translate it with `closeButton: { 'aria-label': … }`.
+- There is no live region: the banner appears as the page loads, not in response to an action.
+
+## Known limits
+
+- Under a floating Header, offsetting the banner is the consumer's job.
+- In-page anchors can land under a sticky banner, since `--scroll-padding-top` counts only the Header.
+- `messages` should cover every site language; otherwise the banner can show links only.
+- The close button's label stays in the page language.

@@ -1,20 +1,55 @@
 ---
 import LanguageBanner from '@alfadormx/blocks/composite/LanguageBanner.astro';
+import Button from '@alfadormx/blocks/primitives/Button.astro';
 ---
 
-<LanguageBanner
-  sticky
-  messages={{
-    en: 'Prefer to read in another language?',
-    es: '¿Prefieres leer en otro idioma?',
-  }}
-  languageToggle={{ preservePath: false }}
-/>
-<article id="language-banner-sticky-article" class="mt-4">
-  {Array.from({ length: 10 }, (_, i) => (
-    <p class="mb-4">
-      Paragraph {i + 1}. Scroll the window: the banner stays below the sticky Header until this
-      example leaves the screen.
-    </p>
-  ))}
-</article>
+<div data-banner-demo>
+  <LanguageBanner
+    sticky
+    messages={{
+      en: 'Prefer to read in another language?',
+      es: '¿Prefieres leer en otro idioma?',
+    }}
+    languageToggle={{ preservePath: false }}
+  />
+  <Button
+    label="Simulate a Spanish-speaking visitor"
+    size="sm"
+    variant="outline"
+    intent="neutral"
+    class="mt-4"
+    data-simulate-language="es"
+  />
+  <article id="language-banner-sticky-article" class="mt-4">
+    {Array.from({ length: 10 }, (_, i) => (
+      <p class="mb-4">
+        Paragraph {i + 1}. Scroll the window: the banner stays below the sticky Header until this
+        example leaves the screen.
+      </p>
+    ))}
+  </article>
+</div>
+
+<script>
+  function bind(): void {
+    document.querySelectorAll<HTMLElement>('[data-simulate-language]').forEach((button) => {
+      if ('simulateBound' in button.dataset) return;
+      button.dataset.simulateBound = '';
+      button.addEventListener('click', () => {
+        const banner = button
+          .closest('[data-banner-demo]')
+          ?.querySelector<HTMLElement>('[data-language-banner]');
+        if (!banner) return;
+        banner
+          .querySelector<HTMLElement>(
+            `[data-language-banner-message="${button.dataset.simulateLanguage}"]`
+          )
+          ?.removeAttribute('hidden');
+        banner.hidden = false;
+      });
+    });
+  }
+
+  document.addEventListener('astro:after-swap', bind);
+  bind();
+</script>
