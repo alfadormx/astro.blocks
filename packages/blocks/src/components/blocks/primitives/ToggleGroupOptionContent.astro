@@ -28,6 +28,8 @@ const mediaFirst = option.iconPosition !== 'right';
 // Without a visible label the image is the whole option, so it keeps its own width/height.
 const imageClass = option.hideLabel ? image?.class : cn(mediaSizeClass(size), image?.class);
 const mergedImage = hasImage ? mergeConfigs<ImageProps>({}, { alt: '' }, image) : undefined;
+// Each option renders once per state and options can arrive untyped, so an image id would repeat.
+if (mergedImage) delete mergedImage.id;
 ---
 
 {appearance === 'radio' && (
