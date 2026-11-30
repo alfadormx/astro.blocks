@@ -248,3 +248,27 @@ test('re-running init after astro:after-swap keeps a single offset', async ({ pa
   await page.evaluate(() => document.dispatchEvent(new Event('astro:after-swap')));
   await expect.poll(() => offset(page)).toBe(before);
 });
+
+test('a header dropdown stacks its links inside the panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PAGE_URL);
+  const section = page.locator('[data-doc-section="navigation-layer"]');
+  await section.locator('[data-nav-parent]').hover();
+  const panel = section.locator('[data-nav-dropdown] > div');
+  await expect(panel).toBeVisible();
+
+  const box = await panel.boundingBox();
+  const links = await panel.locator('a').evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    })
+  );
+
+  expect(links).toHaveLength(2);
+  expect(links[1].top).toBeGreaterThanOrEqual(links[0].bottom - 1);
+  for (const link of links) {
+    expect(link.left).toBeGreaterThanOrEqual(box!.x - 1);
+    expect(link.right).toBeLessThanOrEqual(box!.x + box!.width + 1);
+  }
+});

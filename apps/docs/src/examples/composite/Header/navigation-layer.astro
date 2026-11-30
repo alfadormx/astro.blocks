@@ -1,16 +1,28 @@
 ---
 import HeaderBlock from '@alfadormx/blocks/composite/Header.astro';
 import type { NavigationTreeItem } from '@alfadormx/blocks/types/navigationtree';
+import type { NavigationTreeHorizontalItem } from '@alfadormx/blocks/types/navigationtreehorizontal';
 
 const navItems: NavigationTreeItem[] = [
   { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+];
+
+const rightItems: NavigationTreeHorizontalItem[] = [
+  {
+    label: 'Services',
+    children: [
+      { label: 'Personalised accompaniment', href: '/services/accompaniment' },
+      { label: 'How it works', href: '/services/how-it-works' },
+    ],
+  },
   { label: 'About', href: '/about' },
 ];
 ---
 
 <HeaderBlock
   leftNavigationTreeHorizontal={{ items: navItems }}
-  rightNavigationTreeHorizontal={{ items: navItems }}
+  rightNavigationTreeHorizontal={{ items: rightItems }}
   defaultNavigationTreeHorizontalConfig={{
     defaultItemConfig: { intent: 'primary', variant: 'ghost' },
   }}
