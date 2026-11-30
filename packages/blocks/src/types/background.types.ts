@@ -18,10 +18,10 @@ export interface BackgroundProps {
   overlayClass?: string;
   /** Still image shown before playback and while a background video is paused; same sources as `image`. Applies only with `video`. */
   poster?: string;
-  /** Pause button shown over a playing background video. Restyle through this field; it cannot be removed. */
-  pauseButton?: ButtonProps;
-  /** Play button shown over a paused background video. Inherits `pauseButton`'s defaults. */
-  playButton?: ButtonProps;
+  /** Pause button shown over a playing background video. Restyle through this field; it cannot be removed; the video toggle owns `hidden`. */
+  pauseButton?: Omit<ButtonProps, 'hidden'>;
+  /** Play button shown over a paused background video. Inherits `pauseButton`'s defaults; the video toggle owns `hidden`. */
+  playButton?: Omit<ButtonProps, 'hidden'>;
 }
 
 export type SimpleBackgroundProps = Omit<

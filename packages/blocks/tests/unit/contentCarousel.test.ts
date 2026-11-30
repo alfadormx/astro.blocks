@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { ContentCarouselProps } from '~/types/contentcarousel.types';
 import { resolveAutoplay } from '~/utils/contentCarousel';
 
 describe('resolveAutoplay', () => {
@@ -54,5 +55,27 @@ describe('resolveAutoplay', () => {
 
   it('resolveAutoplay allows continuous config with enabled false and no loop', () => {
     expect(() => resolveAutoplay({ mode: 'continuous', enabled: false }, false)).not.toThrow();
+  });
+});
+
+describe('content carousel props', () => {
+  it('pauseButton rejects hidden, which the autoplay toggle owns', () => {
+    const props: ContentCarouselProps = {
+      pauseButton: {
+        // @ts-expect-error the autoplay toggle owns hidden
+        hidden: true,
+      },
+    };
+    expectTypeOf(props).toBeObject();
+  });
+
+  it('playButton rejects hidden, which the autoplay toggle owns', () => {
+    const props: ContentCarouselProps = {
+      playButton: {
+        // @ts-expect-error the autoplay toggle owns hidden
+        hidden: true,
+      },
+    };
+    expectTypeOf(props).toBeObject();
   });
 });

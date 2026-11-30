@@ -69,10 +69,10 @@ export interface ContentCarouselProps extends Omit<HTMLAttributes<'div'>, 'class
    * `object-fit` is written inline by the image optimiser (`cover`; `contain` with `layout: 'contained'`); change it through `layout`, not a class.
    */
   defaultImageConfig?: LayerConfig<ImageProps>;
-  /** Autoplay pause button merged over the default. */
-  pauseButton?: ButtonProps;
-  /** Autoplay resume button merged over the default. */
-  playButton?: ButtonProps;
+  /** Autoplay pause button merged over the default; the autoplay toggle owns `hidden`. */
+  pauseButton?: Omit<ButtonProps, 'hidden'>;
+  /** Autoplay resume button merged over the default; the autoplay toggle owns `hidden`. */
+  playButton?: Omit<ButtonProps, 'hidden'>;
   /** Container wrapping the carousel; rendered only when set. Carousel attributes stay on the inner root. */
   container?: ContainerProps;
   /** Additional class names applied to the root carousel element (default: ''). */

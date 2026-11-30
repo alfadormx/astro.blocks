@@ -139,6 +139,7 @@ mergeConfigs<ThemeToggleProps>(
 **Rule.**
 
 - **Instance fields** use the child's own `XProps`, never `Partial<>`. When the parent supplies some fields itself, it `Omit`s exactly those (`items: Omit<ButtonProps, 'id' | 'name'>[]`).
+- **Script-written fields** count as parent-supplied. When the block's script writes a field on the child, the instance type `Omit`s it and the internal layer sets its default (`hidden`, toggled on Video `pipButton`, Background `pauseButton` / `playButton` and ContentCarousel `pauseButton` / `playButton`).
 - **Layers** use `LayerConfig<…>` (rule 11).
 - An instance field is **required only** when the parent can render nothing meaningful without it.
 - Don't widen a type with fields the block ignores. Every advertised field must have an effect.
