@@ -17,6 +17,8 @@ import LongTitles from '~/examples/composite/Pager/long-titles.astro';
 import longTitlesSource from '~/examples/composite/Pager/long-titles.astro?raw';
 import CustomLabels from '~/examples/composite/Pager/custom-labels.astro';
 import customLabelsSource from '~/examples/composite/Pager/custom-labels.astro?raw';
+import Secondary from '~/examples/composite/Pager/secondary.astro';
+import secondarySource from '~/examples/composite/Pager/secondary.astro?raw';
 import Slot from '~/examples/composite/Pager/slot.astro';
 import slotSource from '~/examples/composite/Pager/slot.astro?raw';
 
@@ -58,6 +60,14 @@ The row wraps, and a long title wraps inside its link.
 
 <Example name="custom-labels" source={customLabelsSource}>
   <CustomLabels />
+</Example>
+
+## Secondary intent
+
+An `intent` in `defaultButtonConfig` colours both links. The small label and the title keep 4.5:1 in both themes.
+
+<Example name="secondary" source={secondarySource}>
+  <Secondary />
 </Example>
 
 ## Slot

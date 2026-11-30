@@ -96,3 +96,29 @@ for (const mode of ['light', 'dark'] as const) {
     }
   });
 }
+
+const TITLED_LINKS = [
+  { which: 'prev', label: 'Back', title: 'NavigationTreeHorizontal' },
+  { which: 'next', label: 'Continue', title: 'PostCard' },
+] as const;
+
+for (const { section, intent } of [
+  { section: 'custom-labels', intent: 'primary' },
+  { section: 'secondary', intent: 'secondary' },
+] as const) {
+  for (const mode of ['light', 'dark'] as const) {
+    test(`a titled ${intent} label and title reach 4.5:1 in ${mode}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      const nav = await openPager(page, section);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+      for (const { which, label, title } of TITLED_LINKS) {
+        const link = nav.locator(`[data-pager-link="${which}"]`);
+        for (const text of [label, title]) {
+          expect
+            .soft(await contrastRatio(link.getByText(text, { exact: true })), `${which} ${text}`)
+            .toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+}
