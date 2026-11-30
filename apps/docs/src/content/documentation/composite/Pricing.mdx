@@ -32,7 +32,7 @@ The demos below render their headline as `h2` and tier names as `h3`, because th
 
 ## Three tiers
 
-`highlighted` emphasises one tier with a primary border, a shadow and a solid action, and `badge` adds a pill on its top edge. When tiers stack on narrow widths, the highlighted tier moves first.
+`highlighted` emphasises one tier with a primary border, a shadow and a solid action, and `badge` adds a pill on its top edge. When tiers stack on narrow widths, the highlighted tier moves first. An `order-*` class on the tier, `defaultTierConfig` or `highlightedTierConfig` replaces that move on narrow widths; to place the tier on wide layouts too, add the container variant where columns appear (`@lg:` for two tiers, `@3xl:` for three or four), such as `@3xl:order-last`.
 
 <Example name="three-tiers" source={threeTiersSource}>
   <ThreeTiers />
