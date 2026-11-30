@@ -8,6 +8,8 @@ order: 1
 import Example from '@alfadormx/blocks/composite/Example.astro';
 import Semantic from '~/examples/base/Colors/semantic.astro';
 import semanticSource from '~/examples/base/Colors/semantic.astro?raw';
+import TextOnColour from '~/examples/base/Colors/text-on-colour.astro';
+import textOnColourSource from '~/examples/base/Colors/text-on-colour.astro?raw';
 import Palette from '~/examples/base/Colors/palette.astro';
 import paletteSource from '~/examples/base/Colors/palette.astro?raw';
 
@@ -15,6 +17,21 @@ import paletteSource from '~/examples/base/Colors/palette.astro?raw';
 
 <Example name="semantic" source={semanticSource}>
   <Semantic />
+</Example>
+
+## Text on colour
+
+Two utilities derive a readable text colour from any colour token. They work at the element, so a theme that overrides the token needs nothing else.
+
+- `text-on-<colour>` is text for a fill of that colour: black or white, whichever contrasts more. Either one reaches at least 4.58:1.
+- `text-legible-<colour>` is text in that colour on the page. In light it darkens the colour only as far as 4.5:1 needs, and in dark it lightens it the same way. The hue is kept, and a colour that already passes is unchanged.
+
+Button uses them for every coloured intent. Use them on your own fills, for example `bg-accent text-on-accent`, or `text-legible-success` for a status line.
+
+The thresholds assume light pages no darker than the default `elevated` and dark pages no lighter than the default `background`. Browsers without relative colour syntax (before Chrome 122, Safari 18 and Firefox 128) skip the rule, and the text takes the surrounding colour.
+
+<Example name="text-on-colour" source={textOnColourSource}>
+  <TextOnColour />
 </Example>
 
 ## Spectrum colours

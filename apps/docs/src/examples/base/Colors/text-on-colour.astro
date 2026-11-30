@@ -1,0 +1,24 @@
+---
+const intents = [
+  { name: 'primary', fill: 'bg-primary text-on-primary', text: 'text-legible-primary' },
+  { name: 'secondary', fill: 'bg-secondary text-on-secondary', text: 'text-legible-secondary' },
+  { name: 'tertiary', fill: 'bg-tertiary text-on-tertiary', text: 'text-legible-tertiary' },
+  { name: 'accent', fill: 'bg-accent text-on-accent', text: 'text-legible-accent' },
+  { name: 'success', fill: 'bg-success text-on-success', text: 'text-legible-success' },
+  { name: 'warning', fill: 'bg-warning text-on-warning', text: 'text-legible-warning' },
+  { name: 'error', fill: 'bg-error text-on-error', text: 'text-legible-error' },
+];
+---
+
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap gap-2">
+    {intents.map(({ name, fill }) => (
+      <span class={`rounded-md px-3 py-1 text-sm font-medium ${fill}`}>{name}</span>
+    ))}
+  </div>
+  <div class="flex flex-wrap gap-x-4 gap-y-2">
+    {intents.map(({ name, text }) => (
+      <span class={`text-sm font-medium ${text}`}>{name}</span>
+    ))}
+  </div>
+</div>
