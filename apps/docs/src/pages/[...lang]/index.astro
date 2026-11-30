@@ -43,6 +43,7 @@ const GLOW =
 /** Large, light, tightly tracked section title over a muted lead. */
 const SECTION_HEADLINE: HeadlineProps = {
   align: 'center',
+  reveal: true,
   class: 'mt-0 mb-12 space-y-4',
   titleClass:
     'font-normal tracking-tight text-[length:clamp(2.25rem,1.6rem+2.6vw,3.75rem)] leading-[1.05] mb-0',
@@ -157,6 +158,7 @@ const metadata = {
   </ModalBlock>
 
   <Hero
+    reveal
     container={{
       class: GLOW,
       minHeight: 'min-h-[max(36rem,85svh)]',
@@ -196,6 +198,7 @@ const metadata = {
     itemsGrid={{
       columns: 4,
       gap: 'normal',
+      reveal: true,
       items: stats,
       defaultItemConfig: {
         orientation: 'vertical',
@@ -216,6 +219,7 @@ const metadata = {
     itemsGrid={{
       columns: 4,
       gap: 'tight',
+      reveal: true,
       items: demoItems,
       defaultItemConfig: {
         orientation: 'vertical',
@@ -241,6 +245,7 @@ const metadata = {
     itemsGrid={{
       columns: 1,
       gap: 'none',
+      reveal: true,
       items: layerItems,
       class: 'border-b border-border',
       defaultItemConfig: {
@@ -271,6 +276,7 @@ const metadata = {
     itemsGrid={{
       columns: 2,
       gap: 'tight',
+      reveal: true,
       items: guideItems,
       defaultItemConfig: {
         orientation: 'vertical',
@@ -286,6 +292,7 @@ const metadata = {
 
   <CallToAction
     container={{
+      reveal: true,
       content: {
         boxWidth: 'w-full max-w-6xl',
         class: `rounded-3xl border border-border bg-surface shadow-none py-16 md:py-24 ${GLOW}`,
