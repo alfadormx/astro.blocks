@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const CONTAINER_URL = '/documentation/layout/Container';
+const ITEMS_GRID_URL = '/documentation/composite/ItemsGrid';
 
 const html = (page: Page) => page.locator('html');
 const targets = (page: Page, section: string) =>
@@ -107,5 +108,27 @@ test.describe('Container reveal without JavaScript', () => {
     for (const box of boxes) {
       await expect(box).toHaveCSS('opacity', '1');
     }
+  });
+});
+
+test.describe('ItemsGrid reveal', () => {
+  test('staggers the children in document order without changing the grid layout', async ({
+    page,
+  }) => {
+    await open(page, ITEMS_GRID_URL);
+    const grid = page.locator('[data-doc-section="reveal"] [data-reveal="items"]');
+    const items = grid.locator(':scope > *');
+    await expect(items).toHaveCount(4);
+    await expect(items.first()).toHaveCSS('opacity', '0');
+
+    await centre(grid);
+    await expect(items.last()).toHaveAttribute('data-revealed', '');
+    expect(await orders(items)).toEqual([0, 1, 2, 3]);
+
+    const gridBox = (await grid.boundingBox())!;
+    const boxes = await Promise.all((await items.all()).map((item) => item.boundingBox()));
+    expect(Math.abs(boxes[3]!.width - gridBox.width)).toBeLessThanOrEqual(1);
+    expect(boxes[0]!.width).toBeLessThan(gridBox.width / 2);
+    expect(new Set(boxes.slice(0, 3).map((b) => Math.round(b!.height))).size).toBe(1);
   });
 });

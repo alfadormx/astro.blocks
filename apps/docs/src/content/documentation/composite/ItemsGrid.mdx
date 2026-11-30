@@ -31,6 +31,8 @@ import FillLastRowOptOut from '~/examples/composite/ItemsGrid/fill-last-row-opt-
 import fillLastRowOptOutSource from '~/examples/composite/ItemsGrid/fill-last-row-opt-out.astro?raw';
 import DefaultActionConfig from '~/examples/composite/ItemsGrid/default-action-config.astro';
 import defaultActionConfigSource from '~/examples/composite/ItemsGrid/default-action-config.astro?raw';
+import Reveal from '~/examples/composite/ItemsGrid/reveal.astro';
+import revealSource from '~/examples/composite/ItemsGrid/reveal.astro?raw';
 
 ItemsGrid sizes its columns from the width of the element that contains it, not from the viewport. A grid asks for at most `columns` columns and, by default, steps down when its container is too narrow to fit them: two columns from `32rem`, three from `48rem`, four from `64rem`. The same grid therefore renders three columns in a full-width section and one in a sidebar, with no change at the call site. Set `responsive={false}` to keep `columns` at any width (see _Fixed columns_).
 
@@ -124,6 +126,14 @@ A consumer `col-span-*` on the last item wins over `fillLastRow`.
 
 <Example name="default-action-config" source={defaultActionConfigSource}>
   <DefaultActionConfig />
+</Example>
+
+## Scroll reveal
+
+Set `reveal` to fade the items in as they scroll into view. Items that enter together are staggered in page order. See [Container › Scroll reveal](/documentation/layout/Container#scroll-reveal) for how it behaves and how to tune it.
+
+<Example name="reveal" source={revealSource}>
+  <Reveal />
 </Example>
 
 ## Selection props

@@ -1,0 +1,21 @@
+---
+import ItemsGridBlock from '@alfadormx/blocks/composite/ItemsGrid.astro';
+---
+
+<ItemsGridBlock
+  reveal
+  columns={3}
+  responsive={false}
+  fillLastRow
+  gap="tight"
+  defaultItemConfig={{
+    border: { width: 'border', color: 'border-border' },
+    spacing: { padding: 'p-4' },
+  }}
+  items={[
+    { title: 'One', content: 'Items that enter together fade in one after another.' },
+    { title: 'Two' },
+    { title: 'Three' },
+    { title: 'Four', content: 'Alone in its row, so it still spans all three columns.' },
+  ]}
+/>

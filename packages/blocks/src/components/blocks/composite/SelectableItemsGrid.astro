@@ -9,14 +9,24 @@ import { cn } from '#utils/styles';
 import { focusRingClass, selectedBorderClass } from '#utils/intentStyles';
 import { validateItemsGridSelection } from '#utils/itemsGridSelection';
 
-type Props = Pick<ItemsGridProps, 'items' | 'defaultItemConfig' | 'selectedItemConfig'> & {
+type Props = Pick<
+  ItemsGridProps,
+  'items' | 'defaultItemConfig' | 'selectedItemConfig' | 'reveal'
+> & {
   selection: Exclude<ItemsGridSelection, { mode: 'none' }>;
   gridClass: string;
   lastItemClass?: string;
 };
 
-const { items, defaultItemConfig, selectedItemConfig, selection, gridClass, lastItemClass } =
-  Astro.props;
+const {
+  items,
+  defaultItemConfig,
+  selectedItemConfig,
+  selection,
+  gridClass,
+  lastItemClass,
+  reveal,
+} = Astro.props;
 const intent = selection.intent ?? 'primary';
 
 // Border config, not class: Item applies `class` after `border.*`, which would override a
@@ -75,6 +85,7 @@ const optionClass = cn(
   data-selection-max={max !== undefined ? String(max) : undefined}
   data-selection-label={selection.label || undefined}
   data-selection-labelledby={selection.labelledBy || undefined}
+  data-reveal={reveal ? 'items' : undefined}
 >
   {options.map((option, i) => {
     const {

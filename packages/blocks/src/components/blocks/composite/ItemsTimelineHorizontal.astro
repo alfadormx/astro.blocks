@@ -4,6 +4,7 @@ import type { ItemProps } from '#types/item.types';
 import type { TimelineItemProps } from '#types/itemstimeline.types';
 import { cn } from '#utils/styles';
 import Item from '#components/blocks/composite/Item.astro';
+import RevealRuntime from '#components/blocks/primitives/RevealRuntime.astro';
 import { mergeConfigs } from '#utils/mergeConfigs';
 
 type Props = ItemsTimelineHorizontalProps;
@@ -14,6 +15,7 @@ const {
   gap = 'normal',
   class: className = '',
   defaultItemConfig,
+  reveal = false,
 } = Astro.props;
 
 // Horizontal padding on each item's content, which spaces the items apart
@@ -36,7 +38,8 @@ const internalItemConfig: Partial<ItemProps> = {
 };
 ---
 
-<div class={timelineClass}>
+{reveal && <RevealRuntime />}
+<div class={timelineClass} data-reveal={reveal ? 'items' : undefined}>
   {items.map((item: TimelineItemProps, index: number) => {
     const mergedItem: ItemProps = mergeConfigs(
       {},

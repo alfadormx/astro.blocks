@@ -14,4 +14,6 @@ export interface ItemsTimelineHorizontalProps {
   class?: string;
   /** Default item props merged into every item before its own values are applied. */
   defaultItemConfig?: LayerConfig<TimelineItemProps>;
+  /** Fades each item in as it scrolls into view, staggered with the others entering at the same time (default: false) */
+  reveal?: boolean;
 }

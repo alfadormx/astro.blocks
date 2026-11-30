@@ -77,4 +77,6 @@ export interface ItemsGridProps {
   selection?: ItemsGridSelection;
   /** Values merged into each item's selected variant, after `defaultItemConfig` and before the item's own values. */
   selectedItemConfig?: LayerConfig<ItemProps>;
+  /** Fades each item in as it scrolls into view, staggered with the others entering at the same time (default: false) */
+  reveal?: boolean;
 }

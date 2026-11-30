@@ -65,4 +65,6 @@ export interface TestimonialsProps {
   defaultTestimonialConfig?: LayerConfig<
     Omit<Testimonial, 'quote' | 'author' | 'rating' | 'source'>
   >;
+  /** Fades each card in as it scrolls into view, staggered with the others; the carousel fades in as one (default: false) */
+  reveal?: boolean;
 }

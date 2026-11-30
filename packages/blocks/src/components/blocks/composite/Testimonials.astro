@@ -4,6 +4,7 @@ import ContentCarousel from '#components/blocks/composite/ContentCarousel.astro'
 import ContentCarouselItem from '#components/blocks/primitives/ContentCarouselItem.astro';
 import Headline from '#components/blocks/primitives/Headline.astro';
 import TestimonialCard from '#components/blocks/composite/TestimonialCard.astro';
+import RevealRuntime from '#components/blocks/primitives/RevealRuntime.astro';
 import type { ContainerProps } from '#types/container.types';
 import type { ContentCarouselProps } from '#types/contentcarousel.types';
 import type { HeadlineProps } from '#types/headline.types';
@@ -27,6 +28,7 @@ const {
   contentCarousel,
   slideClass = 'basis-full @lg:basis-1/2 @3xl:basis-1/3',
   defaultTestimonialConfig,
+  reveal = false,
 } = Astro.props;
 
 validateTestimonials(testimonials);
@@ -76,10 +78,11 @@ const slide = {
 const gridClass = cn('grid', gridColumnsClass(columns, true), gridGapClass(gap), testimonialsClass);
 ---
 
+{reveal && <RevealRuntime />}
 <Container {...mergedContainer}>
   {mergedHeadline && <Headline {...mergedHeadline} />}
   {layout === 'carousel' ? (
-    <div class="@container">
+    <div class="@container" data-reveal={reveal ? '' : undefined}>
       <ContentCarousel {...mergedContentCarousel}>
         {mergedTestimonials.map((testimonial) => (
           <ContentCarouselItem {...slide} basis={slideClass}>
@@ -90,7 +93,7 @@ const gridClass = cn('grid', gridColumnsClass(columns, true), gridGapClass(gap),
     </div>
   ) : (
     <div class="@container">
-      <div class={gridClass} data-testimonials>
+      <div class={gridClass} data-testimonials data-reveal={reveal ? 'items' : undefined}>
         {mergedTestimonials.map((testimonial) => (
           <TestimonialCard testimonial={testimonial} />
         ))}
