@@ -1,0 +1,77 @@
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it } from 'vitest';
+import Content from '~/components/blocks/composite/Content.astro';
+
+const render = async (props: Record<string, unknown>, slots?: Record<string, string>) => {
+  const container = await AstroContainer.create();
+  return container.renderToString(Content, { props, slots });
+};
+
+const image = { src: '~/assets/images/hero.jpg', alt: 'Hero' };
+
+describe('Content headline', () => {
+  it('renders no headline without headline', async () => {
+    const html = await render({ image });
+
+    expect(html).toContain('<img');
+    expect(html).not.toContain('data-headline');
+  });
+
+  it('renders the headline when set', async () => {
+    const html = await render({ headline: { title: 'Title' }, image });
+
+    expect(html).toContain('data-headline');
+  });
+});
+
+describe('Content image column', () => {
+  it('renders a single content column and no image without image', async () => {
+    const html = await render({}, { default: '<p>Body</p>' });
+
+    expect(html).toContain('data-content-main');
+    expect(html).not.toContain('data-content-image');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('<p>Body</p>');
+  });
+
+  it('renders the content and image columns with image, content first by default', async () => {
+    const html = await render({ image }, { default: '<p>Body</p>' });
+
+    expect(html).toContain('data-content-main');
+    expect(html).toContain('data-content-image');
+    expect(html).toContain('<img');
+    expect(html.indexOf('data-content-main')).toBeLessThan(html.indexOf('data-content-image'));
+  });
+
+  it('puts the image column first with imagePosition left', async () => {
+    const html = await render({ image, imagePosition: 'left' });
+
+    expect(html).toContain('data-content-main');
+    expect(html.indexOf('data-content-image')).toBeGreaterThan(-1);
+    expect(html.indexOf('data-content-image')).toBeLessThan(html.indexOf('data-content-main'));
+  });
+
+  it('throws when image has no alt', async () => {
+    await expect(render({ image: { src: '~/assets/images/hero.jpg' } })).rejects.toThrow();
+  });
+});
+
+describe('Content with every field set', () => {
+  it('renders the headline, both columns, the action and the items grid', async () => {
+    const html = await render(
+      {
+        headline: { title: 'Title' },
+        image,
+        action: { label: 'Go', href: '#' },
+        itemsGrid: { items: [{ title: 'One' }] },
+      },
+      { default: '<p>Body</p>' }
+    );
+
+    expect(html).toContain('data-headline');
+    expect(html).toContain('data-content-main');
+    expect(html).toContain('data-content-image');
+    expect(html).toContain('Go');
+    expect(html).toContain('@container');
+  });
+});
