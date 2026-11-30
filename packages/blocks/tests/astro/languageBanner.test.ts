@@ -65,6 +65,28 @@ describe('LanguageBanner', () => {
     expect(html).toMatch(/<a\b[^>]*href="\/"[^>]*lang="en"/);
   });
 
+  it('emphasises the languages to switch to over the current one', async () => {
+    const html = await render();
+    const otherLink = html.match(/<a\b[^>]*lang="es"[^>]*>/)?.[0] ?? '';
+    expect(otherLink).toContain('border-primary');
+    expect(currentLink(html)).not.toContain('bg-primary');
+  });
+
+  it('lets inactiveButtonConfig override the emphasis', async () => {
+    const html = await render({
+      languageToggle: { inactiveButtonConfig: { variant: 'solid', intent: 'secondary' } },
+    });
+    const otherLink = html.match(/<a\b[^>]*lang="es"[^>]*>/)?.[0] ?? '';
+    expect(otherLink).toContain('bg-secondary');
+    expect(otherLink).not.toContain('border-primary');
+  });
+
+  it('gives the close button a hover that shows on the bar', async () => {
+    const tag = closeTag(await render());
+    expect(tag).toContain('hover:bg-elevated');
+    expect(tag).not.toContain('hover:bg-surface');
+  });
+
   it('renders a close button with a default accessible name', async () => {
     expect(closeTag(await render())).toContain('aria-label="Close"');
   });

@@ -38,6 +38,8 @@ const internalContainer: ContainerProps = {
 const internalLanguageToggle: Partial<LanguageToggleProps> = {
   gap: 'tight',
   defaultButtonConfig: { size: 'sm' },
+  activeButtonConfig: { variant: 'ghost', intent: 'neutral' },
+  inactiveButtonConfig: { variant: 'outline', intent: 'primary' },
 };
 
 const internalCloseButton: Partial<ButtonProps> = {
@@ -46,6 +48,7 @@ const internalCloseButton: Partial<ButtonProps> = {
   intent: 'neutral',
   size: 'sm',
   'aria-label': 'Close',
+  class: 'hover:bg-elevated',
 };
 
 const mergedContainer = mergeConfigs<ContainerProps>({}, internalContainer, container);

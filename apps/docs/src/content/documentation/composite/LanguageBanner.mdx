@@ -16,7 +16,7 @@ import stickySource from '~/examples/composite/LanguageBanner/sticky.astro?raw';
 import NoCloseButton from '~/examples/composite/LanguageBanner/no-close-button.astro';
 import noCloseButtonSource from '~/examples/composite/LanguageBanner/no-close-button.astro?raw';
 
-LanguageBanner renders hidden. When the page loads, a script walks the browser's preferred languages in order and picks the first one the site offers, matching on the primary subtag (`es-MX` → `es`). If that language isn't the page's, the banner appears with its message and links to every language. Without JavaScript, the banner stays hidden.
+LanguageBanner renders hidden. When the page loads, a script walks the browser's preferred languages in order and picks the first one the site offers, matching on the primary subtag (`es-MX` → `es`). If that language isn't the page's, the banner appears with its message and links to every language. The links to other languages are outlined in the primary colour and the current language stays quiet, since the visitor is here to leave it; restyle them through `languageToggle.inactiveButtonConfig` and `activeButtonConfig`. Without JavaScript, the banner stays hidden.
 
 ## Basic
 
