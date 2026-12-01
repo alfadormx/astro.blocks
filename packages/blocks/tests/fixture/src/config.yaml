@@ -24,6 +24,14 @@ metadata:
     template: '%s | Fixture'
   description: 'Container test fixture.'
   author: 'Fixture Author'
+  keywords: ['fixture', 'astro', 'blocks']
+  openGraph:
+    images:
+      - url: '/og-image.png'
+        width: 1200
+        height: 630
+        alt: 'Fixture'
+        type: 'image/png'
   icons:
     favicon: '/favicon.ico'
     apple: '/apple-touch-icon.png'

@@ -44,6 +44,14 @@ test('Overview is current in the sidebar and has no pager', async ({ page }) => 
   await expect(page.locator('#docs-pager')).toHaveCount(0);
 });
 
+test('the docs layout keywords replace the site keywords', async ({ page }) => {
+  await page.goto('/documentation');
+  await expect(page.locator('meta[name="keywords"]')).toHaveAttribute(
+    'content',
+    'astro, astroblocks, components, layouts, ui, design system, accessible, modern'
+  );
+});
+
 test('the pager crosses a section boundary', async ({ page }) => {
   await page.goto('/documentation/layout/Container');
   const previous = page.locator('#docs-pager a[rel="prev"]');

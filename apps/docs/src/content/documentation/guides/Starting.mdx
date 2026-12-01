@@ -47,7 +47,7 @@ Create an empty `src/icons/` folder with a `.gitkeep` in it. Without it, astro-i
 
 <CodeBlock code={configYaml} lang="yaml" title="src/config.yaml" />
 
-The default language lives at `/`, and every other language at its `basePath`. `metadata.localized.<code>` overrides metadata per language. Each language lists all five fields (`code`, `locale`, `basePath`, `direction`, `label`), and `default` is one of their codes; otherwise the build stops with an error naming the field. `theme.colorScheme` is covered under [Light-only sites](#light-only-sites).
+The default language lives at `/`, and every other language at its `basePath`. `metadata.localized.<code>` overrides metadata per language. Each language lists all five fields (`code`, `locale`, `basePath`, `direction`, `label`), and `default` is one of their codes; otherwise the build stops with an error naming the field. A page's `metadata.keywords` and `openGraph.images` replace the site's whole. `theme.colorScheme` is covered under [Light-only sites](#light-only-sites).
 
 ## Layout
 

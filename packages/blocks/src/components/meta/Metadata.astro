@@ -2,7 +2,7 @@
 import { SEO } from 'astro-seo';
 import { SITE, METADATA, I18N } from 'site-config';
 import type { MetaData } from '#types/metadata.types';
-import merge from 'lodash.merge';
+import { mergeConfigs } from '#utils/mergeConfigs';
 import { adaptOpenGraphImages } from '#utils/images';
 import { currentLanguage } from '#utils/currentLanguage';
 import { languageUrl } from '#utils/languageUrl';
@@ -15,8 +15,7 @@ export type Props = Partial<MetaData> & {
 
 const { alternates: alternatesProp, ...props } = Astro.props;
 
-// Deep merge METADATA with props (props take priority)
-const merged = merge({}, METADATA, props) as MetaData;
+const merged = mergeConfigs<MetaData>({}, METADATA, props);
 
 // Handle special cases
 const title = merged.title?.default ?? SITE.name;

@@ -24,7 +24,6 @@ import Pager from '@alfadormx/blocks/composite/Pager.astro';
 import Toc from '@alfadormx/blocks/composite/Toc.astro';
 import Modal from '@alfadormx/blocks/layout/Modal.astro';
 import { mergeConfigs } from '@alfadormx/blocks/utils/mergeConfigs';
-import merge from 'lodash.merge';
 import { docLinks } from '../_site';
 import { DOCS_HOME, currentSection, fullTree, neighbours, type DocLink } from '../_nav';
 import { sections } from '../_sections';
@@ -77,7 +76,11 @@ const defaultHeadline: HeadlineProps = {
   titleClass: 'text-4xl',
 };
 
-const mergedMetadata = merge({}, defaultMetadata, metadata);
+const mergedMetadata = mergeConfigs<Partial<MetaData>>(
+  {},
+  defaultMetadata as Partial<MetaData>,
+  metadata
+);
 const mergedTopmostContainer = mergeConfigs({}, defaultTopmostContainer, topmostContainer);
 const mergedHeadline = mergeConfigs({}, defaultHeadline, headline);
 

@@ -31,6 +31,12 @@ const canonicalOf = (html: string) =>
 const ogUrlOf = (html: string) =>
   html.match(/<meta[^>]*property="og:url"[^>]*content="([^"]+)"/)?.[1] ??
   html.match(/<meta[^>]*content="([^"]+)"[^>]*property="og:url"/)?.[1];
+const ogMeta = (html: string, property: string) =>
+  html.match(new RegExp(`<meta[^>]*property="${property}"[^>]*content="([^"]*)"`))?.[1] ??
+  html.match(new RegExp(`<meta[^>]*content="([^"]*)"[^>]*property="${property}"`))?.[1];
+const keywordsOf = (html: string) =>
+  html.match(/<meta[^>]*name="keywords"[^>]*content="([^"]*)"/)?.[1] ??
+  html.match(/<meta[^>]*content="([^"]*)"[^>]*name="keywords"/)?.[1];
 
 describe('SiteVerification', () => {
   it('renders nothing when no verification id is configured', async () => {
@@ -159,10 +165,6 @@ describe('Metadata structuredData', () => {
 });
 
 describe('Metadata Open Graph image', () => {
-  const ogMeta = (html: string, property: string) =>
-    html.match(new RegExp(`<meta[^>]*property="${property}"[^>]*content="([^"]*)"`))?.[1] ??
-    html.match(new RegExp(`<meta[^>]*content="([^"]*)"[^>]*property="${property}"`))?.[1];
-
   it.each(['/og-image.png', '~/assets/images/hero.jpg'])(
     'keeps alt and type for %s',
     async (url) => {
@@ -175,4 +177,24 @@ describe('Metadata Open Graph image', () => {
       expect(ogMeta(html, 'og:image:type')).toBe('image/jpeg');
     }
   );
+});
+
+describe('Metadata site defaults', () => {
+  it('renders the site keywords when the page sets none', async () => {
+    expect(keywordsOf(await render(Metadata))).toBe('fixture, astro, blocks');
+  });
+
+  it('replaces the site keywords with shorter page keywords', async () => {
+    expect(keywordsOf(await render(Metadata, '/', { keywords: ['page'] }))).toBe('page');
+  });
+
+  it('gives a page image none of the site image fields', async () => {
+    const html = await render(Metadata, '/', {
+      openGraph: { images: [{ url: '/page-image.png', alt: 'Page' }] },
+    });
+
+    expect(ogMeta(html, 'og:image:alt')).toBe('Page');
+    expect(ogMeta(html, 'og:image:type')).toBeUndefined();
+    expect(ogMeta(html, 'og:image:height')).toBe('626');
+  });
 });
