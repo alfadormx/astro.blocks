@@ -133,6 +133,8 @@ export interface ConfiguratorProps {
   urlState?: { product?: string; param?: string };
   /** Classes on every panel heading, after its defaults (default: 'mb-4 text-lg font-semibold'). */
   headingClass?: string;
+  /** Heading level of every panel heading; sets semantics only, resize with `headingClass` (default: 'h3'). */
+  headingTag?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   /** Headline under the viewer (default: { class: 'mt-6 mb-0', titleClass: 'text-2xl font-semibold' }) */
   headline?: HeadlineProps;
   /** Buttons rendered under the summary line (default: []). */

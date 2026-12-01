@@ -560,11 +560,11 @@ test.describe('panel slots', () => {
     return page.locator('[data-doc-section="panel-class"]');
   }
 
-  test('heading and control are direct children of the tab panel', async ({ page }) => {
+  test('heading headline and control are direct children of the tab panel', async ({ page }) => {
     await page.goto('/documentation/composite/Configurator');
     const panel = panelSection(page).locator('[data-tab-panel="0"]');
 
-    await expect(panel.locator(':scope > h3')).toHaveCount(1);
+    await expect(panel.locator(':scope > [data-headline] > h3')).toHaveCount(1);
     await expect(panel.locator(':scope > [data-selection-group]')).toHaveCount(1);
   });
 

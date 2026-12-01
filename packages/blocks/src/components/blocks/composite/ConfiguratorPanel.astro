@@ -1,26 +1,47 @@
 ---
 // Internal to Configurator: one tab panel (heading + control), split out so the 12 static
 // panel slots stay one line each.
+import type { ConfiguratorProps } from '#types/configurator.types';
+import type { HeadlineProps } from '#types/headline.types';
 import type { ItemsGridProps } from '#types/itemsgrid.types';
 import type { TextAreaAttributes } from '#types/textarea.types';
 import type { ToggleGroupAppearance, ToggleGroupProps } from '#types/togglegroup.types';
 import ItemsGrid from '#components/blocks/composite/ItemsGrid.astro';
+import Headline from '#components/blocks/primitives/Headline.astro';
 import TextArea from '#components/blocks/primitives/TextArea.astro';
 import ToggleGroup from '#components/blocks/primitives/ToggleGroup.astro';
-import { cn } from '#utils/styles';
+import { mergeConfigs } from '#utils/mergeConfigs';
 
-type Props = { heading: string; headingId: string; headingClass?: string } & (
+type Props = {
+  heading: string;
+  headingId: string;
+  headingClass?: string;
+  headingTag: NonNullable<ConfiguratorProps['headingTag']>;
+} & (
   | { kind: 'toggle'; props: ToggleGroupProps & ToggleGroupAppearance }
   | { kind: 'grid'; props: ItemsGridProps }
   | { kind: 'text'; props: TextAreaAttributes }
 );
 
 const panel = Astro.props;
+
+// Cancels Headline's wrapper margins and title look, keeping the panel heading's body font.
+const internalHeadline: HeadlineProps = {
+  class: 'my-0 space-y-0',
+  titleClass: 'font-[family-name:inherit] mb-4 text-lg font-semibold',
+};
+
+const headline = mergeConfigs<HeadlineProps>({}, internalHeadline, {
+  title: panel.heading,
+  htmlTag: panel.headingTag,
+  anchorId: panel.headingId,
+  titleClass: panel.headingClass,
+});
 ---
 
-<h3 id={panel.headingId} class={cn('mb-4 text-lg font-semibold', panel.headingClass)}>
-  {panel.heading}
-</h3>
+<Headline {...headline}>
+  <Fragment slot="title">{panel.heading}</Fragment>
+</Headline>
 {panel.kind === 'toggle' && <ToggleGroup {...panel.props} />}
 {panel.kind === 'grid' && <ItemsGrid {...panel.props} />}
 {panel.kind === 'text' && <TextArea {...panel.props} />}
