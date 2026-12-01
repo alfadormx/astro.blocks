@@ -174,6 +174,18 @@ describe('composition contract', () => {
     ).toEqual([]);
   });
 
+  it('only HeadlineTitle renders a heading element', () => {
+    const nonHeadingTags = new Set(['ContainerTag', 'LabelTag', 'TextTag']);
+    const hits = componentFiles
+      .filter((f) => f.path.endsWith('.astro') && !f.path.endsWith('/HeadlineTitle.astro'))
+      .flatMap((f) =>
+        [...f.source.matchAll(/<(h[1-6]|[A-Z]\w*Tag)(?=[\s/>])/g)]
+          .filter((m) => !nonHeadingTags.has(m[1]))
+          .map((m) => `${f.path}: <${m[1]}>`)
+      );
+    expect(hits).toEqual([]);
+  });
+
   it('component class strings carry no important utilities', () => {
     const hits = componentFiles.flatMap((f) => [
       ...[...f.source.matchAll(/(['"`])((?:(?!\1)[^\n])*)\1/g)]

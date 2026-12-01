@@ -134,7 +134,7 @@ Otherwise it uses an instance field (rule 1).
 
 - Child wrappers are configurable through `<role>Class` (rule 5). Skeleton wrappers are fixed; a different skeleton is a different block or typed prop.
 - A wrapper that pins a control over the block (Modal close button, media play/pause) is skeleton. The control is restyled through its own field.
-- A composite renders titles through Headline. A title that is a link (entry cards) passes the anchor through Headline's `title` slot; Headline still owns the tag and title classes.
+- A composite renders titles through Headline, or through HeadlineTitle, Headline's internal title element, where the parent's content model forbids Headline's `<div>` wrapper (Accordion inside `<summary>`). Only HeadlineTitle renders `h1`–`h6`; a parent whose title has its own look sets it in an internal Headline layer that cancels the Headline look (Item, PricingTier, ConfiguratorPanel). A title that is a link (entry cards) passes the anchor through Headline's `title` slot; Headline still owns the tag and title classes.
 - Headline's `htmlTag` defaults to `'h2'`; pages pass `'h1'`, and composites pass it through their `headline` field. Internal defaults differ by role: Hero and entry layouts `h1` (they open the page; one placed lower passes `headline.htmlTag`), entry cards `h3` (they sit under a section's `h2`).
 
 ## 10. Configs rendered more than once
