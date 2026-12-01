@@ -115,4 +115,13 @@ describe('CaseStudyLayout', () => {
       /data-entry-location[^>]*>\s*Studio\s*<span[^>]*>\s*· 1 Main St\s*<\/span>/
     );
   });
+
+  it('replaces the internal gallery widths with contentCarousel widths', async () => {
+    const html = await layout({
+      gallery,
+      contentCarousel: { defaultImageConfig: { widths: [800] } },
+    });
+    expect(html).toMatch(/\s800w\b/);
+    expect(html).not.toMatch(/\s(960|1280)w\b/);
+  });
 });

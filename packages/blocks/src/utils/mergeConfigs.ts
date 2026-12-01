@@ -1,84 +1,84 @@
-import merge from 'lodash.merge';
 import { cn } from './styles';
-import type { ClassValue } from 'clsx';
 
 type PlainObject = Record<string, unknown>;
+type ClassLists = Map<PlainObject, Map<string, string[]>>;
 
-const isObject = (v: unknown): v is PlainObject =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
+const isPlainObject = (v: unknown): v is PlainObject => {
+  if (v === null || typeof v !== 'object') return false;
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
+};
+
 const isClassKey = (k: string) =>
   k === 'class' || k.endsWith('Class') || k.endsWith('class') || k === 'className';
 
-function collectClassEntries(obj: unknown, path: string[], out: Map<string, string[]>) {
-  if (!isObject(obj)) return;
-  for (const key of Object.keys(obj)) {
-    const value = (obj as PlainObject)[key];
-    const curPath = [...path, key];
-    if (isClassKey(key)) {
-      const mapKey = curPath.join('\0');
-      const arr = out.get(mapKey) ?? [];
-      if (typeof value === 'string') {
-        arr.push(value);
-      } else if (Array.isArray(value)) {
-        for (const v of value) {
-          if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
-            arr.push(String(v));
-          }
-        }
-      } else if (value != null && typeof value !== 'object') {
-        // primitive that is not a string (number/boolean/etc.)
-        arr.push(String(value));
-      }
-      if (arr.length) out.set(mapKey, arr);
-    } else if (isObject(value)) {
-      collectClassEntries(value, curPath, out);
+const classTokens = (value: unknown): string[] => {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) {
+    return value
+      .filter((v) => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+      .map(String);
+  }
+  if (value != null && typeof value !== 'object') return [String(value)];
+  return [];
+};
+
+// An own `__proto__` key (from JSON or YAML) would otherwise write to the prototype.
+const isUnsafeKey = (key: string) => key === '__proto__';
+
+const copy = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(copy);
+  if (!isPlainObject(value)) return value;
+  const out: PlainObject = {};
+  for (const key of Object.keys(value)) {
+    if (!isUnsafeKey(key)) out[key] = copy(value[key]);
+  }
+  return out;
+};
+
+// Class tokens are kept per target object, so replacing that object drops them with it.
+function mergeInto(target: PlainObject, source: PlainObject, classes: ClassLists) {
+  for (const key of Object.keys(source)) {
+    if (isUnsafeKey(key)) continue;
+    const value = source[key];
+    if (value === undefined) {
+      if (!Object.hasOwn(target, key)) target[key] = undefined;
+      continue;
     }
+    if (isClassKey(key)) {
+      const tokens = classTokens(value);
+      if (tokens.length > 0) {
+        const lists = classes.get(target) ?? new Map<string, string[]>();
+        classes.set(target, lists);
+        lists.set(key, [...(lists.get(key) ?? []), ...tokens]);
+      }
+      target[key] = copy(value);
+      continue;
+    }
+    if (isPlainObject(value)) {
+      const current = target[key];
+      const next: PlainObject = isPlainObject(current) ? current : {};
+      target[key] = next;
+      mergeInto(next, value, classes);
+      continue;
+    }
+    target[key] = copy(value);
   }
 }
 
-function setAtPath(root: PlainObject, path: string[], value: string) {
-  let cur: PlainObject = root;
-  for (let i = 0; i < path.length - 1; i++) {
-    const k = path[i];
-    const next = cur[k] as PlainObject | undefined;
-    if (!isObject(next)) {
-      const obj: PlainObject = {};
-      (cur as PlainObject)[k] = obj;
-      cur = obj;
-    } else {
-      cur = next;
-    }
-  }
-  cur[path[path.length - 1]] = value;
-}
+const resolveClass = (values: string[]) =>
+  cn(...new Set(values.flatMap((v) => v.split(/\s+/)).filter(Boolean)));
 
 export function mergeConfigs<T extends object = PlainObject>(
   ...configs: Array<Partial<T> | null | undefined>
 ): T {
-  const classMap = new Map<string, string[]>();
-
-  for (const cfg of configs) {
-    if (cfg == null) continue;
-    collectClassEntries(cfg, [], classMap);
+  const result: PlainObject = {};
+  const classes: ClassLists = new Map();
+  for (const config of configs) {
+    if (config != null) mergeInto(result, config as PlainObject, classes);
   }
-
-  const filtered = configs.filter((c): c is Partial<T> => c != null);
-  const merged = merge({}, ...(filtered as unknown[])) as PlainObject;
-
-  for (const [mapKey, values] of classMap.entries()) {
-    const path = mapKey.split('\0');
-    const tokens = values.flatMap((v) => v.split(/\s+/)).filter(Boolean);
-    const seen = new Set<string>();
-    const deduped: string[] = [];
-    for (const t of tokens) {
-      if (!seen.has(t)) {
-        seen.add(t);
-        deduped.push(t);
-      }
-    }
-    const mergedClass = cn(...(deduped as unknown as ClassValue[]));
-    setAtPath(merged, path, mergedClass);
+  for (const [target, lists] of classes) {
+    for (const [key, values] of lists) target[key] = resolveClass(values);
   }
-
-  return merged as T;
+  return result as T;
 }

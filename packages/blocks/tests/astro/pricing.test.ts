@@ -131,3 +131,24 @@ describe('Pricing tier name alignment', () => {
     expect(wrapper).not.toMatch(/\btext-left\b/);
   });
 });
+
+describe('Pricing billing toggle options', () => {
+  const tiers = [{ name: 'Team', price: { monthly: 10, yearly: 100 }, features: ['One'], action }];
+  const radio = (html: string, code: string) =>
+    html.match(new RegExp(`<input\\b[^>]*\\bvalue="${code}"[^>]*>`))?.[0] ?? '';
+
+  it('keeps Monthly selected when the instance sets labels-only options', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Pricing, {
+      props: {
+        tiers,
+        toggleGroup: { options: [{ label: 'Per month' }, { label: 'Per year' }] },
+      },
+    });
+
+    expect(radio(html, 'monthly')).toMatch(/\schecked\b/);
+    expect(radio(html, 'yearly')).not.toMatch(/\schecked\b/);
+    expect(html).toContain('Per month');
+    expect(html).toContain('Per year');
+  });
+});

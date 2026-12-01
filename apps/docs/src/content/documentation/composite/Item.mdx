@@ -128,7 +128,7 @@ For an image, `mediaClass` sizes a box that doesn't shrink and that the image fi
 
 ## Action Defaults
 
-`defaultActionConfig` is one layer merged under every action, so one setting styles them all; an action's own values win. Prefer it over `defaultItemConfig.actions` in a grid, which merges by index and so reaches only the first action.
+`defaultActionConfig` is one layer merged under every action, so one setting styles them all; an action's own values win. A `defaultItemConfig.actions` list in a grid goes only to items without their own `actions`: an item's list replaces it.
 
 <Example name="default-action-config" source={defaultActionConfigSource}>
   <DefaultActionConfig />

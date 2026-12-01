@@ -56,8 +56,8 @@ const options = items.map((item) => ({
   ),
 }));
 
-// The selected merge is a superset of the unselected one (arrays merge by index), so it catches
-// actions leaked from defaultItemConfig or selectedItemConfig.
+// The selected merge carries every layer the unselected one does plus selectedItemConfig, so it
+// catches actions a layer gives an item that sets none of its own.
 validateItemsGridSelection(
   selection,
   options.map((option) => option.selected)

@@ -45,8 +45,7 @@ const internalTestimonial: TestimonialLayer = {
   ratingLabel: '{rating} out of 5',
 };
 
-// mergeConfigs merges arrays index-wise and data makes no sense as a shared default,
-// so data fields bypass the merge.
+// Data fields make no sense as a shared default, so they bypass the merge.
 const mergedTestimonials: Testimonial[] = testimonials.map(
   ({ quote, author, rating, source, ...presentation }) => ({
     ...mergeConfigs<TestimonialLayer>(

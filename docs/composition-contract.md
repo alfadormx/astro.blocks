@@ -56,6 +56,16 @@ Children are built with `mergeConfigs` (`packages/blocks/src/utils/mergeConfigs.
 - **No folding:** a parent's shared default stays in its layer. A default meant for a grandchild goes into the child's own `default…Config`.
 - A parent's _internal_ default for a child that takes only instance fields merges into the instance it passes, consumer value last (CollectionList builds Pager's `prevButton` as `mergeConfigs({}, internalPagerButton, …, config)`).
 
+### Values
+
+How a higher layer's value combines with a lower one at the same path:
+
+- **Unset:** a field left out or `undefined` keeps the lower value.
+- **Plain objects** merge per key, recursively.
+- **Class keys** (`class`, `className`, `*Class`) concatenate under rule 8.
+- **Anything else replaces** the lower value whole: an array (`[]` clears a layer's list), `false`, `null`, a string or number, a function, a `Date`, `URL` or class instance. Class tokens from lower layers under that path go with it, so an instance `closeButton: false` stays `false` over a styled layer.
+- Non-plain objects are passed by reference and never merged into; plain objects and arrays in the result are copies.
+
 ### Writes after the spread
 
 Only these follow `{...merged}`:
@@ -84,7 +94,7 @@ Otherwise it uses an instance field (rule 1).
 
 - **Render on presence.** An optional child renders when its field is present.
   - A block may collapse an optional region by slot presence (ContactForm `aside` renders one column when `Astro.slots.has('aside')` is false), and may render nothing when all its optional children are absent (Pager).
-  - A default-on child is typed `XProps | false`; `false` hides it (`closeButton?: ButtonProps | false`).
+  - A default-on child is typed `XProps | false`; `false` hides it (`closeButton?: ButtonProps | false`). A layer `false` applies only when the instance leaves the field unset.
   - **Restyle, never remove:** a media control the block's script owns is default-on without `| false`, because it is the only way to stop motion or leave a mode (Background and ContentCarousel `pauseButton` / `playButton`, Video `pipButton`). The script owns its `hidden` (rule 7).
   - `show*` is reserved for generated parts with no instance field and for position-derived flags; the list is in the registries. A flag that picks a format is a named enum (LanguageToggle `labelFormat: 'label' | 'code'`).
 - **Child props live in the child's field:** `twoColumnContainer.reverseOnMobile`.
@@ -204,7 +214,7 @@ A public block's docs page is `apps/docs/src/content/documentation/<section>/<Bl
 
 - Imports follow the **Imports** convention in `AGENTS.md`. A new public module goes in `"exports"` and in the exports table in the registries.
 - Public props use our own types (`VideoProps.source` is our `VideoSource`), so swapping a library doesn't change what consumers pass. Astro's own types (`HTMLAttributes`, `ImageMetadata`) are fine. When a type can't reject bad input, a `validate*` helper in `packages/blocks/src/utils/` checks it at render time.
-- A media field takes a URL or an ordered list of sources in one field (`video?: string | VideoFileSource[]`). A `packages/blocks/src/utils/` helper normalises both to the list and validates it. Layers leave such a field unset, because `mergeConfigs` merges arrays index by index.
+- A media field takes a URL or an ordered list of sources in one field (`video?: string | VideoFileSource[]`). A `packages/blocks/src/utils/` helper normalises both to the list and validates it. A layer may set the whole field; an instance value replaces it (rule 3, Values).
 - A styled box reuses `CellProps` and extends it; a flex or grid box re-adds `gap` under rule 6:
 
   ```ts

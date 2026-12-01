@@ -23,6 +23,7 @@ import { cn } from '#utils/styles';
 
 type Props = PricingProps;
 type TierLayer = Omit<PricingTier, 'features' | 'highlighted'>;
+type ToggleOptions = NonNullable<PricingToggleGroup['options']>;
 
 const {
   container,
@@ -85,22 +86,33 @@ const gridClass = cn('grid pt-3', pricingColumnsClass(count), pricingGapClass(ga
 
 const showToggle = toggleGroup !== false && hasYearly(tiers);
 
-const internalToggleGroup: PricingToggleGroup = {
-  label: 'Billing period',
-  options: [{ label: 'Monthly', selected: true }, { label: 'Yearly' }],
-};
+const internalToggleGroup: PricingToggleGroup = { label: 'Billing period' };
+const internalToggleOptions: ToggleOptions = [
+  { label: 'Monthly', selected: true },
+  { label: 'Yearly' },
+];
 
+// Options are positional (Monthly, Yearly), so they merge per slot: a labels-only instance
+// keeps Monthly selected.
+const { options: instanceToggleOptions, ...instanceToggleGroup }: PricingToggleGroup =
+  toggleGroup || {};
 const mergedToggleGroup = showToggle
-  ? mergeConfigs<PricingToggleGroup>({}, internalToggleGroup, toggleGroup || undefined)
+  ? mergeConfigs<PricingToggleGroup>({}, internalToggleGroup, instanceToggleGroup)
   : undefined;
 const group = mergedToggleGroup?.group ?? pricingGroupName();
+const toggleOption = (slot: 0 | 1) =>
+  mergeConfigs<ToggleOptions[number]>(
+    {},
+    internalToggleOptions[slot],
+    instanceToggleOptions?.[slot]
+  );
 const toggleGroupProps: (ToggleGroupProps & ToggleGroupAppearance) | undefined =
   mergedToggleGroup && {
     ...mergedToggleGroup,
     group,
     options: [
-      { ...mergedToggleGroup.options![0], code: 'monthly' },
-      { ...mergedToggleGroup.options![1], code: 'yearly' },
+      { ...toggleOption(0), code: 'monthly' },
+      { ...toggleOption(1), code: 'yearly' },
     ],
   };
 

@@ -95,3 +95,13 @@ describe('Content action wrapper', () => {
     expect(html).toMatch(/<div class="md:mb-6 mb-10">\s*(?:<div class="contents">\s*)?<a\b/);
   });
 });
+
+describe('Content image widths', () => {
+  it('replaces the internal widths with the image widths', async () => {
+    const html = await render({
+      image: { src: 'https://images.unsplash.com/photo-1?w=10', alt: 'Hero', widths: [300] },
+    });
+    expect(html).toMatch(/\s300w\b/);
+    expect(html).not.toMatch(/\s(400|768)w\b/);
+  });
+});

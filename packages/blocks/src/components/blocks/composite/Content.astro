@@ -70,7 +70,7 @@ const mergedTwoColumnContainer = mergeConfigs<TwoColumnContainerProps>(
   twoColumnContainer
 );
 
-// `items` stays out of the merge: mergeConfigs merges arrays index-wise.
+// `items` is instance content: taken off before the merge and put back unchanged (rule 3, write 5).
 const { items: itemsGridItems, ...itemsGridConfig } = itemsGrid ?? ({} as Partial<ItemsGridProps>);
 const resolvedItems = itemsGridItems ?? [];
 const mergedItemsGrid: ItemsGridProps = {

@@ -24,7 +24,7 @@ const internalItemsGrid: Partial<ItemsGridProps> = {
 
 const mergedContainer = mergeConfigs({}, defaultContainer, container);
 const mergedHeadline = headline && mergeConfigs<HeadlineProps>({}, defaultHeadline, headline);
-// `items` stays out of the merge: mergeConfigs merges arrays index-wise.
+// `items` is instance content: taken off before the merge and put back unchanged (rule 3, write 5).
 const { items = [], ...itemsGridConfig } = itemsGrid ?? ({} as Partial<ItemsGridProps>);
 const mergedItemsGrid: ItemsGridProps = {
   ...mergeConfigs<Partial<ItemsGridProps>>({}, internalItemsGrid, itemsGridConfig),

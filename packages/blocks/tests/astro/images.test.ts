@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
 import Image from '~/components/blocks/primitives/Image.astro';
 import { findImage } from '~/utils/images';
+import { mergeConfigs } from '~/utils/mergeConfigs';
 
 describe('findImage', () => {
   it('resolves a site image under ~/assets/images to ImageMetadata', async () => {
@@ -45,5 +46,18 @@ describe('Image', () => {
     } finally {
       error.mockRestore();
     }
+  });
+});
+
+describe('mergeConfigs with a site image', () => {
+  it('merges ImageMetadata per key without changing it', async () => {
+    const hero = await findImage('~/assets/images/hero.jpg');
+    if (!hero || typeof hero === 'string') throw new Error('fixture hero.jpg not found');
+    const out = mergeConfigs<{ image: Record<string, unknown> }>(
+      { image: hero as unknown as Record<string, unknown> },
+      { image: { width: 32 } }
+    );
+    expect(out.image).toMatchObject({ format: 'jpg', width: 32 });
+    expect(hero.width).not.toBe(32);
   });
 });
