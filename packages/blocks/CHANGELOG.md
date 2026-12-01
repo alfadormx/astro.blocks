@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — 2026-12-01
+
+### Breaking changes
+
+- **exports:** hide internal components from package exports ([45c6e0c](https://github.com/alfadormx/astro.blocks/commit/45c6e0c2fb2d69a22aac90da8363b2d4cf266b64))
+
+### Fixes
+
+- **PricingTier:** drop text-base colour from the period label ([66752a8](https://github.com/alfadormx/astro.blocks/commit/66752a859b86ffa6f96c3ffea70d3b6debb79ab0))
+
 ## 0.6.1 — 2026-11-30
 
 ### Fixes
