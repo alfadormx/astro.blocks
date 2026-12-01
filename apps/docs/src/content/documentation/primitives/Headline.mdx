@@ -48,6 +48,10 @@ import revealSource from '~/examples/primitives/Headline/reveal.astro?raw';
   <Right />
 </Example>
 
+## Inherited alignment
+
+`align="inherit"` adds no alignment class, so the headline follows its container's `text-align`. PricingTier and Configurator use it for their titles, so a tier or panel centred through its own class centres its title too.
+
 ## Title only
 
 <Example name="title-only" source={titleOnlySource}>

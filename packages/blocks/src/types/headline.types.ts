@@ -15,8 +15,8 @@ export interface HeadlineProps {
   subtitleClass?: string;
   /** Custom classes for the root element */
   class?: string;
-  /** Text alignment (default: 'left') */
-  align?: 'left' | 'center' | 'right';
+  /** Text alignment; `'inherit'` sets none, so the title follows its container (default: 'left') */
+  align?: 'left' | 'center' | 'right' | 'inherit';
   /** Id on the headline wrapper, for deep links and tables of contents. */
   anchorId?: string;
   /** Heading element for the title; sets semantics only, not size — resize with `titleClass` (default: 'h2') */

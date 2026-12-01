@@ -48,3 +48,15 @@ describe('Configurator panel heading', () => {
     expect(html).not.toMatch(/<h3 class="[^"]*\b(mb-4|text-lg)\b/);
   });
 });
+
+describe('Configurator panel heading alignment', () => {
+  it('inherits the panel alignment instead of forcing left', async () => {
+    const html = await render();
+    const wrappers = [...html.matchAll(/<div [^>]*class="([^"]*)"[^>]*data-headline/g)].map(
+      (m) => m[1]
+    );
+
+    expect(wrappers.length).toBeGreaterThan(0);
+    for (const wrapper of wrappers) expect(wrapper).not.toMatch(/\btext-left\b/);
+  });
+});

@@ -56,3 +56,20 @@ describe('Headline anchorId', () => {
     expect(html).not.toMatch(/<a [^>]*id="x"/);
   });
 });
+
+const wrapperClass = (html: string) =>
+  html.match(/<div [^>]*class="([^"]*)"[^>]*data-headline/)?.[1] ?? '';
+
+describe('Headline align', () => {
+  it('defaults to a left-aligned wrapper', async () => {
+    expect(wrapperClass(await render({ title: 'Title' })).split(' ')).toContain('text-left');
+  });
+
+  it('adds no alignment class with inherit, so an ancestor alignment applies', async () => {
+    const html = await render({ title: 'Title', subtitle: 'Sub', align: 'inherit' });
+
+    expect(wrapperClass(html)).not.toMatch(/\btext-(left|center|right)\b/);
+    expect(html).not.toMatch(/data-subtitle[^>]*class="[^"]*\b(mx-auto|ml-auto)\b/);
+    expect(html).not.toMatch(/class="[^"]*\b(mx-auto|ml-auto)\b[^"]*"[^>]*data-subtitle/);
+  });
+});

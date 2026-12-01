@@ -122,3 +122,12 @@ describe('Pricing tier name', () => {
     expect(html).toMatch(/<h3 [^>]*>\*Pro\* &amp; Co<\/h3>/);
   });
 });
+
+describe('Pricing tier name alignment', () => {
+  it('inherits the tier alignment instead of forcing left', async () => {
+    const html = await renderTier({ class: 'text-center' });
+    const wrapper = html.match(/<div [^>]*class="([^"]*)"[^>]*data-headline/)?.[1] ?? '';
+
+    expect(wrapper).not.toMatch(/\btext-left\b/);
+  });
+});
