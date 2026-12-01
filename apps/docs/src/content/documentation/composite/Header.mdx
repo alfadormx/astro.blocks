@@ -158,4 +158,6 @@ The logo's `id`, `name` and media `id` appear once in the page.
 
 **Sticky positioning.** When `isSticky` is enabled, consider adding a semi-transparent background with opacity to maintain readability over content.
 
+**Scrolled state.** Once the page scrolls past the header's height, the header root gets `data-scrolled="true"`; scrolling back removes it. Style the header and its children from it with Tailwind's `in-data-[scrolled]:` variant, for example `class="in-data-[scrolled]:bg-background/85 in-data-[scrolled]:backdrop-blur-md"`. Only the page's first Header gets it.
+
 <ApiReferenceTable component="Header" category="composite" />

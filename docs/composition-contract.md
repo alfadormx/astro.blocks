@@ -64,6 +64,7 @@ defaultButtonConfig?: LayerConfig<ButtonProps>;
 - **The instance always wins**, and a field set on an instance applies in every state. To style only one state, use the `<state>…Config` layer (for example `tabs.activeItemConfig`), never the instance. Say so in the instance field's JSDoc.
 - **Structural layer:** a value the parent derives from an item's structure (for example a chevron because the item has children) sits after the state layers so no layer can replace it. A dedicated parent prop configures it (`iconName`), and the instance still beats it.
 - **No folding:** a parent never folds its own shared default into a child's instance layer. A default meant for a grandchild goes into the child's own `default…Config`.
+- A parent's _internal_ default for a child that takes only instance fields, with no layer to put it in, merges into the instance the parent passes, consumer value last (CollectionList builds Pager's `prevButton` / `nextButton` as `mergeConfigs({}, internalPagerButton, …, config)`). The order is unchanged; only the merge happens one level up.
 
 ```ts
 mergeConfigs(
@@ -82,7 +83,8 @@ Only these may be written after `{...merged}`:
 1. `data-*` hooks;
 2. values derived from position (`data-index`, connector flags);
 3. values the parent derives itself, each `Omit`ted from the child's type in that context;
-4. a composition that contains the spread's own value, consumer part last (`cn(lastItemClass, item.class)`).
+4. a composition that contains the spread's own value, consumer part last (`cn(lastItemClass, item.class)`);
+5. instance content the layer type `Omit`s, taken off the entry before the merge and put back unchanged (Testimonials `quote` / `author`, Pricing `features` / `highlighted`). It is the instance's own value, so the instance still wins.
 
 Everything else, including fallback defaults such as `ariaLabel` or `alt: ''`, goes in the internal layer. A field the parent's script must suppress is cleared on the merged config and documented on the prop that triggers it.
 
@@ -115,24 +117,29 @@ mergeConfigs<ThemeToggleProps>(
 - A block may collapse an optional region by slot presence: when `Astro.slots.has(name)` is false it renders a single column instead of an empty one (ContactForm `aside`).
 - A block whose optional children are all absent may render nothing at all, slot included (Pager with neither `prevButton` nor `nextButton`).
 - A child that renders by default is typed `XProps | false`; `false` hides it (`closeButton?: ButtonProps | false`).
+- Exception, **restyle, never remove:** a media control the block's script owns is default-on with no `| false`, because it is the only way to stop motion or leave a mode: Background and ContentCarousel `pauseButton` / `playButton`, Video `pipButton` (the way out of floating). The consumer restyles it; the script owns `hidden` (rule 7).
 - Exception: `show*` stays only for generated parts that have no instance field (ContentCarousel `showIndicators`, TextArea `showCounter`, Map `showMarker`) and for position-derived flags (Item `showConnector*`). The list lives in `SHOW_FLAGS` in `packages/blocks/tests/unit/compositionContract.test.ts`; a new flag goes there and here.
 - A flag that picks a format rather than presence is a named enum, not `show*` (LanguageToggle `labelFormat: 'label' | 'code'`).
 - **Child props live in the child's field.** `twoColumnContainer.reverseOnMobile`, not `reverseOnMobile` on the parent.
 - **Child-wrapper props are flat on the parent**, named `<role>Class`, `<role>Align` or `<role>Gap`, where `<role>` is the field or text prop the wrapper holds (`actionsClass`, `buttonsGap`).
+  - When the wrapper holds content the parent derives (no field), `<role>` names that content (`eyebrowClass` on the entry cards, for the line above the title).
+  - When it holds a child block the parent builds with no field of its own, `<role>` is the block in camelCase (`pagerClass` on CollectionList).
 - **A sub-element's HTML tag is the flat prop `<role>Tag`** (`titleTag`, `textTag`). `htmlTag` stays for a block's own root (Container) or a child's own root (Headline).
+- **A `<role>Tag` that picks a heading level renders through Headline** when set to `h1`–`h6`, passing the tag as `htmlTag` (Item `titleTag`). A non-heading value (`div`, `span`, `p`) renders the plain element. Headings then share one tag owner and one set of heading classes (rule 9).
 - **The parent's own structural choices stay flat** (`imagePosition: 'left' | 'right'`).
-- **A structural flag inside a child config uses a plain name** next to its siblings (`tabList.sticky` beside `layout`, `columns`), not `is*`. Header's `isSticky` / `isFloating` predate this and sit on the block's own root.
+- **A structural flag inside a child config uses a plain name** next to its siblings (`tabList.sticky` beside `layout`, `columns`), not `is*`.
+- Exception: Header `isSticky` / `isFloating` and Video `isFloating` predate the plain-name rule and keep their names on the block's own root; a new flag uses a plain name. Header's flags position a skeleton wrapper the consumer `class` doesn't reach, so they aren't rule 8's cancellable positioning defaults: leaving the flag unset is the way to cancel them.
 
 ## 6. Spacing and layout vocabulary
 
-| Word          | Meaning                                                                 | Where                                                                                                  |
-| ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `air`         | padding inside a box                                                    | Container only, as `content.air`                                                                       |
-| `gap`         | space between children, enum `'none' \| 'tight' \| 'normal' \| 'loose'` | any block that lays out children                                                                       |
-| `spacing.gap` | raw-class escape hatch                                                  | typed only where the receiving element is flex or grid; `Omit<SpacingConfig, 'gap'>` elsewhere         |
-| `layout`      | how a block arranges its children                                       | Container `{ type, class }`, Tabs `tabList.layout`. Image and Vector keep Astro's image-sizing meaning |
-| `orientation` | direction children flow, `'horizontal' \| 'vertical'`                   | ToggleGroup, Item, Button, Tabs                                                                        |
-| `direction`   | reserved for text direction (ltr/rtl)                                   | —                                                                                                      |
+| Word          | Meaning                                                                 | Where                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `air`         | padding inside a box                                                    | Container only, as `content.air`                                                                                                     |
+| `gap`         | space between children, enum `'none' \| 'tight' \| 'normal' \| 'loose'` | any block that lays out children                                                                                                     |
+| `spacing.gap` | raw-class escape hatch                                                  | typed only where the receiving element is flex or grid; `Omit<SpacingConfig, 'gap'>` elsewhere                                       |
+| `layout`      | how a block arranges its children                                       | Container `{ type, class }`, Tabs `tabList.layout`, Hero `'centered' \| 'split'`. Image and Vector keep Astro's image-sizing meaning |
+| `orientation` | direction children flow, `'horizontal' \| 'vertical'`                   | ToggleGroup, Item, Button, Tabs                                                                                                      |
+| `direction`   | reserved for text direction (ltr/rtl)                                   | —                                                                                                                                    |
 
 ## 7. Instance types and required-ness
 
@@ -157,21 +164,32 @@ mergeConfigs<ThemeToggleProps>(
 - **Positioning flags add cancellable internal defaults** placed before the consumer class (Tabs `tabList.sticky` → `sticky top-(--scroll-padding-top,0px) z-10 bg-background`). A sticky offset reads Header's `--scroll-padding-top` with a `0px` fallback and never writes it. Inside a nested scroll box under a page-level sticky Header, the consumer cancels the offset with `top-0`. A sticky box taller than the viewport caps its height at the viewport minus the offset (`max-h-[calc(100dvh-var(--scroll-padding-top,0px))] overflow-y-auto`) and scrolls on its own (Toc `sticky`).
 - **Every class a stylesheet or a script selects is a hook, and must be `data-*`.** Dead hooks are deleted.
 - Script and CSS state lives in `data-*` attributes or the `hidden` attribute, never in a Tailwind utility inside a class string a consumer can merge into.
-- **Runtime state a script writes** is a `data-*` attribute plus its ARIA counterpart (Toc: `data-active` + `aria-current="location"`; ContentCarousel indicators: `aria-selected`). Visual-only state with no meaning for assistive tech has no ARIA counterpart (scroll reveal's `data-revealed`).
+- **Runtime state a script writes** carries its meaning for assistive tech:
+  - When an ARIA state names it, the ARIA attribute alone is the hook (ContentCarousel indicators `aria-selected`; SelectableItemsGrid options `aria-checked`, `aria-disabled`).
+  - When it doesn't, the state is a `data-*` attribute. Visual-only state has no ARIA counterpart (scroll reveal's `data-revealed`).
+  - Both may be written when the `data-*` adds a distinction ARIA lacks (Toc: `data-active` + `aria-current="location"`).
+  - Shown or hidden is the `hidden` attribute (SelectableItemsGrid's per-state variants).
+- **Inline styles as script state** are allowed only beside one of the records above, never alone (ContentCarousel's end-of-track `style.visibility` beside `aria-disabled`; NavigationTree's `style.display` beside `data-expanded`). An inline style beats every class, so it carries no merge hazard, but a stylesheet, a test or assistive tech can't read state from it. Modal's open state is inline `display` only and is to be reversed (ID-0119).
 - Defaults style that state through a `data-*:` or `aria-*:` variant in the cancellable internal class string, so a consumer overrides it with the same variant (`linkClass: 'data-active:text-normal'`).
 - State that consumer classes must not affect goes on a skeleton wrapper the consumer class can't reach.
 - **Scroll reveal hooks.** Blocks write `data-reveal` (the element is a target) or `data-reveal="items"` (each direct child is a target) on a skeleton element, only while `reveal` is on. The internal `RevealRuntime` writes `data-revealed` on each target it plays, `data-reveal-ready` and `data-reveal-observing` on `<html>`, and `--reveal-order` as an inline custom property: a position-derived value, the target's index in its entry batch.
 
 Named exceptions that stay classes:
 
-| Class                                     | Why                                   |
-| ----------------------------------------- | ------------------------------------- |
-| `carousel-item`                           | slot contract                         |
-| `nav-tree-icon`, `nav-tree-icon-expanded` | Icon doesn't forward `data-*`         |
-| `floating-player`                         | state that must beat consumer classes |
-| `color-btn`                               | page markup, not a block              |
+| Class                                     | Why                                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `carousel-item`                           | slot contract                                                                                                                         |
+| `nav-tree-icon`, `nav-tree-icon-expanded` | NavigationTree reaches the icon only through Button's `icon` (`IconConfig`: `name`, `class`, `ariaLabel`), which can't carry `data-*` |
+| `floating-player`                         | state that must beat consumer classes                                                                                                 |
+| `color-btn`                               | page markup, not a block                                                                                                              |
 
 `packages/blocks/tests/unit/classHooks.test.ts` enforces this list. Adding an exception means adding it here and there.
+
+**Public hooks.** A runtime `data-*` hook that consumer sites select is public API: it is listed here and on the block's docs page, and renaming or removing it is a breaking change.
+
+| Hook            | Block  | Written when                                                                       |
+| --------------- | ------ | ---------------------------------------------------------------------------------- |
+| `data-scrolled` | Header | the page has scrolled past the header's height (the page's first Header root only) |
 
 **Note.** Tailwind preflight sets `[hidden]{display:none !important}`, so hover can't reveal an attribute-hidden element. For hover/open states, use a `data-open`-style attribute on a skeleton wrapper styled in `blocks.css`.
 
@@ -181,10 +199,13 @@ Named exceptions that stay classes:
 
 - Child wrappers are configurable through `<role>Class` (rule 5).
 - Skeleton wrappers are fixed. To change the skeleton, use a different block or its typed props.
+- A wrapper that pins a control over the block (Modal's close button, Background's and ContentCarousel's play/pause) is skeleton, not a child wrapper: it gets no `<role>Class`. The control itself is restyled through its own field.
 - A composite renders titles through Headline, never a raw `<h2>`.
 - A composite whose title is a link (the entry cards) passes the anchor through Headline's `title` slot, which replaces the title text inside the heading tag. Headline still owns the tag and title classes.
 - Headline's `htmlTag` defaults to `'h2'`. Pages pass `'h1'` explicitly. Composites pass `htmlTag` through their `headline` field.
-- Exception: Hero's internal headline default is `{ htmlTag: 'h1' }`, because a hero opens the page. A Hero rendered below the page's first heading passes `headline.htmlTag` explicitly.
+- Exceptions, set in the composite's internal headline default:
+  - Hero and the entry layouts (EntryLayoutBase) default to `h1`, because they open the page. One rendered below the page's first heading passes `headline.htmlTag` explicitly.
+  - The entry cards (EntryCardBase) default to `h3`, because a card list sits under a section's `h2`.
 
 ## 10. Configs rendered more than once
 
@@ -284,7 +305,8 @@ Decisions that apply to a family of blocks, not a single prop.
 
 ### Form fields
 
-- Input, Select, Checkbox, CheckboxGroup and TextArea render label, help and error through the internal `Field`, and their classes through `fieldControlClass` in `packages/blocks/src/utils/field.ts`. Shared props live in `FieldBaseProps` (`packages/blocks/src/types/field.types.ts`).
+- Input, Select, Checkbox, CheckboxGroup and TextArea render label, help and error through the internal `Field`. Shared props live in `FieldBaseProps` (`packages/blocks/src/types/field.types.ts`).
+- Input, Select and TextArea take their control classes from `fieldControlClass` in `packages/blocks/src/utils/field.ts`. Checkbox and CheckboxGroup build their own box, because a check box has no text-control padding, height or placeholder to share.
 - **Required marker.** `required` renders `<span aria-hidden="true" data-field-required>*</span>` after the label text. The native `required` attribute conveys it to assistive tech. There is no marker class prop; restyle it through `labelClass` with `[&_[data-field-required]]:…`.
 - Help and error ids are `<id>-help` and `<id>-error`, listed first in `aria-describedby`, then the consumer's ids, each once. `error` forces `aria-invalid="true"`.
 
@@ -310,7 +332,7 @@ A category holds identity (`name`, `heading`, `camera`, `triggerButton`), conten
 ## Checklist for a new block or prop
 
 - [ ] Child fields named per rule 1; lists and layers per rule 2.
-- [ ] Children built with `mergeConfigs` in rule 3's order; nothing after the spread except the four allowed kinds.
+- [ ] Children built with `mergeConfigs` in rule 3's order; nothing after the spread except the five allowed kinds.
 - [ ] Optional children render on presence; default-on children typed `XProps | false`.
 - [ ] Instance fields use `XProps` / `Omit<XProps, …>`, never `Partial<>`; layers use `LayerConfig<…>`.
 - [ ] No field the block ignores.
