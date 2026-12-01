@@ -30,3 +30,23 @@ describe('Testimonials rich text', () => {
     expect(quote).toContain('<p>Tom &amp; Jerry&#39;s &quot;best&quot; day</p>');
   });
 });
+
+describe('Testimonials author image', () => {
+  it('renders author.image as a decorative round photo in the caption', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Testimonials, {
+      props: {
+        testimonials: [
+          {
+            quote: 'Great.',
+            author: { name: 'Ada', image: { src: '~/assets/images/hero.jpg', alt: '' } },
+          },
+        ],
+      },
+    });
+    const img = html.match(/<figcaption[^>]*>[\s\S]*?<img\b[^>]*>/)?.[0] ?? '';
+
+    expect(img).toMatch(/\salt(?:="")?[\s/>]/);
+    expect(img).toContain('rounded-full');
+  });
+});

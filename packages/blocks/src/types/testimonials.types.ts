@@ -11,7 +11,7 @@ export interface TestimonialAuthor {
   /** Job title, company or other context under the name */
   role?: string;
   /** Small round photo beside the name; decorative, since the name is shown (default: { alt: '', width: 48, height: 48, layout: 'fixed', class: 'size-12 rounded-full object-cover' }) */
-  avatar?: ImageProps;
+  image?: ImageProps;
 }
 
 export interface TestimonialSource {

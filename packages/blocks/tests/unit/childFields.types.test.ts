@@ -2,6 +2,7 @@ import { describe, expectTypeOf, it } from 'vitest';
 import type { ContainerItem } from '~/types/container.types';
 import type { EventCardProps } from '~/types/eventcard.types';
 import type { TeamProps } from '~/types/team.types';
+import type { TestimonialAuthor } from '~/types/testimonials.types';
 
 const headline = { title: 'T' };
 
@@ -85,5 +86,15 @@ describe('Team grid', () => {
     };
     expectTypeOf(team).toBeObject();
     expectTypeOf(selected).toBeObject();
+  });
+});
+
+describe('Testimonial author photo', () => {
+  it('is named image, after its block', () => {
+    const author: TestimonialAuthor = { name: 'Ana', image: { src: '/a.jpg', alt: '' } };
+    // @ts-expect-error avatar is now image
+    const old: TestimonialAuthor = { name: 'Ana', avatar: { src: '/a.jpg', alt: '' } };
+    expectTypeOf(author).toBeObject();
+    expectTypeOf(old).toBeObject();
   });
 });

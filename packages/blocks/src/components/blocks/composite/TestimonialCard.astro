@@ -27,14 +27,14 @@ const {
 const paragraphs = splitQuote(quote);
 const stars = [1, 2, 3, 4, 5];
 
-const internalAvatar: ImageProps = {
+const internalImage: ImageProps = {
   alt: '',
   width: 48,
   height: 48,
   layout: 'fixed',
   class: 'size-12 rounded-full object-cover',
 };
-const avatar = author.avatar && mergeConfigs<ImageProps>({}, internalAvatar, author.avatar);
+const image = author.image && mergeConfigs<ImageProps>({}, internalImage, author.image);
 ---
 
 <figure class={className} data-testimonial>
@@ -61,7 +61,7 @@ const avatar = author.avatar && mergeConfigs<ImageProps>({}, internalAvatar, aut
     ))}
   </blockquote>
   <figcaption class={authorClass}>
-    {avatar && <Image {...avatar} />}
+    {image && <Image {...image} />}
     <span class="flex flex-col">
       <span class="font-semibold" data-testimonial-name>
         {author.name}
