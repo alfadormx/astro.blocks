@@ -9,7 +9,7 @@ export interface EventCardProps extends EntryCardProps {
   /** IANA time zone the times are shown in (default: 'UTC'; the page helpers pass the event's or the site's zone). */
   timezone?: string;
   /** Venue; its name leads the card footer. */
-  location?: EntryLocation;
+  location?: Pick<EntryLocation, 'name'>;
   /** Marks the event as over and shows the past badge. */
   past?: boolean;
   /** Text of the past badge (default: per-language "Past"). */
