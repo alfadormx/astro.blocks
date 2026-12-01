@@ -4,21 +4,13 @@ import ItemsGrid from '#components/blocks/composite/ItemsGrid.astro';
 import type { LayerConfig } from '#types/config.types';
 import type { HeadlineProps } from '#types/headline.types';
 import type { ItemProps } from '#types/item.types';
+import type { ItemsGridProps } from '#types/itemsgrid.types';
 import type { TeamProps } from '#types/team.types';
 import { mergeConfigs } from '#utils/mergeConfigs';
 
 type Props = TeamProps;
 
-const {
-  headline,
-  members,
-  columns = 3,
-  gap = 'normal',
-  imageShape = 'circle',
-  fillLastRow = false,
-  defaultMemberConfig,
-  class: className,
-} = Astro.props;
+const { headline, members, itemsGrid, imageShape = 'circle', defaultMemberConfig } = Astro.props;
 
 const mergedHeadline =
   headline && mergeConfigs<HeadlineProps>({}, { htmlTag: 'h2', align: 'center' }, headline);
@@ -44,14 +36,13 @@ const defaultItemConfig = mergeConfigs<LayerConfig<ItemProps>>(
   shapeMember,
   defaultMemberConfig
 );
+
+const mergedItemsGrid = mergeConfigs<Omit<ItemsGridProps, 'items' | 'defaultItemConfig'>>(
+  {},
+  { columns: 3 },
+  itemsGrid
+);
 ---
 
 {mergedHeadline && <Headline {...mergedHeadline} />}
-<ItemsGrid
-  items={members}
-  columns={columns}
-  gap={gap}
-  fillLastRow={fillLastRow}
-  defaultItemConfig={defaultItemConfig}
-  class={className}
-/>
+<ItemsGrid {...mergedItemsGrid} items={members} defaultItemConfig={defaultItemConfig} />

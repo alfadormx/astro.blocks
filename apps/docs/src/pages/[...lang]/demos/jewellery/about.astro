@@ -76,7 +76,7 @@ const members: TeamMember[] = Object.entries(c.team.members).map(([key, m]) => (
     <Team
       headline={{ ...SECTION_HEADLINE, title: c.team.title }}
       members={members}
-      columns={4}
+      itemsGrid={{ columns: 4 }}
       imageShape="square"
       defaultMemberConfig={{
         titleClass: 'font-title text-2xl font-medium mb-0',

@@ -30,7 +30,7 @@ const members: TeamMember[] = Object.entries(copy.about.team.members).map(([key,
   <Team
     headline={{ title: copy.about.team.title }}
     members={members}
-    columns={4}
+    itemsGrid={{ columns: 4 }}
     imageShape="square"
   />
 </PortfolioLayout>
