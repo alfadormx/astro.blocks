@@ -234,6 +234,7 @@ export type LayerConfig<T> = T extends unknown ? Partial<Omit<T, PerInstanceKey>
 - opens its frontmatter with `// Internal to <Parent>: <why it's split out>`;
 - has no docs page or nav entry;
 - is imported only by its parent. A component shared by several blocks lists every parent in its marker (`// Internal to Input, Select, …: <why>`) and is imported only by those.
+- is excluded from the package's `"exports"` with a `null` entry (`"./primitives/Field.astro": null`), so consumer sites can't import it through the section wildcard either. `packages/blocks/tests/unit/exports.test.ts` finds internal components by their marker and fails while one still resolves, or while a `null` entry names a component without the marker.
 
 A public block's docs page is `apps/docs/src/content/documentation/<section>/<Block>.mdx`; the sidebar, pager, Overview and API type links all read it.
 
