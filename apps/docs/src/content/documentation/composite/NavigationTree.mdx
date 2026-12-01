@@ -13,8 +13,8 @@ import AlwaysExpanded from '~/examples/composite/NavigationTree/always-expanded.
 import alwaysExpandedSource from '~/examples/composite/NavigationTree/always-expanded.astro?raw';
 import ActiveOnly from '~/examples/composite/NavigationTree/active-only.astro';
 import activeOnlySource from '~/examples/composite/NavigationTree/active-only.astro?raw';
-import FirstLevel from '~/examples/composite/NavigationTree/first-level.astro';
-import firstLevelSource from '~/examples/composite/NavigationTree/first-level.astro?raw';
+import Collapsed from '~/examples/composite/NavigationTree/collapsed.astro';
+import collapsedSource from '~/examples/composite/NavigationTree/collapsed.astro?raw';
 import MaxDepth from '~/examples/composite/NavigationTree/max-depth.astro';
 import maxDepthSource from '~/examples/composite/NavigationTree/max-depth.astro?raw';
 import Toggleable from '~/examples/composite/NavigationTree/toggleable.astro';
@@ -46,7 +46,7 @@ A flat list with no nesting.
 
 ## Expansion strategies
 
-`expansionStrategy` decides which parents start expanded: `always`, `active-only` (default), `first-level` or `depth`. Every tree can still be toggled, whatever its strategy.
+`expansionStrategy` decides which parents start expanded: `always`, `active-only` (default), `collapsed`, or a depth as `{ maxDepth }`. Every tree can still be toggled, whatever its strategy.
 
 ### Always expanded
 
@@ -64,17 +64,17 @@ Only shows children of active items.
   <ActiveOnly />
 </Example>
 
-### First level only
+### Collapsed
 
-No parent starts expanded; children open on toggle.
+Every parent starts collapsed, so only the top level shows; children open on toggle.
 
-<Example name="first-level" source={firstLevelSource}>
-  <FirstLevel />
+<Example name="collapsed" source={collapsedSource}>
+  <Collapsed />
 </Example>
 
-### Depth limited (`maxDepth={1}`)
+### Depth limited (`{ maxDepth: 1 }`)
 
-Expands children up to the specified depth.
+Parents above `maxDepth` start expanded: `{ maxDepth: 1 }` opens the top-level parents and keeps deeper ones collapsed.
 
 <Example name="max-depth" source={maxDepthSource}>
   <MaxDepth />

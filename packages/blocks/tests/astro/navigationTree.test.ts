@@ -63,8 +63,8 @@ describe('NavigationTree expansionStrategy', () => {
   it.each([
     ['always', {}, 4],
     ['active-only', {}, 2],
-    ['first-level', {}, 0],
-    ['depth', { maxDepth: 1 }, 3],
+    ['collapsed', {}, 0],
+    [{ maxDepth: 1 }, {}, 3],
   ] as const)('%s opens its own set of parents', async (expansionStrategy, extra, expected) => {
     const html = await render('/a1a', { items: tree, expansionStrategy, ...extra });
     expect(openDetails(html)).toBe(expected);

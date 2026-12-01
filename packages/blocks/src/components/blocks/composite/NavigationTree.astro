@@ -25,7 +25,6 @@ const {
   inactiveItemConfig,
   activeItemConfig,
   expansionStrategy = 'active-only',
-  maxDepth = Infinity,
   toggleMode = 'button',
   toggleClass,
 } = Astro.props;
@@ -79,15 +78,18 @@ const shouldShowChildren = (
   const hasChildren = item.children && item.children.length > 0;
   if (!hasChildren) return false;
 
+  if (typeof expansionStrategy === 'object' && expansionStrategy !== null) {
+    const { maxDepth } = expansionStrategy;
+    return typeof maxDepth === 'number' ? level < maxDepth : isActive || hasActiveChild;
+  }
+
   switch (expansionStrategy) {
     case 'always':
       return true;
     case 'active-only':
       return isActive || hasActiveChild;
-    case 'first-level':
+    case 'collapsed':
       return false;
-    case 'depth':
-      return level < maxDepth;
     default: {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const _exhaustive: never = expansionStrategy;
@@ -169,7 +171,6 @@ const buildItemConfig = (
           inactiveItemConfig={inactiveItemConfig}
           activeItemConfig={activeItemConfig}
           expansionStrategy={expansionStrategy}
-          maxDepth={maxDepth}
         />
       );
 

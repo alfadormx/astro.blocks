@@ -6,8 +6,8 @@ export type NavigationTreeItem = Omit<ButtonProps, 'as' | 'aria-expanded' | 'ari
   children?: NavigationTreeItem[];
 };
 
-/** Which parents start expanded: `'always'` every parent, `'active-only'` the active item's ancestors, `'first-level'` none, `'depth'` parents above `maxDepth`. Every parent can still be toggled open or closed. */
-export type ExpansionStrategy = 'always' | 'active-only' | 'first-level' | 'depth';
+/** Which parents start expanded: `'always'` every parent, `'active-only'` the active item's ancestors, `'collapsed'` none (only the top level shows), `{ maxDepth }` parents above that depth (`{ maxDepth: 1 }` opens the top-level parents). Every parent can still be toggled open or closed. */
+export type ExpansionStrategy = 'always' | 'active-only' | 'collapsed' | { maxDepth: number };
 
 export type ToggleMode =
   | 'button' // Whole button toggles children (default, mobile-friendly)
@@ -18,7 +18,7 @@ export interface NavigationTreeProps {
   items: NavigationTreeItem[];
   /** The path used to determine which item is active (default: `Astro.url.pathname`). */
   currentPath?: string;
-  /** The current nesting depth, compared against `maxDepth` and passed down to sub-trees (default: `0`). */
+  /** The current nesting depth, compared against the strategy's `maxDepth` and passed down to sub-trees (default: `0`). */
   level?: number;
   /** Additional CSS class(es) applied to the root `<nav>` element (default: `''`). */
   class?: string;
@@ -40,6 +40,4 @@ export interface NavigationTreeProps {
   activeItemConfig?: LayerConfig<Omit<ButtonProps, 'as' | 'aria-expanded' | 'aria-controls'>>;
   /** The strategy that decides which parents start expanded; every tree toggles whatever its strategy (default: `'active-only'`). */
   expansionStrategy?: ExpansionStrategy;
-  /** The maximum depth expanded when `expansionStrategy` is `'depth'` (default: `Infinity`). */
-  maxDepth?: number;
 }
