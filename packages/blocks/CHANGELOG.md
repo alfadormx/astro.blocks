@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.0 — 2026-12-01
+
+### Breaking changes
+
+- **Metadata:** replace page metadata arrays over site defaults ([5b7ac03](https://github.com/alfadormx/astro.blocks/commit/5b7ac036f04640e2a20f2d103e6646b1d525815b))
+- **site-config:** replace arrays and validate languages in site config ([74c5db8](https://github.com/alfadormx/astro.blocks/commit/74c5db853447042605e756dd131866cf07ffc3d4))
+- **mergeConfigs:** replace arrays and keep false over layer objects ([37d93e4](https://github.com/alfadormx/astro.blocks/commit/37d93e4586ab1819bf6c802d5f6d01b1556d0f09))
+- **types:** strip id and anchorId from layers at every depth ([dc31601](https://github.com/alfadormx/astro.blocks/commit/dc31601c17fc327a314623034d296441dcc3dee1))
+- **Modal:** render on native dialog for focus and inert page ([eb5ca8f](https://github.com/alfadormx/astro.blocks/commit/eb5ca8fe189213bce6b42e0cae2ecb090f12dfd7))
+- **Modal:** track open state with the hidden attribute ([cdbd9e3](https://github.com/alfadormx/astro.blocks/commit/cdbd9e35972de0cdfc253663447777024c99abd9))
+- **NavigationTree:** move recursion into NavigationTreeLevel ([78a14ea](https://github.com/alfadormx/astro.blocks/commit/78a14ea002554e5c98b376b33c9e51e9c33b31af))
+- **Example:** replace code and single-child layers with codeBlock ([ccbdbfc](https://github.com/alfadormx/astro.blocks/commit/ccbdbfc2e6b176483dbc7dceb9bf9cdbbdcfceb5))
+- **Testimonials:** rename author.avatar to author.image ([6329daa](https://github.com/alfadormx/astro.blocks/commit/6329daab08a1234c5df7c37b225bbb5f6e6a63d0))
+- **Team:** move grid props into itemsGrid ([171f615](https://github.com/alfadormx/astro.blocks/commit/171f61531097f13de0d05a712a4fc59d9ac1b204))
+- **EventCard:** type location as the venue name only ([c7eabb5](https://github.com/alfadormx/astro.blocks/commit/c7eabb500e495278af4faa239ebeb27aa8e05778))
+- **Container:** drop the unused ContainerItem.style ([50081db](https://github.com/alfadormx/astro.blocks/commit/50081dbd90676de1260e29b3ec67e9b19d2671dc))
+- **NavigationTree:** name collapsed strategy and fold maxDepth into it ([0dcca34](https://github.com/alfadormx/astro.blocks/commit/0dcca346a71c9d9b4e2fef1e2946556c66a55c94))
+- **NavigationTree:** keyboard-operable toggles with aria-expanded ([6bb6248](https://github.com/alfadormx/astro.blocks/commit/6bb62484f877f37da28f075c36fa80e7bf7b2e2c))
+- **TocList:** mark TocList internal and guard internal markers ([0d9eb6c](https://github.com/alfadormx/astro.blocks/commit/0d9eb6ccbdadd390ccfc5522d733d433e0378039))
+
+### Features
+
+- **Headline:** add inherit alignment for titles in composites ([9fdcddc](https://github.com/alfadormx/astro.blocks/commit/9fdcddc6e82a06ac0786d73b19d453544544a6bc))
+- **Configurator:** add headingTag and render headings via Headline ([d660924](https://github.com/alfadormx/astro.blocks/commit/d660924b9e22491d869383ef98f6828fd071fdcf))
+
+### Fixes
+
+- **components:** close non-breaking composition contract gaps ([b89854a](https://github.com/alfadormx/astro.blocks/commit/b89854a58280d9ea544e34edeb8e1cb8dc58cea1))
+- **PricingTier:** render the tier name through Headline ([306309f](https://github.com/alfadormx/astro.blocks/commit/306309f0a96f3c63525ed4dffa97791cbff93495))
+- **Button,ToggleGroup:** lift hover and selection text to 4.5:1 ([1978180](https://github.com/alfadormx/astro.blocks/commit/1978180c196e54d67b3f81863088cc7fd7b15478))
+
 ## 0.7.0 — 2026-12-01
 
 ### Breaking changes
