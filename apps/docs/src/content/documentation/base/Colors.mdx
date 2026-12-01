@@ -28,7 +28,9 @@ Two utilities derive a readable text colour from any colour token. They work at 
 
 Button uses them for every coloured intent. Use them on your own fills, for example `bg-accent text-on-accent`, or `text-legible-success` for a status line.
 
-The thresholds assume light pages no darker than the default `elevated` and dark pages no lighter than the default `background`. Browsers without relative colour syntax (before Chrome 122, Safari 18 and Firefox 128) skip the rule, and the text takes the surrounding colour.
+A link's hover colour is capped at the same contrast as its rest colour, so the two can look alike. The underline is the hover cue, so keep it if you restyle link hovers.
+
+The thresholds assume light pages no darker than the default `elevated` and dark pages no lighter than the default `background`. A theme that darkens its light page or lightens its dark one has to check its own text. Browsers without relative colour syntax (before Chrome 122, Safari 18 and Firefox 128) skip the rule, and the text takes the surrounding colour.
 
 <Example name="text-on-colour" source={textOnColourSource}>
   <TextOnColour />

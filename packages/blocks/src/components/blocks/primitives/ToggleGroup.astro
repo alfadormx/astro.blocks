@@ -86,9 +86,8 @@ const GHOST_SELECTED_TINT = {
 // Button's neutral styles read as "unselected"; a selected neutral cell needs the emphasis family.
 const NEUTRAL_SELECTED = {
   solid: 'bg-emphasis text-background hover:bg-emphasis/90 focus-visible:ring-emphasis',
-  outline:
-    'border-2 border-emphasis text-emphasis hover:bg-emphasis/10 focus-visible:ring-emphasis',
-  ghost: 'text-emphasis bg-emphasis/10 hover:bg-emphasis/20 focus-visible:ring-emphasis',
+  outline: 'border-2 border-emphasis text-normal hover:bg-emphasis/10 focus-visible:ring-emphasis',
+  ghost: 'text-normal bg-emphasis/10 hover:bg-emphasis/20 focus-visible:ring-emphasis',
 } as const;
 const cellSelected: ToggleGroupOptionConfig = {
   class: cn(
