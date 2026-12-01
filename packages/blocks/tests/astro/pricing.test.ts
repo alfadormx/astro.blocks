@@ -93,3 +93,32 @@ describe('Pricing highlighted tier order', () => {
     expect(tokens).toContain('@3xl:order-none');
   });
 });
+
+const renderTier = async (tier: Partial<PricingTier>) => {
+  const container = await AstroContainer.create();
+  return container.renderToString(Pricing, {
+    props: {
+      tiers: [{ name: 'Team', price: { monthly: 10 }, features: ['One'], action, ...tier }],
+    },
+  });
+};
+
+describe('Pricing tier name', () => {
+  it('renders the name as an h3 through Headline', async () => {
+    const html = await renderTier({});
+
+    expect(html).toMatch(/<div [^>]*data-headline[^>]*>\s*<h3 [^>]*>Team<\/h3>\s*<\/div>/);
+  });
+
+  it('renders the name at nameTag', async () => {
+    const html = await renderTier({ nameTag: 'h4' });
+
+    expect(html).toMatch(/data-headline[^>]*>\s*<h4 [^>]*>Team<\/h4>/);
+  });
+
+  it('keeps the name plain text', async () => {
+    const html = await renderTier({ name: '*Pro* & Co' });
+
+    expect(html).toMatch(/<h3 [^>]*>\*Pro\* &amp; Co<\/h3>/);
+  });
+});

@@ -2,7 +2,10 @@
 // Internal to Pricing: renders one already-merged tier card; Pricing owns layering, order and billing.
 import { Icon } from 'astro-icon/components';
 import Button from '#components/blocks/primitives/Button.astro';
+import Headline from '#components/blocks/primitives/Headline.astro';
+import type { HeadlineProps } from '#types/headline.types';
 import type { PricingFeature, PricingTier } from '#types/pricing.types';
+import { mergeConfigs } from '#utils/mergeConfigs';
 import { formatPrice } from '#utils/pricing';
 import { renderInlineRichText } from '#utils/richText';
 import { cn } from '#utils/styles';
@@ -18,7 +21,7 @@ const {
   period = {},
   features,
   action,
-  nameTag: NameTag = 'h3',
+  nameTag = 'h3',
   includedIcon,
   excludedIcon,
   includedLabel,
@@ -34,6 +37,22 @@ const {
 
 const normalize = (feature: PricingFeature) =>
   typeof feature === 'string' ? { label: feature, included: true } : feature;
+
+// Base-layer margin-top per heading level. Inside Headline the name is always :first-child, so
+// the base rule zeroes it; with a badge <span> before it, the tier's flex item wasn't.
+const badgeNameTop = { h2: 'mt-6', h3: 'mt-5', h4: 'mt-4', h5: 'mt-3', h6: 'mt-2' };
+
+// Cancels Headline's wrapper margins and title look; `revert-layer` keeps the level's base margin.
+const internalNameHeadline: HeadlineProps = {
+  class: 'my-0 space-y-0',
+  titleClass: cn('font-[family-name:inherit] mb-[revert-layer]', badge && badgeNameTop[nameTag]),
+};
+
+const nameHeadline = mergeConfigs<HeadlineProps>({}, internalNameHeadline, {
+  title: name,
+  htmlTag: nameTag,
+  titleClass: nameClass,
+});
 
 // Without a billing toggle no radio is checked, so a keyed pair would show both prices.
 // One unkeyed monthly line shows in every state.
@@ -53,7 +72,9 @@ const lines =
       {badge}
     </span>
   )}
-  <NameTag class={nameClass}>{name}</NameTag>
+  <Headline {...nameHeadline}>
+    <Fragment slot="title">{name}</Fragment>
+  </Headline>
   {description && <p class="mt-2 text-muted" set:html={renderInlineRichText(description)} />}
   <p class={priceClass} data-pricing-price>
     {lines.map(({ billing, amount, label }) => (
