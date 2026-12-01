@@ -231,3 +231,88 @@ test('click trigger still toggles after a view-transition swap', async ({ page }
   await page.keyboard.press('Escape');
   await expect(dropdown).toBeHidden();
 });
+
+async function productsToggle(page: Page): Promise<{ parent: Locator; dropdown: Locator }> {
+  const root = await section(page, 'click');
+  const parent = root.getByRole('button', { name: 'Products' });
+  const controlsId = await parent.getAttribute('aria-controls');
+  expect(controlsId).toBeTruthy();
+  const dropdown = page.locator(`[id="${controlsId}"]`);
+  await expect(dropdown).toHaveCount(1);
+  await expect(dropdown).toHaveAttribute('data-nav-dropdown', '');
+  return { parent, dropdown };
+}
+
+test('click trigger parents start collapsed and control their own dropdown', async ({ page }) => {
+  const root = await section(page, 'click');
+  const parents = root.locator('[data-nav-parent]');
+
+  await expect(parents).toHaveCount(2);
+  for (const parent of await parents.all()) {
+    await expect(parent).toHaveAttribute('aria-expanded', 'false');
+    const controlsId = await parent.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    await expect(
+      root.locator(`[data-nav-item]:has(> [id="${controlsId}"]) [data-nav-parent]`)
+    ).toHaveCount(1);
+  }
+});
+
+test('click trigger parent aria-expanded follows a click open and close', async ({ page }) => {
+  const { parent, dropdown } = await productsToggle(page);
+
+  await parent.click();
+  await page.mouse.move(0, 0);
+  await expect(parent).toHaveAttribute('aria-expanded', 'true');
+  await expect(dropdown).toBeVisible();
+  await parent.click();
+  await page.mouse.move(0, 0);
+  await expect(parent).toHaveAttribute('aria-expanded', 'false');
+  await expect(dropdown).toBeHidden();
+});
+
+test('click trigger parent aria-expanded resets on Escape', async ({ page }) => {
+  const { parent, dropdown } = await productsToggle(page);
+
+  await parent.click();
+  await page.mouse.move(0, 0);
+  await expect(parent).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(parent).toHaveAttribute('aria-expanded', 'false');
+  await expect(dropdown).toBeHidden();
+});
+
+test('click trigger parent aria-expanded resets on an outside click', async ({ page }) => {
+  const { parent, dropdown } = await productsToggle(page);
+
+  await parent.click();
+  await page.mouse.move(0, 0);
+  await expect(parent).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await expect(parent).toHaveAttribute('aria-expanded', 'false');
+  await expect(dropdown).toBeHidden();
+});
+
+test('opening a click trigger parent collapses its open sibling', async ({ page }) => {
+  const root = await section(page, 'click');
+  const products = root.getByRole('button', { name: 'Products' });
+  const services = root.getByRole('button', { name: 'Services' });
+
+  await products.click();
+  await expect(products).toHaveAttribute('aria-expanded', 'true');
+  await services.click();
+  await page.mouse.move(0, 0);
+  await expect(services).toHaveAttribute('aria-expanded', 'true');
+  await expect(products).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('hover trigger parents carry no aria-expanded', async ({ page }) => {
+  const root = await section(page, 'icon-left');
+  const parents = root.locator('[data-nav-parent]');
+
+  await expect(parents.first()).toBeAttached();
+  for (const parent of await parents.all()) {
+    await expect(parent).not.toHaveAttribute('aria-expanded');
+    await expect(parent).not.toHaveAttribute('aria-controls');
+  }
+});

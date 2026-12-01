@@ -5,7 +5,10 @@ import type { ButtonProps } from './button.types';
 export type NavigationTreeHorizontalTrigger = 'hover' | 'click';
 
 /** A top-level entry: Button props plus optional `children`, rendered one level deep as a dropdown. */
-export type NavigationTreeHorizontalItem = Omit<ButtonProps, 'as'> & {
+export type NavigationTreeHorizontalItem = Omit<
+  ButtonProps,
+  'as' | 'aria-expanded' | 'aria-controls'
+> & {
   children?: Omit<ButtonProps, 'as' | 'children'>[];
 };
 
@@ -25,11 +28,11 @@ export interface NavigationTreeHorizontalProps extends Omit<HTMLAttributes<'nav'
   /** Custom classes merged onto each dropdown panel; visibility is owned by the wrapper, so display utilities are safe (default: ''). */
   dropdownClass?: string;
   /** ButtonProps applied as shared defaults to top-level and child buttons in every state, above the built-in base and state layers, below `activeItemConfig`/`inactiveItemConfig` and each item's own props. */
-  defaultItemConfig?: LayerConfig<ButtonProps>;
+  defaultItemConfig?: LayerConfig<Omit<ButtonProps, 'aria-expanded' | 'aria-controls'>>;
   /** ButtonProps layered on the item whose `href` matches `currentPath`, above `defaultItemConfig`; that item also gets `aria-current="page"` when it renders as a link, which this layer or the item can override (default: ghost/primary). */
-  activeItemConfig?: LayerConfig<ButtonProps>;
+  activeItemConfig?: LayerConfig<Omit<ButtonProps, 'aria-expanded' | 'aria-controls'>>;
   /** ButtonProps layered on every item that isn't current, above `defaultItemConfig` (default: ghost/neutral). */
-  inactiveItemConfig?: LayerConfig<ButtonProps>;
+  inactiveItemConfig?: LayerConfig<Omit<ButtonProps, 'aria-expanded' | 'aria-controls'>>;
   /** Icon name for the chevron on items with children; sits above `defaultItemConfig`, so a layer icon can't replace it (default: 'heroicons:chevron-down'). */
   iconName?: string;
 }

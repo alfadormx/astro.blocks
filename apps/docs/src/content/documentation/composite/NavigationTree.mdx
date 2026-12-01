@@ -98,9 +98,13 @@ The entire button toggles children. Good for touch devices with larger tap targe
   <ButtonToggle />
 </Example>
 
-### Icon toggle only
+### Icon toggle
 
-Only the icon toggles children; the button navigates to its `href`. This provides separate controls for navigation and expansion.
+The chevron and the label are separate controls: the chevron is a `<button>` that expands or collapses the children, and the label is a link to the item's `href`. Tab reaches the chevron first, then the link; Enter or Space on the chevron toggles, Enter on the link navigates.
+
+The chevron button takes its name from the parent link through `aria-labelledby`, so a `label`, an `aria-label` or an image `alt` all name it, and it carries `aria-expanded` and `aria-controls`, so a screen reader announces "Documentation, button, collapsed". The parent link renders no icon, so an `icon` set on a parent, directly or through `defaultItemConfig`, is dropped.
+
+The chevron sits over the link's left padding and follows the item's `size`. If you change that padding in an item `class`, move the chevron to match with `toggleClass` (for example `toggleClass="left-0"` beside `class: 'px-0 pl-7'`). The button carries `data-nav-tree-toggle` and `data-rotate-icon` while `rotateIconOnExpand` is on.
 
 <Example name="icon-toggle" source={iconToggleSource}>
   <IconToggle />

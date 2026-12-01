@@ -286,12 +286,13 @@
     @apply fixed! bottom-6 right-6 z-50 shadow-2xl transition-none w-80! h-45! rounded-lg overflow-hidden;
   }
 
-  .nav-tree-icon {
+  [data-nav-details] > summary > svg,
+  [data-nav-tree-toggle] > svg {
     transition: transform 0.2s ease-in-out;
   }
 
-  .nav-tree-icon-expanded,
-  [data-nav-details][data-rotate-icon][open] > summary > .nav-tree-icon {
+  [data-nav-details][data-rotate-icon][open] > summary > svg,
+  [data-nav-tree-toggle][data-rotate-icon][aria-expanded='true'] > svg {
     transform: rotate(90deg);
   }
 

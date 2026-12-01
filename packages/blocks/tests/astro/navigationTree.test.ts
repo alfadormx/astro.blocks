@@ -77,3 +77,113 @@ describe('NavigationTree hooks', () => {
     expect(html).not.toMatch(/data-expansion-strategy/);
   });
 });
+
+const toggleTag = (html: string) =>
+  html.match(/<button\b[^>]*data-nav-tree-toggle[^>]*>/)?.[0] ?? '';
+const linkTag = (html: string, href: string) =>
+  html.match(new RegExp(`<a\\b[^>]*href="${href}"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? '';
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+describe('NavigationTree icon toggle', () => {
+  it('renders the toggle as a button named by its parent link', async () => {
+    const html = await render('/about', { toggleMode: 'icon' });
+    const tag = toggleTag(html);
+    expect(attr(tag, 'type')).toBe('button');
+    expect(attr(tag, 'aria-labelledby')).toBe(attr(linkTag(html, '/docs'), 'id'));
+    expect(attr(tag, 'aria-labelledby')).toBeTruthy();
+  });
+
+  it('names the toggle of a parent that has only an aria-label', async () => {
+    const html = await render('/about', {
+      toggleMode: 'icon',
+      items: [
+        {
+          'aria-label': 'Docs',
+          href: '/docs',
+          image: { src: '/x.svg', alt: '' },
+          children: [{ label: 'Intro', href: '/docs/intro' }],
+        },
+      ],
+    });
+    const linkId = attr(linkTag(html, '/docs'), 'id');
+    expect(linkId).toBeTruthy();
+    expect(attr(toggleTag(html), 'aria-labelledby')).toBe(linkId);
+  });
+
+  it('keeps an id set on a parent item for its link and names the toggle by it', async () => {
+    const html = await render('/about', {
+      toggleMode: 'icon',
+      items: [
+        {
+          id: 'docs-link',
+          label: 'Docs',
+          href: '/docs',
+          children: [{ label: 'Intro', href: '/docs/intro' }],
+        },
+      ],
+    });
+    expect(attr(linkTag(html, '/docs'), 'id')).toBe('docs-link');
+    expect(attr(toggleTag(html), 'aria-labelledby')).toBe('docs-link');
+  });
+
+  it('renders the toggle before the parent link', async () => {
+    const html = await render('/about', { toggleMode: 'icon' });
+    expect(html.indexOf('data-nav-tree-toggle')).toBeLessThan(html.indexOf('href="/docs"'));
+  });
+
+  it('keeps the chevron and the expanded state off the parent link', async () => {
+    const link = linkTag(await render('/about', { toggleMode: 'icon' }), '/docs');
+    expect(link).not.toMatch(/<svg|aria-expanded|aria-controls/);
+  });
+
+  it('drops a layer icon from the parent link', async () => {
+    const html = await render('/about', {
+      toggleMode: 'icon',
+      defaultItemConfig: { icon: { name: 'mdi:circle-small' } },
+    });
+    expect(linkTag(html, '/docs')).not.toMatch(/<svg/);
+    expect(linkTag(html, '/about')).toMatch(/<svg/);
+  });
+
+  it('merges toggleClass onto the toggle', async () => {
+    const tag = toggleTag(await render('/about', { toggleMode: 'icon', toggleClass: 'left-0' }));
+    expect(attr(tag, 'class')).toMatch(/\bleft-0\b/);
+    expect(attr(tag, 'class')).not.toMatch(/\bleft-4\b/);
+  });
+
+  it('marks rotation on the toggle only while rotateIconOnExpand is on', async () => {
+    expect(toggleTag(await render('/about', { toggleMode: 'icon' }))).toMatch(/data-rotate-icon/);
+    expect(
+      toggleTag(await render('/about', { toggleMode: 'icon', rotateIconOnExpand: false }))
+    ).not.toMatch(/data-rotate-icon/);
+  });
+});
+
+describe('NavigationTree icon toggle state', () => {
+  it('renders aria-expanded true on a parent of the current page', async () => {
+    const tag = toggleTag(await render('/docs/intro', { toggleMode: 'icon' }));
+    expect(attr(tag, 'aria-expanded')).toBe('true');
+  });
+
+  it('renders aria-expanded false on a collapsed parent', async () => {
+    const tag = toggleTag(await render('/about', { toggleMode: 'icon' }));
+    expect(attr(tag, 'aria-expanded')).toBe('false');
+  });
+
+  it('points aria-controls at the children region', async () => {
+    const html = await render('/about', { toggleMode: 'icon' });
+    const id = attr(toggleTag(html), 'aria-controls');
+    expect(id).toBeTruthy();
+    expect(html).toMatch(new RegExp(`<div\\b[^>]*id="${id}"[^>]*data-nav-children`));
+  });
+
+  it('gives each rendered tree its own region ids', async () => {
+    const first = toggleTag(await render('/about', { toggleMode: 'icon' }));
+    const second = toggleTag(await render('/about', { toggleMode: 'icon' }));
+    expect(attr(first, 'aria-controls')).not.toBe(attr(second, 'aria-controls'));
+  });
+
+  it('leaves button-mode parents to the native disclosure', async () => {
+    expect(await render('/about')).not.toMatch(/aria-expanded|aria-controls/);
+  });
+});

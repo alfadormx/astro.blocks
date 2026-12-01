@@ -111,40 +111,6 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('icon toggle mode expands only from the chevron and navigates from the label', async ({
-  page,
-}) => {
-  await page.goto(PAGE_URL);
-  const root = page.locator('[data-doc-section="icon-toggle"]');
-  const parentItem = root.locator('[data-has-children="true"]').first();
-  const control = parentItem.locator('> div > [data-nav-icon-toggle]');
-  const wasExpanded = await parentItem.getAttribute('data-expanded');
-
-  await control.locator('svg').first().click();
-  await expect(parentItem).not.toHaveAttribute('data-expanded', wasExpanded ?? '');
-  await expect(page).toHaveURL(new RegExp(`${PAGE_URL}$`));
-
-  await control.getByText('Documentation', { exact: true }).click();
-  await expect(page).toHaveURL(/\/documentation\/?$/);
-});
-
-test('icon toggle mode rotates the chevron of the toggled parent', async ({ page }) => {
-  await page.goto(PAGE_URL);
-  const root = page.locator('[data-doc-section="icon-toggle"]');
-  const parentItem = root.locator('[data-has-children="true"]').first();
-  const icon = parentItem.locator('> div > [data-nav-icon-toggle] .nav-tree-icon');
-  const wasExpanded = (await parentItem.getAttribute('data-expanded')) === 'true';
-  const expandedClass = /\bnav-tree-icon-expanded\b/;
-
-  await icon.click();
-  if (wasExpanded) await expect(icon).not.toHaveClass(expandedClass);
-  else await expect(icon).toHaveClass(expandedClass);
-
-  await icon.click();
-  if (wasExpanded) await expect(icon).toHaveClass(expandedClass);
-  else await expect(icon).not.toHaveClass(expandedClass);
-});
-
 test('current path detection expands the parent of the page and labels the active link after it', async ({
   page,
 }) => {
@@ -159,4 +125,124 @@ test('current path detection expands the parent of the page and labels the activ
     'open',
     ''
   );
+});
+
+async function iconSection(page: Page) {
+  const root = await section(page, 'icon-toggle');
+  const parentItem = root.locator('[data-has-children="true"]').first();
+  return {
+    root,
+    parentItem,
+    toggle: root.getByRole('button', { name: 'Documentation', exact: true }),
+    link: root.getByRole('link', { name: 'Documentation', exact: true }),
+    region: parentItem.locator('> [data-nav-children]'),
+  };
+}
+
+test('icon toggle mode expands from the toggle and navigates from the link', async ({ page }) => {
+  const { toggle, link, region } = await iconSection(page);
+
+  await expect(region).toBeHidden();
+  await toggle.click();
+  await expect(region).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${PAGE_URL}$`));
+
+  await link.click();
+  await expect(page).toHaveURL(/\/documentation\/?$/);
+});
+
+test('icon toggle mode rotates the chevron of the toggled parent', async ({ page }) => {
+  const { toggle } = await iconSection(page);
+  const icon = toggle.locator('svg');
+
+  await expect(icon).toHaveCSS('transform', NOT_ROTATED);
+  await toggle.click();
+  await expect(icon).not.toHaveCSS('transform', NOT_ROTATED);
+  await toggle.click();
+  await expect(icon).toHaveCSS('transform', NOT_ROTATED);
+});
+
+test('icon toggle mode keeps the chevron out of the link', async ({ page }) => {
+  const { link } = await iconSection(page);
+
+  await expect(link.locator('svg')).toHaveCount(0);
+  await expect(link).not.toHaveAttribute('aria-expanded');
+});
+
+test('icon toggle mode exposes each parent initial state through aria-expanded and aria-controls', async ({
+  page,
+}) => {
+  const { root } = await iconSection(page);
+  const parentItems = root.locator('[data-has-children="true"]');
+
+  await expect(parentItems.first()).toBeAttached();
+  for (const parentItem of await parentItems.all()) {
+    const toggle = parentItem.locator('> div > [data-nav-tree-toggle]');
+    const region = parentItem.locator('> [data-nav-children]');
+    const expanded = await toggle.getAttribute('aria-expanded');
+    const controlsId = await toggle.getAttribute('aria-controls');
+
+    expect(expanded).toMatch(/^(true|false)$/);
+    expect(controlsId).toBeTruthy();
+    await expect(page.locator(`[id="${controlsId}"]`)).toHaveCount(1);
+    await expect(region).toHaveAttribute('id', controlsId!);
+    await expect(parentItem).toHaveAttribute('data-expanded', expanded!);
+  }
+});
+
+test('icon toggle mode updates aria-expanded when the toggle is clicked', async ({ page }) => {
+  const { toggle, region } = await iconSection(page);
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(region).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(region).toBeHidden();
+});
+
+async function tabIntoIconTree(page: Page, root: Locator) {
+  await root
+    .locator('[data-navigation-tree]')
+    .first()
+    .evaluate((nav: HTMLElement) => {
+      nav.tabIndex = -1;
+      nav.focus();
+    });
+  await page.keyboard.press('Tab');
+}
+
+for (const key of ['Enter', 'Space'] as const) {
+  test(`icon toggle mode: ${key} on the focused toggle flips its subtree`, async ({ page }) => {
+    const { root, toggle, region } = await iconSection(page);
+
+    await tabIntoIconTree(page, root);
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(region).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(region).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`${PAGE_URL}$`));
+  });
+}
+
+test('icon toggle mode: Enter on the link after the toggle navigates', async ({ page }) => {
+  const { root, link } = await iconSection(page);
+
+  await tabIntoIconTree(page, root);
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/documentation\/?$/);
+});
+
+test('button mode parents leave their state to the native disclosure', async ({ page }) => {
+  const root = await section(page);
+
+  for (const summary of await root.locator('[data-nav-toggle]').all()) {
+    await expect(summary).not.toHaveAttribute('aria-expanded');
+  }
 });

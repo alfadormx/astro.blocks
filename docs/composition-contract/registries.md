@@ -6,12 +6,11 @@ The named lists the [composition contract](../composition-contract.md) refers to
 
 Rule 8 makes every hook a `data-*` attribute. These are the exceptions, enforced by `packages/blocks/tests/unit/classHooks.test.ts`.
 
-| Class                                     | Why                                                                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `carousel-item`                           | slot contract                                                                                                                         |
-| `nav-tree-icon`, `nav-tree-icon-expanded` | NavigationTree reaches the icon only through Button's `icon` (`IconConfig`: `name`, `class`, `ariaLabel`), which can't carry `data-*` |
-| `floating-player`                         | state that must beat consumer classes                                                                                                 |
-| `color-btn`                               | page markup, not a block                                                                                                              |
+| Class             | Why                                   |
+| ----------------- | ------------------------------------- |
+| `carousel-item`   | slot contract                         |
+| `floating-player` | state that must beat consumer classes |
+| `color-btn`       | page markup, not a block              |
 
 ## Public hooks
 

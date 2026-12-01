@@ -52,3 +52,27 @@ describe('NavigationTreeHorizontal current page', () => {
     expect(html.match(/is-other/g)).toHaveLength(3);
   });
 });
+
+const parentTag = (html: string) => html.match(/<button\b[^>]*data-nav-parent[^>]*>/)?.[0] ?? '';
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+describe('NavigationTreeHorizontal click trigger state', () => {
+  it('renders the parent collapsed and controlling its dropdown', async () => {
+    const html = await render('/', { trigger: 'click' });
+    const tag = parentTag(html);
+    expect(attr(tag, 'aria-expanded')).toBe('false');
+    const id = attr(tag, 'aria-controls');
+    expect(id).toBeTruthy();
+    expect(html).toMatch(new RegExp(`<div\\b[^>]*id="${id}"[^>]*data-nav-dropdown`));
+  });
+
+  it('gives each rendered nav its own dropdown ids', async () => {
+    const first = parentTag(await render('/', { trigger: 'click' }));
+    const second = parentTag(await render('/', { trigger: 'click' }));
+    expect(attr(first, 'aria-controls')).not.toBe(attr(second, 'aria-controls'));
+  });
+
+  it('renders no expanded state in hover mode', async () => {
+    expect(await render('/')).not.toMatch(/aria-expanded|aria-controls/);
+  });
+});

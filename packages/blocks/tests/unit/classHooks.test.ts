@@ -2,13 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // Contract A15: class hooks that may stay classes.
-const ALLOWED = new Set([
-  'carousel-item',
-  'nav-tree-icon',
-  'nav-tree-icon-expanded',
-  'floating-player',
-  'color-btn',
-]);
+const ALLOWED = new Set(['carousel-item', 'floating-player', 'color-btn']);
 
 const root = new URL('../../src/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');

@@ -7,6 +7,7 @@ import type { ButtonProps } from '#types/button.types';
 import { cn } from '#utils/styles';
 import Button from '#components/blocks/primitives/Button.astro';
 import { isCurrentPath } from '#utils/currentPath';
+import { fieldId } from '#utils/field';
 import { mergeConfigs } from '#utils/mergeConfigs';
 
 type Props = NavigationTreeHorizontalProps;
@@ -73,6 +74,7 @@ const dropdownPanelClass = cn(
     const hasChildren = children && children.length > 0;
     // A click-mode parent loses its href below, so it renders as a <button>.
     const isToggle = !!hasChildren && trigger === 'click';
+    const dropdownId = isToggle ? fieldId('nav-dropdown') : undefined;
     const isActive = isCurrentPath(item.href, currentPath);
     const mergedItemConfig = mergeConfigs<Partial<ButtonProps>>(
       {},
@@ -88,10 +90,15 @@ const dropdownPanelClass = cn(
 
     return (
       <div class={cn('relative', itemClass)} data-nav-item>
-        <Button {...mergedItemConfig} data-nav-parent={hasChildren || undefined} />
+        <Button
+          {...mergedItemConfig}
+          data-nav-parent={hasChildren || undefined}
+          aria-expanded={dropdownId ? false : undefined}
+          aria-controls={dropdownId}
+        />
 
         {hasChildren && (
-          <div class={dropdownWrapperClass} data-nav-dropdown>
+          <div id={dropdownId} class={dropdownWrapperClass} data-nav-dropdown>
             <div class={dropdownPanelClass}>
               {children!.map((child) => {
                 const mergedChildConfig = mergeConfigs<Partial<ButtonProps>>(
@@ -116,6 +123,14 @@ const dropdownPanelClass = cn(
     __navHorizontalInitialized?: boolean;
   }
 
+  function setOpen(dropdown: Element, open: boolean) {
+    dropdown.toggleAttribute('data-open', open);
+    dropdown
+      .closest('[data-nav-item]')
+      ?.querySelector('[data-nav-parent][aria-expanded]')
+      ?.setAttribute('aria-expanded', String(open));
+  }
+
   function initNavigationTreeHorizontal() {
     const win = window as WindowWithNavInit;
     if (win.__navHorizontalInitialized) return;
@@ -128,7 +143,7 @@ const dropdownPanelClass = cn(
         const target = e.target as Element;
         const item = target.closest('[data-nav-item]');
         document.querySelectorAll('[data-nav-dropdown][data-open]').forEach((d) => {
-          if (d.closest('[data-nav-item]') !== item) d.removeAttribute('data-open');
+          if (d.closest('[data-nav-item]') !== item) setOpen(d, false);
         });
 
         const parentButton = target.closest('[data-nav-parent]');
@@ -137,7 +152,7 @@ const dropdownPanelClass = cn(
           dropdown &&
           parentButton.closest('[data-nav-trigger]')?.getAttribute('data-nav-trigger') === 'click'
         ) {
-          dropdown.toggleAttribute('data-open');
+          setOpen(dropdown, !dropdown.hasAttribute('data-open'));
         }
       },
       true
@@ -145,9 +160,7 @@ const dropdownPanelClass = cn(
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      document.querySelectorAll('[data-nav-dropdown]').forEach((d) => {
-        d.removeAttribute('data-open');
-      });
+      document.querySelectorAll('[data-nav-dropdown][data-open]').forEach((d) => setOpen(d, false));
       document.querySelectorAll('[data-nav-trigger="hover"] [data-nav-item]').forEach((item) => {
         if (item.matches(':hover') || item.contains(document.activeElement)) {
           item.setAttribute('data-dismissed', '');

@@ -1,8 +1,12 @@
 ---
 import type { ButtonProps } from '#types/button.types';
 import Button from '#components/blocks/primitives/Button.astro';
+import { Icon } from 'astro-icon/components';
 import type { NavigationTreeItem, NavigationTreeProps } from '#types/navigationtree.types';
+import { intentClass, mediaSizeClass } from '#utils/buttonStyles';
 import { isCurrentPath } from '#utils/currentPath';
+import { fieldId } from '#utils/field';
+import { focusRingClass } from '#utils/intentStyles';
 import { mergeConfigs } from '#utils/mergeConfigs';
 import { cn } from '#utils/styles';
 
@@ -23,6 +27,7 @@ const {
   expansionStrategy = 'active-only',
   maxDepth = Infinity,
   toggleMode = 'button',
+  toggleClass,
 } = Astro.props;
 
 const internalItemConfig: Partial<ButtonProps> = {
@@ -41,6 +46,24 @@ const internalActiveItemConfig: Partial<ButtonProps> = {
 };
 
 const childrenWrapperClass = cn('pl-4', childrenClass);
+
+type Size = NonNullable<ButtonProps['size']>;
+
+// The toggle sits over the link's left padding where Button would draw its icon:
+// link padding = Button's horizontal padding + media size + gap-2.
+const iconToggleLayout: Record<Size, { link: string; toggle: string }> = {
+  xs: { link: 'pl-7.5', toggle: 'left-2.5' },
+  sm: { link: 'pl-9', toggle: 'left-3' },
+  md: { link: 'pl-11', toggle: 'left-4' },
+  lg: { link: 'pl-13', toggle: 'left-5' },
+  xl: { link: 'pl-15', toggle: 'left-6' },
+};
+
+const textColourClass = (config: Partial<ButtonProps>) =>
+  intentClass(config.variant ?? 'solid', config.intent ?? 'primary')
+    .split(' ')
+    .filter((c) => c.startsWith('text-'))
+    .join(' ');
 
 const internalCurrentPageConfig: Partial<ButtonProps> = { 'aria-current': 'page' };
 
@@ -78,28 +101,17 @@ const buildItemConfig = (
   buttonProps: ButtonProps,
   isActive: boolean,
   isCurrentPage: boolean,
-  hasChildren: boolean,
-  isExpanded: boolean
+  structural: Partial<ButtonProps>,
+  baseClass?: string
 ): Partial<ButtonProps> => {
   return mergeConfigs<Partial<ButtonProps>>(
     {},
-    { class: 'justify-start' },
+    { class: cn('justify-start', baseClass) },
     isActive ? internalActiveItemConfig : internalItemConfig,
     isCurrentPage ? internalCurrentPageConfig : undefined,
     defaultItemConfig,
     isActive ? activeItemConfig : inactiveItemConfig,
-    hasChildren
-      ? {
-          icon: {
-            name: iconName,
-            class: cn(
-              'nav-tree-icon',
-              toggleMode === 'icon' && 'cursor-pointer',
-              toggleMode === 'icon' && isExpanded && rotateIconOnExpand && 'nav-tree-icon-expanded'
-            ),
-          },
-        }
-      : {},
+    structural,
     buttonProps
   );
 };
@@ -117,14 +129,32 @@ const buildItemConfig = (
       const isExpanded = shouldShowChildren(item, isActive, hasActiveChild);
       // A disclosure parent renders as <summary>, which can't be "the current page".
       const isDisclosure = hasChildren && toggleMode === 'button';
+      const childrenId = hasChildren && !isDisclosure ? fieldId('nav-tree-children') : undefined;
 
-      const itemConfig = buildItemConfig(
+      let itemConfig = buildItemConfig(
         buttonProps,
         isActive,
         isActive && !isDisclosure,
-        !!hasChildren,
-        isExpanded
+        isDisclosure ? { icon: { name: iconName } } : {}
       );
+      let toggleClasses: string | undefined;
+      let toggleIconClass: string | undefined;
+      if (childrenId) {
+        const size = itemConfig.size ?? 'md';
+        const layout = iconToggleLayout[size];
+        itemConfig = buildItemConfig(buttonProps, isActive, isActive, {}, layout.link);
+        itemConfig.icon = undefined;
+        itemConfig.id ??= fieldId('nav-tree-link');
+        toggleIconClass = mediaSizeClass(size);
+        toggleClasses = cn(
+          'absolute top-1/2 -translate-y-1/2 inline-flex cursor-pointer rounded-sm',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+          layout.toggle,
+          textColourClass(itemConfig),
+          focusRingClass(itemConfig.intent ?? 'primary'),
+          toggleClass
+        );
+      }
       const subtree = hasChildren && (
         <Astro.self
           items={children!}
@@ -134,6 +164,7 @@ const buildItemConfig = (
           iconName={iconName}
           rotateIconOnExpand={rotateIconOnExpand}
           toggleMode={toggleMode}
+          toggleClass={toggleClass}
           defaultItemConfig={defaultItemConfig}
           inactiveItemConfig={inactiveItemConfig}
           activeItemConfig={activeItemConfig}
@@ -161,9 +192,27 @@ const buildItemConfig = (
           data-has-children={hasChildren}
           data-expanded={hasChildren ? isExpanded : undefined}
         >
-          <Button {...itemConfig} data-nav-icon-toggle={hasChildren ? '' : undefined} />
+          {childrenId ? (
+            <div class="relative">
+              <button
+                type="button"
+                class={toggleClasses}
+                aria-labelledby={itemConfig.id}
+                aria-expanded={isExpanded}
+                aria-controls={childrenId}
+                data-nav-tree-toggle
+                data-rotate-icon={rotateIconOnExpand ? '' : undefined}
+              >
+                <Icon name={iconName} class={toggleIconClass} aria-hidden="true" />
+              </button>
+              <Button {...itemConfig} />
+            </div>
+          ) : (
+            <Button {...itemConfig} />
+          )}
           {hasChildren && (
             <div
+              id={childrenId}
               class={childrenWrapperClass}
               data-nav-children
               style={isExpanded ? '' : 'display: none;'}
@@ -192,29 +241,25 @@ const buildItemConfig = (
 
     navTrees.forEach((navTree) => {
       navTree.addEventListener('click', (e) => {
-        const target = e.target as HTMLElement;
         // Button mode toggles natively through <details>; only icon mode needs a handler.
-        const iconToggle = target.closest('svg') && target.closest('[data-nav-icon-toggle]');
-        if (!iconToggle) return;
+        const toggle = (e.target as Element).closest('[data-nav-tree-toggle]');
+        if (!toggle) return;
 
         e.preventDefault();
         e.stopPropagation();
 
-        const listItem = iconToggle.closest('[data-nav-item]');
+        const listItem = toggle.closest('[data-nav-item]');
         if (!listItem) return;
 
         const newExpandedState = listItem.getAttribute('data-expanded') !== 'true';
         listItem.setAttribute('data-expanded', String(newExpandedState));
+        toggle.setAttribute('aria-expanded', String(newExpandedState));
 
         const childrenContainer = listItem.querySelector<HTMLElement>(
           ':scope > [data-nav-children]'
         );
         if (childrenContainer)
           childrenContainer.style.display = newExpandedState ? 'block' : 'none';
-
-        iconToggle
-          .querySelector('.nav-tree-icon')
-          ?.classList.toggle('nav-tree-icon-expanded', newExpandedState);
       });
     });
   }

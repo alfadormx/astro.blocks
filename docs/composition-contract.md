@@ -120,7 +120,7 @@ Otherwise it uses an instance field (rule 1).
 - **Positioning flags add cancellable internal defaults** before the consumer class (`tabList.sticky` → `sticky top-(--scroll-padding-top,0px) z-10 bg-background`). A sticky offset reads Header's `--scroll-padding-top` with a `0px` fallback and never writes it; in a nested scroll box the consumer cancels it with `top-0`. A sticky box taller than the viewport caps its height at the viewport minus the offset and scrolls on its own (Toc).
 - **Every class a stylesheet or script selects is a hook, and hooks are `data-*`.** Dead hooks are deleted. The few class exceptions are in the registries.
 - **Script and CSS state** lives in `data-*`, ARIA or `hidden`, outside any class string a consumer merges into:
-  - when an ARIA state names it, the ARIA attribute alone is the hook (ContentCarousel indicators `aria-selected`; SelectableItemsGrid `aria-checked`, `aria-disabled`);
+  - when an ARIA state names it, the ARIA attribute alone is the hook (ContentCarousel indicators `aria-selected`; SelectableItemsGrid `aria-checked`, `aria-disabled`; the NavigationTree icon-mode toggle's `aria-expanded` rotates its chevron);
   - otherwise a `data-*` attribute; visual-only state has no ARIA counterpart (`data-revealed`);
   - both when the `data-*` adds a distinction ARIA lacks (Toc `data-active` + `aria-current="location"`);
   - shown or hidden is the `hidden` attribute.
