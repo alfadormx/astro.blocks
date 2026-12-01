@@ -7,7 +7,7 @@ nav:
   menuLabel: 'Abrir menú'
 footer:
   disclaimer: 'Joyería fina, tallada y engastada a mano en nuestro taller de Amberes desde 1962.'
-  footnote: 'Una demo hecha con astro.blocks; aquí no se vende nada.'
+  footnote: 'Una demo; aquí no se vende nada. Hecho con ❤️ por **alFador** con [astro.blocks](https://github.com/alfadormx/astro.blocks).'
   instagram: 'Instagram'
   pinterest: 'Pinterest'
 home:

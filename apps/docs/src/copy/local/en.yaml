@@ -14,7 +14,7 @@ nav:
   events: 'Events'
   menuLabel: 'Open menu'
 footer:
-  footnote: 'A fictional business. Photos from [Pexels](https://www.pexels.com).'
+  footnote: 'A fictional business. Photos from [Pexels](https://www.pexels.com). Made with ❤️ by **alFador** with [astro.blocks](https://github.com/alfadormx/astro.blocks).'
   instagram: 'Instagram'
   facebook: 'Facebook'
 home:

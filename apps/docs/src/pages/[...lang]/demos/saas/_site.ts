@@ -32,6 +32,10 @@ export const ON_DUSK = 'text-background dark:text-normal';
  *  page. */
 export const ON_DUSK_HOVER = 'hover:text-background dark:hover:text-normal';
 
+/** Links on the dusk gradient follow its text colour instead of the page's link colour. */
+export const DUSK_LINKS =
+  '[--color-link:var(--color-background)] [--color-link-hover:var(--color-background)] dark:[--color-link:var(--color-normal)] dark:[--color-link-hover:var(--color-normal)]';
+
 /** Post cards on the landing page and the blog list: white, rounded, with the light title weight. */
 export const POST_CARD: CollectionListProps['defaultPostCardConfig'] = {
   class: 'rounded-3xl bg-background',

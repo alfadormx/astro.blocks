@@ -188,7 +188,7 @@ blog:
   title: 'Blog'
   subtitle: 'Notes from the Driftwave team.'
 footer:
-  footnote: '© 2026 Driftwave, a fictional company.'
+  footnote: '© 2026 Driftwave, a fictional company. Made with ❤️ by **alFador** with [astro.blocks](https://github.com/alfadormx/astro.blocks).'
   github: 'Driftwave on GitHub'
   x: 'Driftwave on X'
   linkedin: 'Driftwave on LinkedIn'

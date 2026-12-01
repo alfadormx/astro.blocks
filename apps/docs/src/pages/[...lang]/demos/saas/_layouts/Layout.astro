@@ -7,7 +7,7 @@ import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import ModalBlock from '@alfadormx/blocks/layout/Modal.astro';
 import type { MetaData } from '@alfadormx/blocks/types/metadata';
 import { useCopy } from '@alfadormx/blocks/copy';
-import { ON_DUSK, ON_DUSK_HOVER, SAAS_BRAND, saasCta, saasNav } from '../_site';
+import { DUSK_LINKS, ON_DUSK, ON_DUSK_HOVER, SAAS_BRAND, saasCta, saasNav } from '../_site';
 
 interface Props {
   langCode: string;
@@ -65,6 +65,6 @@ const nav = saasNav(langCode, copy.nav);
     }}
     languageToggle={{ defaultButtonConfig: { class: `${ON_DUSK} ${ON_DUSK_HOVER}` } }}
     footnote={copy.footer.footnote}
-    footnoteClass={`text-sm ${ON_DUSK}`}
+    footnoteClass={`text-sm ${ON_DUSK} ${DUSK_LINKS}`}
   />
 </BaseLayout>

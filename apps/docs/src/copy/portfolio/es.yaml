@@ -15,7 +15,7 @@ footer:
   contactTitle: 'Contacto'
   sitemapTitle: 'Mapa del sitio'
   socialsTitle: 'Redes'
-  footnote: 'Atelier North es un estudio ficticio. Fotos de [Pexels](https://www.pexels.com).'
+  footnote: 'Atelier North es un estudio ficticio. Fotos de [Pexels](https://www.pexels.com). Hecho con ❤️ por **alFador** con [astro.blocks](https://github.com/alfadormx/astro.blocks).'
 home:
   pageTitle: 'Atelier North — diseño y código para marcas que lanzan'
   hero:
