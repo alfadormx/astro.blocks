@@ -40,7 +40,6 @@ export interface ContainerItem {
   /** Markdown (RichText); HTML passes through. */
   content?: RichText;
   class?: string;
-  style?: Record<string, string>;
 }
 
 export interface ContainerProps {
