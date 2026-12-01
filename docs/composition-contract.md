@@ -5,9 +5,9 @@ How a block exposes its children, layers their defaults, names its props and kee
 Two files sit beside it:
 
 - [`composition-contract/registries.md`](composition-contract/registries.md): the named lists (class-hook exceptions, public `data-*` hooks, `show*` flags, package exports). Read it when adding to one of them.
-- [`composition-contract/decisions.md`](composition-contract/decisions.md): decisions for one block family (intent and focus, form fields, Header layout, Configurator categories, per-language copy). Read it when changing a block in that family.
+- [`composition-contract/decisions.md`](composition-contract/decisions.md): decisions for one block family (intent and focus, form fields, Header layout, entry cards, Configurator categories, per-language copy). Read it when changing a block in that family.
 
-`packages/blocks/tests/unit/compositionContract.test.ts` and `packages/blocks/tests/unit/classHooks.test.ts` enforce the mechanical rules (naming, layer types, `Partial`, `show*`, spacing words, imports, hooks, `!important`). History lives in `thoughts/shared/tasks/EPIC-Block-Composition-Standardization/`; this file is the current state.
+`packages/blocks/tests/unit/compositionContract.test.ts` and `packages/blocks/tests/unit/classHooks.test.ts` enforce the mechanical rules (naming, layer types, `Partial`, `show*`, spacing words, imports, hooks, `!important`, semantic colour tokens, `focusRingClass` colours, inline internal `Props`). History lives in `thoughts/shared/tasks/EPIC-Block-Composition-Standardization/`; this file is the current state.
 
 ## Vocabulary
 
@@ -172,7 +172,7 @@ export type LayerConfig<T> = T extends unknown ? Partial<Omit<T, PerInstanceKey>
 
 A component split out of one parent:
 
-- declares `Props` inline in its `.astro` file, outside `packages/blocks/src/types/`;
+- declares `Props` inline in its `.astro` file, outside `packages/blocks/src/types/`; it may extend a public type (`interface Props extends EntryLayoutProps {}`) but is never a bare alias of one;
 - opens its frontmatter with `// Internal to <Parent>: <why it's split out>`, listing every parent when shared (`// Internal to Input, Select, …: <why>`);
 - is imported only by those parents, and has no docs page or nav entry;
 - has a `null` entry in the package `"exports"` (`"./primitives/Field.astro": null`), so the section wildcard doesn't expose it. `exports.test.ts` matches the `null` entries to the markers.

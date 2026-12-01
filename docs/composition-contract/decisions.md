@@ -28,6 +28,12 @@ Input, Select, Checkbox, CheckboxGroup, TextArea.
 - Labels stay on one line and controls keep their content width. When the zones don't fit, a zone moves to its own line; a zone wider than the row wraps its own controls.
 - A floating header grows taller; offsetting page content is the consumer's job.
 
+## Entry cards
+
+PostCard, CaseStudyCard and EventCard, through the internal EntryCardBase.
+
+- The eyebrow row (the derived eyebrow and the badge) and the footer row (the lead and the tags) are skeleton wrappers. Each holds several derived parts, not one child, list or slot, so neither takes a `<role>Class`. Restyle the parts through `eyebrowClass` and `tagsClass`.
+
 ## Configurator categories
 
 A category holds identity (`name`, `heading`, `camera`, `triggerButton`), content (`options`, `value`, `fieldLabel`) and selection semantics (`mode`, `min`, `max`). Appearance goes in `toggleGroup` / `itemsGrid` / `textArea`, so the three `default…Config` layers stay symmetric.

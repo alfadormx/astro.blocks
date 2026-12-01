@@ -14,6 +14,8 @@ export interface FooterProps {
   disclaimerClass?: string;
   /** Logo configuration rendered at the top of the footer; `false` renders no logo and no wrapper. */
   logo?: LogoProps | false;
+  /** Classes on the logo wrapper, merged over the default 'mb-2'. */
+  logoClass?: string;
   /** Markdown (RichText) rendered as a footnote (e.g. copyright notice); rendered when set. HTML passes through. */
   footnote?: RichText;
   /** Additional custom classes applied to the footnote block. */

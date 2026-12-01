@@ -86,13 +86,13 @@ export interface GridLayoutProps extends Omit<ContainerProps, 'layout' | 'items'
 }
 
 export interface CellProps {
-  /** Background color/class configuration for the column (image/video not supported) */
+  /** Background colour classes on the box (image and video not supported). */
   background?: SimpleBackgroundProps;
-  /** Margin/padding configuration applied to the column */
+  /** Margin and padding on the box. */
   spacing?: Omit<SpacingConfig, 'gap'>;
-  /** Border configuration applied to the column */
+  /** Border on the box. */
   border?: BorderConfig;
-  /** Custom classes for the column element */
+  /** Classes merged onto the box's root element. */
   class?: string;
 }
 

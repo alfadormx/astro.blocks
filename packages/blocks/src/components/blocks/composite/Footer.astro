@@ -18,6 +18,7 @@ const {
   disclaimer,
   disclaimerClass,
   logo,
+  logoClass,
   footnote,
   footnoteClass,
   socialButtons = [],
@@ -78,7 +79,7 @@ const languageToggleAlignmentClass = {
   <div class="grid grid-cols-12 gap-4 gap-y-8 sm:gap-8 py-8 md:py-12">
     <div class="col-span-12 md:col-span-4">
       {logo !== false && (
-        <div class="mb-2">
+        <div class={cn('mb-2', logoClass)}>
           <Logo {...logo} />
         </div>
       )}

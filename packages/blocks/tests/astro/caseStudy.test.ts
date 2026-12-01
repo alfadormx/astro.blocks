@@ -108,4 +108,11 @@ describe('CaseStudyLayout', () => {
       await layout({ location: { name: 'Here', lat: 1, lon: 2 }, map: { zoom: 5 } })
     ).toContain('&quot;zoom&quot;:5');
   });
+
+  it('follows the location name with its address in the meta line', async () => {
+    const html = await layout({ location: { name: 'Studio', address: '1 Main St' } });
+    expect(html).toMatch(
+      /data-entry-location[^>]*>\s*Studio\s*<span[^>]*>\s*· 1 Main St\s*<\/span>/
+    );
+  });
 });

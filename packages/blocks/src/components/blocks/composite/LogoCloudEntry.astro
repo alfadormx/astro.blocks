@@ -6,6 +6,7 @@ import type { LayerConfig } from '#types/config.types';
 import type { ImageProps } from '#types/image.types';
 import type { LogoCloudLogo } from '#types/logocloud.types';
 import type { VectorProps } from '#types/vector.types';
+import { focusRingClass } from '#utils/intentStyles';
 import { mergeConfigs } from '#utils/mergeConfigs';
 import { cn } from '#utils/styles';
 
@@ -39,8 +40,10 @@ const mergedVector =
 const Tag = href ? 'a' : 'div';
 const wrapperClass = cn(
   'inline-flex items-center justify-center rounded-sm',
-  href &&
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-emphasis',
+  href && [
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+    focusRingClass('neutral'),
+  ],
   grayscale &&
     'grayscale hover:grayscale-0 focus-within:grayscale-0 transition-[filter] motion-reduce:transition-none'
 );

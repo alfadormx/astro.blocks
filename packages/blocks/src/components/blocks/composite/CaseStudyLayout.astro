@@ -58,7 +58,12 @@ const mergedContentCarousel = mergeConfigs<Omit<ContentCarouselProps, 'items'>>(
   <Fragment slot="header">
     <span data-entry-client>{client}</span>
     <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
-    {location && <span data-entry-location>{location.name}</span>}
+    {location && (
+      <span data-entry-location>
+        {location.name}
+        {location.address && <span> · {location.address}</span>}
+      </span>
+    )}
   </Fragment>
   {results.length > 0 && (
     <dl

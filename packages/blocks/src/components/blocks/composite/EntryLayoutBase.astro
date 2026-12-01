@@ -9,7 +9,8 @@ import { entryStrings } from '#utils/entryStrings';
 import { mergeConfigs } from '#utils/mergeConfigs';
 import { cn } from '#utils/styles';
 
-type Props = EntryLayoutProps;
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+interface Props extends EntryLayoutProps {}
 
 const {
   headline,
@@ -17,6 +18,7 @@ const {
   tags = [],
   langCode,
   class: className,
+  metaClass,
   bodyClass,
   tagsClass,
 } = Astro.props;
@@ -39,7 +41,10 @@ const strings = entryStrings(langCode);
   <header class="flex flex-col gap-2">
     <Headline {...mergedHeadline} />
     {Astro.slots.has('header') && (
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis">
+      <div
+        class={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis', metaClass)}
+        data-entry-meta
+      >
         <slot name="header" />
       </div>
     )}

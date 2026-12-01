@@ -217,4 +217,39 @@ describe('composition contract', () => {
       expect(importersOf(internal.path).sort()).toEqual([...internal.parents].sort());
     }
   );
+
+  it('no internal component declares its Props as a bare alias of a public type', () => {
+    const hits = internals
+      .filter(({ path }) => /^type Props = [\w.]+;$/m.test(read(path)))
+      .map(({ path }) => path);
+    expect(hits).toEqual([]);
+  });
+
+  it('Item reuses CellProps for its box fields', () => {
+    const item = typeFiles.find((f) => f.name === 'item.types.ts')!.source;
+    expect(item).toMatch(/export interface ItemProps extends CellProps\b/);
+    expect(
+      fields(item)
+        .map((f) => f.name)
+        .filter((name) => ['background', 'spacing', 'border', 'class'].includes(name))
+    ).toEqual([]);
+  });
+
+  it('focus ring colours come from focusRingClass', () => {
+    const ring =
+      /\b(?:focus|focus-visible|focus-within|has-focus-visible):ring-(?:primary|secondary|tertiary|accent|success|warning|error|info|neutral|emphasis)\b/g;
+    const hits = srcLibraryFiles
+      .filter((f) => f.path !== 'utils/intentStyles.ts')
+      .flatMap((f) => [...f.source.matchAll(ring)].map((m) => `${f.path}: ${m[0]}`));
+    expect(hits).toEqual([]);
+  });
+
+  it('component classes use semantic colour tokens, not raw palette colours', () => {
+    const palette =
+      /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|shadow|divide|decoration|caret|placeholder)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g;
+    const hits = componentFiles.flatMap((f) =>
+      [...f.source.matchAll(palette)].map((m) => `${f.path}: ${m[0]}`)
+    );
+    expect(hits).toEqual([]);
+  });
 });

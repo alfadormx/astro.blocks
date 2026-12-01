@@ -20,6 +20,7 @@ const {
   headline,
   image,
   action,
+  actionClass,
   imagePosition = 'right',
   slotClass,
   twoColumnContainer,
@@ -81,9 +82,7 @@ const contentSpacerClass = cn({
   'mb-4 md:mb-6': resolvedItems.length > 0 || action,
 });
 
-const actionsSpacerClass = cn({
-  'mb-4 md:mb-6': resolvedItems.length > 0,
-});
+const actionWrapperClass = cn({ 'mb-4 md:mb-6': resolvedItems.length > 0 }, actionClass);
 ---
 
 <Container {...mergedContainer}>
@@ -95,7 +94,7 @@ const actionsSpacerClass = cn({
           <slot />
         </div>
         {action && (
-          <div class={actionsSpacerClass}>
+          <div class={actionWrapperClass}>
             <Button {...action} />
           </div>
         )}
@@ -111,7 +110,7 @@ const actionsSpacerClass = cn({
         <slot />
       </div>
       {action && (
-        <div class={actionsSpacerClass}>
+        <div class={actionWrapperClass}>
           <Button {...action} />
         </div>
       )}

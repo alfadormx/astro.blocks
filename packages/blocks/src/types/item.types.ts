@@ -1,7 +1,5 @@
 import type { RichText } from './richtext.types';
-import type { SpacingConfig } from './spacing.types';
-import type { BorderConfig } from './border.types';
-import type { SimpleBackgroundProps } from './background.types';
+import type { CellProps } from './container.types';
 import type { ButtonProps } from './button.types';
 import type { IconConfig } from './icon.types';
 import type { ImageProps } from './image.types';
@@ -9,7 +7,7 @@ import type { LayerConfig } from './config.types';
 
 export type ItemOrientation = 'vertical' | 'horizontal';
 
-export interface ItemProps {
+export interface ItemProps extends CellProps {
   /** Icon configuration (name, class, aria-label) rendered alongside the title/content. */
   icon?: IconConfig;
   /**
@@ -34,21 +32,13 @@ export interface ItemProps {
   textTag?: 'div' | 'p';
   /** Orientation of the item: stacked/centered or icon-left/text-right (default: 'vertical'). */
   orientation?: ItemOrientation;
-  /** Background configuration for the item; only color backgrounds supported. */
-  background?: SimpleBackgroundProps;
-  /** Spacing configuration applied to the item. */
-  spacing?: Omit<SpacingConfig, 'gap'>;
-  /** Border configuration applied to the item. */
-  border?: BorderConfig;
-  /** Additional custom classes merged onto the item's root element (default: ''). */
-  class?: string;
   /** Classes on the title; replaces the default typography (default: 'font-bold text-lg md:text-xl lg:text-2xl mb-1 md:mb-2'). */
   titleClass?: string;
   /** Classes on the content text; replaces the default spacing (default: 'mb-2 md:mb-3'). */
   textClass?: string;
   /** Size classes for the icon or image; replaces the default sizes, while `icon.class`/`image.class` still merge on top (default: 'size-8 md:size-10 lg:size-12'). For an image they size a box that doesn't shrink and that the image fills, and also reach the `<img>`, so `aspect-*`, `object-*` and `rounded-*` apply to it. */
   mediaClass?: string;
-  /** Additional custom classes applied to the content element. */
+  /** Classes on the body wrapper around the title, content and actions. */
   contentClass?: string;
   /** Shows a connector line on both sides of the item, for timeline UIs (default: false). */
   showConnector?: boolean;

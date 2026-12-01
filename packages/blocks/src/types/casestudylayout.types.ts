@@ -9,7 +9,7 @@ export interface CaseStudyLayoutProps extends EntryLayoutProps {
   date: Date;
   /** Headline figures shown above the body, value over label. */
   results?: { label: string; value: string }[];
-  /** Project location; with `lat` and `lon` the layout shows a Map after the body. */
+  /** Project location; its name and address follow the date in the meta line, and with `lat` and `lon` the layout shows a Map after the body. */
   location?: EntryLocation;
   /** Map shown when `location` has coordinates; `false` hides it (default: zoom from the location or 13, height '320px'). */
   map?: Omit<MapProps, 'lat' | 'lon'> | false;

@@ -75,3 +75,23 @@ describe('Content with every field set', () => {
     expect(html).toContain('@container');
   });
 });
+
+describe('Content action wrapper', () => {
+  const action = { label: 'Go', href: '#' };
+
+  it('merges actionClass onto the wrapper around the action', async () => {
+    const html = await render({ action, actionClass: 'mt-2' });
+
+    expect(html).toMatch(/<div class="mt-2">\s*(?:<div class="contents">\s*)?<a\b/);
+  });
+
+  it('merges actionClass over the spacing above the items grid', async () => {
+    const html = await render({
+      action,
+      actionClass: 'mb-10',
+      itemsGrid: { items: [{ title: 'One' }] },
+    });
+
+    expect(html).toMatch(/<div class="md:mb-6 mb-10">\s*(?:<div class="contents">\s*)?<a\b/);
+  });
+});

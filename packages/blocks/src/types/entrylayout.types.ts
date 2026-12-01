@@ -22,6 +22,8 @@ export interface EntryLayoutProps {
   langCode?: string;
   /** Classes on the layout root (`data-entry-layout`). */
   class?: string;
+  /** Classes on the meta line under the title (`data-entry-meta`), merged over 'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis'. */
+  metaClass?: string;
   /** Classes on the Markdown body wrapper (`data-entry-body`), merged after `prose`; use typography modifiers such as `prose-lg` or `max-w-none`. */
   bodyClass?: string;
   /** Classes on the tags list (`data-entry-layout-tags`). */

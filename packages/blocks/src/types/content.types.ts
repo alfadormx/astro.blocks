@@ -13,6 +13,8 @@ export interface ContentProps {
   image?: ImageProps;
   /** Configuration for the Button rendered below the slotted content */
   action?: ButtonProps;
+  /** Classes on the wrapper around `action`, merged over the default 'mb-4 md:mb-6' it takes when the items grid follows */
+  actionClass?: string;
   /** Side the image column sits on; used only when `image` is set (default: 'right') */
   imagePosition?: 'left' | 'right';
   /** Custom classes for the wrapper div around the slotted content */

@@ -36,6 +36,6 @@ export interface VideoProps {
   class?: string;
   /** Horizontal alignment of the video wrapper within its container. */
   align?: 'left' | 'center' | 'right';
-  /** Config for the floating player's close button, merged over the default button; the floating player owns `hidden`. */
+  /** Config for the floating player's close button, merged over the default icon button labelled 'Close floating player'; the floating player owns `hidden`. */
   pipButton?: Omit<ButtonProps, 'hidden'>;
 }

@@ -54,3 +54,16 @@ describe('Footer footnote row', () => {
     expect(classOfBlockHolding(html, 'Footnote')).toBe('text-sm text-muted');
   });
 });
+
+describe('Footer logo wrapper', () => {
+  it('spaces the logo with mb-2 by default', async () => {
+    expect(await render({})).toContain('<div class="mb-2">');
+  });
+
+  it('merges logoClass over the default spacing', async () => {
+    const html = await render({ logoClass: 'mb-6' });
+
+    expect(html).toContain('<div class="mb-6">');
+    expect(html).not.toContain('<div class="mb-2">');
+  });
+});

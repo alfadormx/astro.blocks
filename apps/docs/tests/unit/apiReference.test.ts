@@ -151,3 +151,21 @@ describe('reveal rows', () => {
     expect(row?.default).toBe('false');
   });
 });
+
+describe('Item box rows', () => {
+  const rows = getPropRows('Item', 'composite').rows;
+
+  it.each(['background', 'spacing', 'border', 'class'])(
+    'documents the %s row as the box',
+    (name) => {
+      const row = rows.find((r) => r.name === name);
+
+      expect(row?.description).toMatch(/\bbox\b/);
+      expect(row?.description).not.toMatch(/column/);
+    }
+  );
+
+  it('describes contentClass as the body wrapper', () => {
+    expect(rows.find((r) => r.name === 'contentClass')?.description).toMatch(/body wrapper/);
+  });
+});

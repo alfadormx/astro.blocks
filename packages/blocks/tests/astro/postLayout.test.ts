@@ -49,4 +49,16 @@ describe('PostLayout', () => {
       'Actualizado'
     );
   });
+
+  it('marks the meta line with data-entry-meta', async () => {
+    expect(await render()).toMatch(
+      /<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis" data-entry-meta>/
+    );
+  });
+
+  it('merges metaClass over the meta line defaults', async () => {
+    expect(await render({ metaClass: 'gap-x-6' })).toMatch(
+      /<div class="flex flex-wrap items-center gap-y-1 text-sm text-emphasis gap-x-6" data-entry-meta>/
+    );
+  });
 });
