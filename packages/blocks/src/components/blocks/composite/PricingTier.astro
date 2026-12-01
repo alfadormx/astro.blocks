@@ -59,7 +59,7 @@ const lines =
     {lines.map(({ billing, amount, label }) => (
       <span data-billing={billing}>
         <span data-price-amount>{formatPrice(amount, currency, locale)}</span>
-        {label && <span class="text-base font-normal text-muted">{label}</span>}
+        {label && <span class="font-normal text-muted">{label}</span>}
       </span>
     ))}
   </p>
