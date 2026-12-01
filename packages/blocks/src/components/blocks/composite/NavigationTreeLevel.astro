@@ -1,0 +1,233 @@
+---
+// Internal to NavigationTree: one level of the tree, rendered recursively with its depth.
+import type { ButtonProps } from '#types/button.types';
+import Button from '#components/blocks/primitives/Button.astro';
+import { Icon } from 'astro-icon/components';
+import type { NavigationTreeItem, NavigationTreeProps } from '#types/navigationtree.types';
+import { intentClass, mediaSizeClass } from '#utils/buttonStyles';
+import { isCurrentPath } from '#utils/currentPath';
+import { fieldId } from '#utils/field';
+import { focusRingClass } from '#utils/intentStyles';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { cn } from '#utils/styles';
+
+type Resolved =
+  'currentPath' | 'iconName' | 'rotateIconOnExpand' | 'expansionStrategy' | 'toggleMode';
+
+interface Props
+  extends
+    Omit<NavigationTreeProps, 'class' | Resolved>,
+    Required<Pick<NavigationTreeProps, Resolved>> {
+  level: number;
+}
+
+const {
+  items,
+  currentPath,
+  level,
+  childrenClass,
+  iconName,
+  rotateIconOnExpand,
+  defaultItemConfig,
+  inactiveItemConfig,
+  activeItemConfig,
+  expansionStrategy,
+  toggleMode,
+  toggleClass,
+} = Astro.props;
+
+const internalItemConfig: Partial<ButtonProps> = {
+  variant: 'ghost',
+  intent: 'neutral',
+  width: 'full',
+  iconPosition: 'left',
+};
+
+const internalActiveItemConfig: Partial<ButtonProps> = {
+  variant: 'solid',
+  intent: 'primary',
+  width: 'full',
+  iconPosition: 'left',
+  class: 'font-semibold',
+};
+
+const childrenWrapperClass = cn('pl-4', childrenClass);
+
+type Size = NonNullable<ButtonProps['size']>;
+
+// The toggle sits over the link's left padding where Button would draw its icon:
+// link padding = Button's horizontal padding + media size + gap-2.
+const iconToggleLayout: Record<Size, { link: string; toggle: string }> = {
+  xs: { link: 'pl-7.5', toggle: 'left-2.5' },
+  sm: { link: 'pl-9', toggle: 'left-3' },
+  md: { link: 'pl-11', toggle: 'left-4' },
+  lg: { link: 'pl-13', toggle: 'left-5' },
+  xl: { link: 'pl-15', toggle: 'left-6' },
+};
+
+const textColourClass = (config: Partial<ButtonProps>) =>
+  intentClass(config.variant ?? 'solid', config.intent ?? 'primary')
+    .split(' ')
+    .filter((c) => c.startsWith('text-'))
+    .join(' ');
+
+const internalCurrentPageConfig: Partial<ButtonProps> = { 'aria-current': 'page' };
+
+const isActiveOrHasActiveChild = (item: NavigationTreeItem): boolean =>
+  isCurrentPath(item.href, currentPath) ||
+  (item.children?.some((child) => isActiveOrHasActiveChild(child)) ?? false);
+
+const shouldShowChildren = (
+  item: NavigationTreeItem,
+  isActive: boolean,
+  hasActiveChild: boolean
+): boolean => {
+  const hasChildren = item.children && item.children.length > 0;
+  if (!hasChildren) return false;
+
+  if (typeof expansionStrategy === 'object' && expansionStrategy !== null) {
+    const { maxDepth } = expansionStrategy;
+    return typeof maxDepth === 'number' ? level < maxDepth : isActive || hasActiveChild;
+  }
+
+  switch (expansionStrategy) {
+    case 'always':
+      return true;
+    case 'active-only':
+      return isActive || hasActiveChild;
+    case 'collapsed':
+      return false;
+    default: {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const _exhaustive: never = expansionStrategy;
+      // Untyped input (e.g. a YAML-driven config) can still carry a removed value.
+      return isActive || hasActiveChild;
+    }
+  }
+};
+
+const buildItemConfig = (
+  buttonProps: ButtonProps,
+  isActive: boolean,
+  isCurrentPage: boolean,
+  structural: Partial<ButtonProps>,
+  baseClass?: string
+): Partial<ButtonProps> => {
+  return mergeConfigs<Partial<ButtonProps>>(
+    {},
+    { class: cn('justify-start', baseClass) },
+    isActive ? internalActiveItemConfig : internalItemConfig,
+    isCurrentPage ? internalCurrentPageConfig : undefined,
+    defaultItemConfig,
+    isActive ? activeItemConfig : inactiveItemConfig,
+    structural,
+    buttonProps
+  );
+};
+---
+
+<ul class="list-none m-0 p-0 space-y-1">
+  {items.map((item) => {
+    const { children, ...buttonProps } = item;
+    const isActive = isCurrentPath(item.href, currentPath);
+    const hasActiveChild = children
+      ? children.some((child) => isActiveOrHasActiveChild(child))
+      : false;
+    const hasChildren = children && children.length > 0;
+    const isExpanded = shouldShowChildren(item, isActive, hasActiveChild);
+    // A disclosure parent renders as <summary>, which can't be "the current page".
+    const isDisclosure = hasChildren && toggleMode === 'button';
+    const childrenId = hasChildren && !isDisclosure ? fieldId('nav-tree-children') : undefined;
+
+    let itemConfig = buildItemConfig(
+      buttonProps,
+      isActive,
+      isActive && !isDisclosure,
+      isDisclosure ? { icon: { name: iconName } } : {}
+    );
+    let toggleClasses: string | undefined;
+    let toggleIconClass: string | undefined;
+    if (childrenId) {
+      const size = itemConfig.size ?? 'md';
+      const layout = iconToggleLayout[size];
+      itemConfig = buildItemConfig(buttonProps, isActive, isActive, {}, layout.link);
+      itemConfig.icon = undefined;
+      itemConfig.id ??= fieldId('nav-tree-link');
+      toggleIconClass = mediaSizeClass(size);
+      toggleClasses = cn(
+        'absolute top-1/2 -translate-y-1/2 inline-flex cursor-pointer rounded-sm',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        layout.toggle,
+        textColourClass(itemConfig),
+        focusRingClass(itemConfig.intent ?? 'primary'),
+        toggleClass
+      );
+    }
+    const subtree = hasChildren && (
+      <Astro.self
+        items={children!}
+        currentPath={currentPath}
+        level={level + 1}
+        childrenClass={childrenClass}
+        iconName={iconName}
+        rotateIconOnExpand={rotateIconOnExpand}
+        toggleMode={toggleMode}
+        toggleClass={toggleClass}
+        defaultItemConfig={defaultItemConfig}
+        inactiveItemConfig={inactiveItemConfig}
+        activeItemConfig={activeItemConfig}
+        expansionStrategy={expansionStrategy}
+      />
+    );
+
+    return isDisclosure ? (
+      <li data-nav-item data-has-children="true">
+        <details
+          open={isExpanded}
+          data-nav-details
+          data-rotate-icon={rotateIconOnExpand ? '' : undefined}
+        >
+          <Button {...itemConfig} as="summary" data-nav-toggle />
+          <div class={childrenWrapperClass} data-nav-children>
+            {subtree}
+          </div>
+        </details>
+      </li>
+    ) : (
+      <li
+        data-nav-item
+        data-has-children={hasChildren}
+        data-expanded={hasChildren ? isExpanded : undefined}
+      >
+        {childrenId ? (
+          <div class="relative">
+            <button
+              type="button"
+              class={toggleClasses}
+              aria-labelledby={itemConfig.id}
+              aria-expanded={isExpanded}
+              aria-controls={childrenId}
+              data-nav-tree-toggle
+              data-rotate-icon={rotateIconOnExpand ? '' : undefined}
+            >
+              <Icon name={iconName} class={toggleIconClass} aria-hidden="true" />
+            </button>
+            <Button {...itemConfig} />
+          </div>
+        ) : (
+          <Button {...itemConfig} />
+        )}
+        {hasChildren && (
+          <div
+            id={childrenId}
+            class={childrenWrapperClass}
+            data-nav-children
+            style={isExpanded ? '' : 'display: none;'}
+          >
+            {subtree}
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ul>

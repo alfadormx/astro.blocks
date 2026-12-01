@@ -29,6 +29,7 @@
     "./composite/EntryCardBase.astro": null,
     "./composite/EntryLayoutBase.astro": null,
     "./composite/LogoCloudEntry.astro": null,
+    "./composite/NavigationTreeLevel.astro": null,
     "./composite/PricingTier.astro": null,
     "./composite/SelectableItemsGrid.astro": null,
     "./composite/TestimonialCard.astro": null,

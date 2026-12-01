@@ -187,3 +187,37 @@ describe('NavigationTree icon toggle state', () => {
     expect(await render('/about')).not.toMatch(/aria-expanded|aria-controls/);
   });
 });
+
+describe('NavigationTree nested levels', () => {
+  const toggles = (html: string) => html.match(/<button\b[^>]*data-nav-tree-toggle[^>]*>/g) ?? [];
+
+  it('renders one navigation landmark per tree', async () => {
+    const html = await render('/a1a', { items: tree, expansionStrategy: 'always' });
+    expect(html.match(/<nav\b/g)).toHaveLength(1);
+  });
+
+  it('passes toggleClass to the toggles of nested parents', async () => {
+    const html = await render('/a1a', { items: tree, toggleMode: 'icon', toggleClass: 'left-0' });
+    const tags = toggles(html);
+    expect(tags).toHaveLength(4);
+    for (const tag of tags) expect(attr(tag, 'class')).toMatch(/\bleft-0\b/);
+  });
+
+  it('gives nested toggles unique regions they control', async () => {
+    const html = await render('/a1a', { items: tree, toggleMode: 'icon' });
+    const ids = toggles(html).map((tag) => attr(tag, 'aria-controls'));
+    expect(new Set(ids).size).toBe(4);
+    for (const id of ids)
+      expect(html).toMatch(new RegExp(`<div\\b[^>]*id="${id}"[^>]*data-nav-children`));
+  });
+
+  it('opens nested parents by depth with a maxDepth strategy', async () => {
+    const html = await render('/b1', {
+      items: tree,
+      toggleMode: 'icon',
+      expansionStrategy: { maxDepth: 1 },
+    });
+    const expanded = toggles(html).map((tag) => attr(tag, 'aria-expanded'));
+    expect(expanded).toEqual(['true', 'false', 'true', 'true']);
+  });
+});

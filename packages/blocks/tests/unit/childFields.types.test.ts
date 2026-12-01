@@ -2,6 +2,7 @@ import { describe, expectTypeOf, it } from 'vitest';
 import type { ContainerItem } from '~/types/container.types';
 import type { EventCardProps } from '~/types/eventcard.types';
 import type { ExampleProps } from '~/types/example.types';
+import type { NavigationTreeProps } from '~/types/navigationtree.types';
 import type { TeamProps } from '~/types/team.types';
 import type { TestimonialAuthor } from '~/types/testimonials.types';
 
@@ -138,5 +139,13 @@ describe('Example children', () => {
     const old: ExampleProps = { source: 'x', exampleSlot: { class: 'p-0' } };
     expectTypeOf(props).toBeObject();
     expectTypeOf(old).toBeObject();
+  });
+});
+
+describe('NavigationTree depth', () => {
+  it('keeps the recursion level internal', () => {
+    // @ts-expect-error level is internal to the tree
+    const props: NavigationTreeProps = { items: [], level: 1 };
+    expectTypeOf(props).toBeObject();
   });
 });

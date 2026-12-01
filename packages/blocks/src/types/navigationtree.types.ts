@@ -18,8 +18,6 @@ export interface NavigationTreeProps {
   items: NavigationTreeItem[];
   /** The path used to determine which item is active (default: `Astro.url.pathname`). */
   currentPath?: string;
-  /** The current nesting depth, compared against the strategy's `maxDepth` and passed down to sub-trees (default: `0`). */
-  level?: number;
   /** Additional CSS class(es) applied to the root `<nav>` element (default: `''`). */
   class?: string;
   /** Classes merged onto the wrapper around each item's children, at every depth (default: `'pl-4'`). */
