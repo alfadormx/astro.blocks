@@ -35,11 +35,8 @@ export interface ToggleGroupOptionConfig {
   labelClass?: string;
   /** Icon applied to every option this config layer reaches. */
   icon?: IconConfig;
-  /**
-   * Image applied to every option this config layer reaches.
-   * Takes no `id`: it renders once per option and state.
-   */
-  image?: Omit<ImageProps, 'id'>;
+  /** Image applied to every option this config layer reaches. */
+  image?: ImageProps;
 }
 
 export type ToggleGroupAppearance =

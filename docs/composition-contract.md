@@ -144,6 +144,7 @@ Per-instance fields are `id`, `name`, `anchorId`, and any field the parent deriv
 
 - **Decorative copy** (`aria-hidden`): the parent strips those fields from it.
 - **Parent-owned field:** when every copy is real and the parent assigns the field or can't keep it unique, the type `Omit`s it (Tabs `items: Omit<ButtonProps, 'id' | 'name'>[]`; ToggleGroup option `image: Omit<ImageProps, 'id'>`, dropped at render too, for untyped data).
+- **Layers:** a layer reaches every child, so `LayerConfig` (rule 11) strips `id` and `anchorId` at every depth and `name` at its top level. A nested `name` stays: a form `name` may repeat, and `icon.name` picks the icon.
 - Prefer a single render where the skeleton allows it.
 
 **Why.** No duplicate DOM ids, and no consumer `id` silently overwritten.
@@ -154,8 +155,27 @@ Every layer is typed `LayerConfig<…>` (`packages/blocks/src/types/config.types
 
 ```ts
 type PerInstanceKey = 'id' | 'name' | 'anchorId';
-export type LayerConfig<T> = T extends unknown ? Partial<Omit<T, PerInstanceKey>> : never;
+type NestedPerInstanceKey = 'id' | 'anchorId';
+export type LayerConfig<T> = T extends unknown
+  ? { [K in keyof T as K extends PerInstanceKey ? never : K]?: StripNested<T[K]> }
+  : never;
 ```
+
+- **Top level:** every field is optional, and `id`, `name` and `anchorId` are gone.
+- **Nested children and array elements:** `StripNested` drops `id` and `anchorId` from every object below, at any depth, layer-in-layer included. It leaves primitives, `false`, `null` and functions alone, and nested fields keep their own optionality. A nested `name` stays (rule 10).
+
+  ```ts
+  const card: LayerConfig<PostCardProps> = {
+    headline: { titleClass: 'text-lg' }, // `headline: { anchorId }` is an error: it repeats on every card
+  };
+  const item: LayerConfig<ItemProps> = {
+    icon: { name: 'heroicons:check' }, // ok: picks the icon
+    actions: [{ label: 'Go', name: 'choice' }], // ok: a form name may repeat
+    image: { alt: '' }, // `image: { id }` is an error
+  };
+  ```
+
+  The error is an excess-property error on the nested key ("Object literal may only specify known properties"). A child type reached only through a layer needs no `Omit<…, 'id'>` of its own.
 
 - It distributes over unions, so a discriminated child keeps its discriminant. Parent-derived fields are `Omit`ted per block on top.
 - **Instance and layer each get their own type.** A shared alias names the instance shape; the layer wraps it at the field, with layer-only omissions spelled out there:
