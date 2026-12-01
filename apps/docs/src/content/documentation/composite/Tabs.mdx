@@ -70,7 +70,7 @@ Set `width: 'auto'` on `defaultItemConfig` (or on an item) to keep triggers as w
 
 Grid is meant for `orientation="horizontal"`. In `orientation="vertical"` the tab list sits in an `auto` grid track, where a size container has no intrinsic width to measure, so the tile grid collapses; use `layout: 'row'` or `layout: 'column'` there.
 
-<Example name="layout-grid" source={layoutGridSource} exampleSlot={{ class: 'max-w-lg' }}>
+<Example name="layout-grid" source={layoutGridSource} exampleSlotClass="max-w-lg">
   <LayoutGrid />
 </Example>
 
@@ -78,7 +78,7 @@ Grid is meant for `orientation="horizontal"`. In `orientation="vertical"` the ta
 
 The panel count follows the item count — there is no cap. Twelve items render twelve triggers and twelve `panel-0` … `panel-11` slots, each with its own tabpanel id and ARIA wiring.
 
-<Example name="many" source={manySource} exampleSlot={{ class: 'max-w-lg' }}>
+<Example name="many" source={manySource} exampleSlotClass="max-w-lg">
   <Many />
 </Example>
 
@@ -91,7 +91,7 @@ The flag adds `sticky top-(--scroll-padding-top,0px) z-10 bg-background`, plus `
 <Example
   name="sticky"
   source={stickySource}
-  exampleSlot={{ class: 'max-w-lg max-h-80 overflow-y-auto p-0' }}
+  exampleSlotClass="max-w-lg max-h-80 overflow-y-auto p-0"
 >
   <Sticky />
 </Example>
@@ -103,7 +103,7 @@ The flag adds `sticky top-(--scroll-padding-top,0px) z-10 bg-background`, plus `
 <Example
   name="sticky-row"
   source={stickyRowSource}
-  exampleSlot={{ class: 'max-w-lg max-h-80 overflow-y-auto p-0' }}
+  exampleSlotClass="max-w-lg max-h-80 overflow-y-auto p-0"
 >
   <StickyRow />
 </Example>
@@ -112,7 +112,7 @@ The flag adds `sticky top-(--scroll-padding-top,0px) z-10 bg-background`, plus `
 
 `panelClass` lands on every panel. Display utilities such as `flex` are safe: inactive panels stay hidden.
 
-<Example name="panel-class" source={panelClassSource} exampleSlot={{ class: 'max-w-lg' }}>
+<Example name="panel-class" source={panelClassSource} exampleSlotClass="max-w-lg">
   <PanelClass />
 </Example>
 

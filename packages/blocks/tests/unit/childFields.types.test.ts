@@ -1,6 +1,7 @@
 import { describe, expectTypeOf, it } from 'vitest';
 import type { ContainerItem } from '~/types/container.types';
 import type { EventCardProps } from '~/types/eventcard.types';
+import type { ExampleProps } from '~/types/example.types';
 import type { TeamProps } from '~/types/team.types';
 import type { TestimonialAuthor } from '~/types/testimonials.types';
 
@@ -95,6 +96,47 @@ describe('Testimonial author photo', () => {
     // @ts-expect-error avatar is now image
     const old: TestimonialAuthor = { name: 'Ana', avatar: { src: '/a.jpg', alt: '' } };
     expectTypeOf(author).toBeObject();
+    expectTypeOf(old).toBeObject();
+  });
+});
+
+describe('Example children', () => {
+  it('switches the CodeBlock through codeBlock', () => {
+    const hidden: ExampleProps = { source: 'x', codeBlock: false };
+    const titled: ExampleProps = { source: 'x', codeBlock: { title: 'Demo' } };
+    expectTypeOf(hidden).toBeObject();
+    expectTypeOf(titled).toBeObject();
+  });
+
+  it('rejects the code boolean', () => {
+    // @ts-expect-error code is now codeBlock
+    const props: ExampleProps = { source: 'x', code: false };
+    expectTypeOf(props).toBeObject();
+  });
+
+  it('rejects the single-child layer defaultCodeBlockConfig', () => {
+    // @ts-expect-error a single child is configured through its instance field
+    const props: ExampleProps = { source: 'x', defaultCodeBlockConfig: { lang: 'ts' } };
+    expectTypeOf(props).toBeObject();
+  });
+
+  it('rejects the single-child layer defaultContainerConfig', () => {
+    // @ts-expect-error a single child is configured through its instance field
+    const props: ExampleProps = { source: 'x', defaultContainerConfig: {} };
+    expectTypeOf(props).toBeObject();
+  });
+
+  it('rejects the single-child layer defaultExampleSlotConfig', () => {
+    // @ts-expect-error a single child is configured through its instance field
+    const props: ExampleProps = { source: 'x', defaultExampleSlotConfig: {} };
+    expectTypeOf(props).toBeObject();
+  });
+
+  it('styles the preview through exampleSlotClass', () => {
+    const props: ExampleProps = { source: 'x', exampleSlotClass: 'p-0' };
+    // @ts-expect-error exampleSlot is now exampleSlotClass
+    const old: ExampleProps = { source: 'x', exampleSlot: { class: 'p-0' } };
+    expectTypeOf(props).toBeObject();
     expectTypeOf(old).toBeObject();
   });
 });

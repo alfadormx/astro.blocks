@@ -1,6 +1,5 @@
 import type { CodeBlockProps } from './codeblock.types';
 import type { ContainerProps } from './container.types';
-import type { LayerConfig } from './config.types';
 
 /**
  * Props for the Example component that renders live documentation examples
@@ -21,16 +20,10 @@ export interface ExampleProps {
   sourceType?: 'full' | 'template-only';
 
   /**
-   * Whether to show the CodeBlock with source code.
-   * Default: `true` (show code). Pass `false` to hide source for purely visual examples.
+   * CodeBlock showing the source, merged over the default `{ lang: 'astro', title: name }`.
+   * The source is Example's own; `false` hides the CodeBlock for purely visual examples.
    */
-  code?: boolean | false;
-
-  /**
-   * CodeBlock configuration merged over internal defaults.
-   * Accepts any CodeBlockProps except the `code` prop (source is provided by Example).
-   */
-  defaultCodeBlockConfig?: LayerConfig<Omit<CodeBlockProps, 'code'>>;
+  codeBlock?: Omit<CodeBlockProps, 'code'> | false;
 
   /**
    * Section identifier used in the `data-doc-section` attribute on the preview wrapper.
@@ -41,33 +34,9 @@ export interface ExampleProps {
   /** Classes joined last onto the Container root, after `container.class`. */
   class?: string;
 
-  /**
-   * Container configuration for the Example wrapper.
-   * This field is set on every render; to style only one context, use a default…Config layer.
-   */
+  /** Container configuration for the Example wrapper, merged over the internal border and padding. */
   container?: ContainerProps;
 
-  /**
-   * Default Container config merged before the `container` instance.
-   * Use this to set baseline padding, border, or spacing for all Example uses.
-   */
-  defaultContainerConfig?: LayerConfig<ContainerProps>;
-
-  /**
-   * Props for the preview content wrapper (`<div data-doc-section>`).
-   * This field is set on every render; to style only one context, use a default…Config layer.
-   */
-  exampleSlot?: {
-    /** Additional CSS classes on the preview wrapper. */
-    class?: string;
-  };
-
-  /**
-   * Default example slot config merged before the `exampleSlot` instance.
-   * Use this to set baseline padding, border or border styling for all Example previews.
-   */
-  defaultExampleSlotConfig?: LayerConfig<{
-    /** Additional CSS classes on the preview wrapper. */
-    class?: string;
-  }>;
+  /** Classes on the preview wrapper (`data-doc-section`), merged over 'rounded-md border border-border/50 bg-surface p-4'. */
+  exampleSlotClass?: string;
 }

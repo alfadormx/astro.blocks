@@ -3,7 +3,7 @@ import Container from '#components/blocks/layout/Container.astro';
 import CodeBlock from '#components/blocks/primitives/CodeBlock.astro';
 import type { CodeBlockProps } from '#types/codeblock.types';
 import type { ExampleProps } from '#types/example.types';
-import type { ContainerAir } from '#types/container.types';
+import type { ContainerProps } from '#types/container.types';
 import { mergeConfigs } from '#utils/mergeConfigs';
 import { cn } from '#utils/styles';
 
@@ -13,14 +13,11 @@ const {
   source,
   sourceFile,
   sourceType = 'full',
-  code = true,
-  defaultCodeBlockConfig,
+  codeBlock,
   name,
   class: className,
   container,
-  defaultContainerConfig,
-  exampleSlot,
-  defaultExampleSlotConfig,
+  exampleSlotClass,
 } = Astro.props;
 
 /**
@@ -92,65 +89,49 @@ if (!resolvedSource) {
 
 const processedSource = processSource(resolvedSource, sourceType);
 
-// Internal CodeBlock defaults
-const internalCodeBlockDefaults: Partial<CodeBlockProps> = {
-  lang: 'astro',
-};
-
-const mergedCodeBlockConfig = mergeConfigs({}, internalCodeBlockDefaults, defaultCodeBlockConfig);
-
 const sectionName = name || 'example';
 
-// Spread the merged config but filter out 'code' to avoid duplication
-const restCodeBlockConfig = Object.fromEntries(
-  Object.entries(mergedCodeBlockConfig).filter(([key]) => key !== 'code')
-);
+const mergedCodeBlock =
+  codeBlock === false
+    ? undefined
+    : mergeConfigs<Omit<CodeBlockProps, 'code'>>(
+        {},
+        { lang: 'astro', title: sectionName },
+        codeBlock
+      );
 
 // Internal Container defaults: balanced padding (same horizontal and vertical)
 // The 'tight' air normally has vertical padding (py-8/12/16) larger than horizontal,
 // but for Example we want them balanced. We override with a custom content config.
-const internalContainerDefaults = {
+const internalContainerDefaults: ContainerProps = {
   border: {
     width: 'border',
     color: 'border-border',
     radius: 'rounded-lg',
   },
   content: {
-    air: 'none' as ContainerAir,
+    air: 'none',
     class: 'px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:py-8',
   },
 };
 
-const mergedContainerConfig = mergeConfigs(
+const mergedContainerConfig = mergeConfigs<ContainerProps>(
   {},
   internalContainerDefaults,
-  defaultContainerConfig,
   container
 );
 
-// Internal example slot defaults
-const internalExampleSlotDefaults = {
-  class: 'rounded-md border border-border/50 bg-surface p-4',
-};
-
-const mergedExampleSlotConfig = mergeConfigs(
-  {},
-  internalExampleSlotDefaults,
-  defaultExampleSlotConfig,
-  exampleSlot
-);
-
-const exampleSlotClass = cn(mergedExampleSlotConfig.class);
+const previewClass = cn('rounded-md border border-border/50 bg-surface p-4', exampleSlotClass);
 ---
 
 <Container {...mergedContainerConfig} class={cn(mergedContainerConfig.class, className)}>
-  <div data-doc-section={sectionName} class={exampleSlotClass}>
+  <div data-doc-section={sectionName} class={previewClass}>
     <slot />
   </div>
 
-  {code !== false && (
+  {mergedCodeBlock && (
     <div class="mt-4">
-      <CodeBlock code={processedSource} title={sectionName} {...restCodeBlockConfig} />
+      <CodeBlock {...mergedCodeBlock} code={processedSource} />
     </div>
   )}
 </Container>

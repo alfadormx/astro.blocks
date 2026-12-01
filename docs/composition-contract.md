@@ -35,6 +35,7 @@ Name the field after the child block in camelCase, with no suffix: `languageTogg
 - "Default" applies to every state; state layers sit on top of it.
 - `error` is content (an instance string), and the invalid look and `aria-invalid` follow from it. `invalid` and `error` are not state words.
 - Every `…Config` starts with `default` or a state word; every instance field ends without `Config`.
+- A layer reaches a list or a repeated child; a single child is configured through its instance field (Example `codeBlock`, not a `defaultCodeBlockConfig` over its one CodeBlock).
 
 ```ts
 leftButtons?: ButtonProps[];

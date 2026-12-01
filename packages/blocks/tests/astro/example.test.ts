@@ -24,7 +24,7 @@ import Button from '~/components/blocks/primitives/Button.astro';
       const html = await render({
         source,
         name: 'basic',
-        code: false,
+        codeBlock: false,
       });
 
       expect(html).toContain('data-doc-section="basic"');
@@ -35,7 +35,7 @@ import Button from '~/components/blocks/primitives/Button.astro';
       const html = await render({
         source: 'test',
         name: 'my-example',
-        code: false,
+        codeBlock: false,
       });
 
       expect(html).toContain('data-doc-section="my-example"');
@@ -45,7 +45,7 @@ import Button from '~/components/blocks/primitives/Button.astro';
     it('defaults section name to "example" when not provided', async () => {
       const html = await render({
         source: 'test',
-        code: false,
+        codeBlock: false,
       });
 
       expect(html).toContain('data-doc-section="example"');
@@ -63,7 +63,6 @@ import Button from '~/components/blocks/primitives/Button.astro';
         source,
         name: 'with-code',
         sourceType: 'full',
-        code: true,
       });
 
       // The code block is highlighted by Shiki, so check for the highlighted version
@@ -82,7 +81,6 @@ import Button from '~/components/blocks/primitives/Button.astro';
         source,
         name: 'template-only',
         sourceType: 'template-only',
-        code: true,
       });
 
       // Should NOT contain the import statement
@@ -94,13 +92,13 @@ import Button from '~/components/blocks/primitives/Button.astro';
       expect(html).toContain('data-code-block');
     });
 
-    it('hides CodeBlock when code={false}', async () => {
+    it('hides CodeBlock when codeBlock is false', async () => {
       const source = '<div>Visible</div>';
 
       const html = await render({
         source,
         name: 'no-code',
-        code: false,
+        codeBlock: false,
       });
 
       expect(html).not.toContain('data-code-block');
@@ -119,7 +117,6 @@ import Button from '~/components/blocks/primitives/Button.astro';
       const html = await render({
         source: 'code here',
         name: 'my-example',
-        code: true,
       });
 
       expect(html).toContain('my-example');
@@ -129,18 +126,16 @@ import Button from '~/components/blocks/primitives/Button.astro';
     it('renders CodeBlock with astro language by default', async () => {
       const html = await render({
         source: '<div>test</div>',
-        code: true,
       });
 
       expect(html).toContain('data-code-block');
       // Astro language is set as default in the component
     });
 
-    it('merges codeBlockConfig with defaults', async () => {
+    it('merges codeBlock over the defaults', async () => {
       const html = await render({
         source: 'test',
-        code: true,
-        defaultCodeBlockConfig: {
+        codeBlock: {
           lang: 'jsx',
           copiedMessage: 'Done!',
         },
@@ -149,39 +144,43 @@ import Button from '~/components/blocks/primitives/Button.astro';
       expect(html).toContain('data-code-block-message="Done!"');
       expect(html).toContain('data-code-block');
     });
+
+    it('lets codeBlock replace the default title', async () => {
+      const html = await render({
+        source: 'test',
+        name: 'section-name',
+        codeBlock: { title: 'Demo' },
+      });
+
+      expect(html).toMatch(/data-code-block[\s\S]*Demo/);
+      expect(html).not.toContain('section-name</');
+    });
+  });
+
+  describe('Preview slot', () => {
+    it('merges exampleSlotClass over the preview defaults', async () => {
+      const html = await render({
+        source: 'test',
+        name: 'slot',
+        codeBlock: false,
+        exampleSlotClass: 'p-0',
+      });
+
+      expect(html).toContain(
+        'data-doc-section="slot" class="rounded-md border border-border/50 bg-surface p-0"'
+      );
+    });
   });
 
   describe('Container classes', () => {
     it('applies container.class to the Container root', async () => {
-      const html = await render({ source: 'test', code: false, container: { class: 'my-8' } });
+      const html = await render({ source: 'test', codeBlock: false, container: { class: 'my-8' } });
 
       expect(containerRoot(html)).toContain('my-8');
-    });
-
-    it('applies defaultContainerConfig.class to the Container root', async () => {
-      const html = await render({
-        source: 'test',
-        code: false,
-        defaultContainerConfig: { class: 'my-4' },
-      });
-
-      expect(containerRoot(html)).toContain('my-4');
-    });
-
-    it('lets container.class win a conflict with defaultContainerConfig.class', async () => {
-      const html = await render({
-        source: 'test',
-        code: false,
-        defaultContainerConfig: { class: 'my-4' },
-        container: { class: 'my-8' },
-      });
-
-      expect(containerRoot(html)).toContain('my-8');
-      expect(containerRoot(html)).not.toContain('my-4');
     });
 
     it('keeps the internal border on the Container root without overrides', async () => {
-      const html = await render({ source: 'test', code: false });
+      const html = await render({ source: 'test', codeBlock: false });
 
       expect(rootClasses(html)).toEqual(
         expect.arrayContaining(['border', 'border-border', 'rounded-lg'])
@@ -191,9 +190,8 @@ import Button from '~/components/blocks/primitives/Button.astro';
     it('adds the top-level class to the merged Container classes', async () => {
       const html = await render({
         source: 'test',
-        code: false,
-        defaultContainerConfig: { class: 'shadow-sm' },
-        container: { class: 'my-8' },
+        codeBlock: false,
+        container: { class: 'my-8 shadow-sm' },
         class: 'relative z-10',
       });
 
@@ -213,7 +211,7 @@ import Button from '~/components/blocks/primitives/Button.astro';
     it('lets the top-level class win a conflict with container.class', async () => {
       const html = await render({
         source: 'test',
-        code: false,
+        codeBlock: false,
         container: { class: 'my-8' },
         class: 'my-2',
       });

@@ -58,14 +58,11 @@ For didactic examples that prioritize clarity over completeness, use `sourceType
 - `source?: string` — Raw source string (from `?raw` import, prioritized)
 - `sourceFile?: string` — Fallback path (Astro files only)
 - `sourceType?: 'full' | 'template-only'` — Display scope (default: `'full'`)
-- `code?: boolean | false` — Show CodeBlock (default: `true`)
-- `defaultCodeBlockConfig?: LayerConfig<Omit<CodeBlockProps, 'code'>>` — CodeBlock customization
+- `codeBlock?: Omit<CodeBlockProps, 'code'> | false` — CodeBlock config; `false` hides the source (default: `{ lang: 'astro', title: name }`)
 - `name?: string` — Section identifier for `data-doc-section`
 - `class?: string` — Classes joined last onto the Container root
 - `container?: ContainerProps` — Container configuration
-- `defaultContainerConfig?: LayerConfig<ContainerProps>` — Default Container config
-- `exampleSlot?: { class?: string }` — Preview wrapper config
-- `defaultExampleSlotConfig?: LayerConfig<...>` — Default preview wrapper config
+- `exampleSlotClass?: string` — Classes on the preview wrapper
 
 ## Browser test scoping
 
@@ -92,7 +89,7 @@ await expect(example.locator('button')).toBeVisible();
 
 ### Visual only (no code)
 
-<Example name="visual-only" source={visualOnlySource} code={false}>
+<Example name="visual-only" source={visualOnlySource} codeBlock={false}>
   <VisualOnly />
 </Example>
 
