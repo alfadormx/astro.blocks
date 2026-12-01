@@ -7,7 +7,15 @@ import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import ModalBlock from '@alfadormx/blocks/layout/Modal.astro';
 import type { MetaData } from '@alfadormx/blocks/types/metadata';
 import { useCopy } from '@alfadormx/blocks/copy';
-import { CONTACT_ADDRESS, DARK_LINKS, ON_DARK, PHONE, localHome, localNav } from '../_site';
+import {
+  CONTACT_ADDRESS,
+  DARK_LINKS,
+  ON_DARK,
+  ON_DARK_HOVER,
+  PHONE,
+  localHome,
+  localNav,
+} from '../_site';
 
 interface Props {
   langCode: string;
@@ -22,7 +30,7 @@ const logo = {
   href: localHome(langCode),
   label: business.name,
   labelClass: 'font-title text-xl font-bold',
-  class: `order-first ${ON_DARK}`,
+  class: `order-first ${ON_DARK} ${ON_DARK_HOVER}`,
 };
 const contact = [
   `${business.street}  \n${business.postalCode} ${business.locality}`,
@@ -65,8 +73,8 @@ const contact = [
       { label: copy.footer.instagram, href: '#' },
       { label: copy.footer.facebook, href: '#' },
     ]}
-    defaultSecondaryButtonConfig={{ class: `p-0 underline ${ON_DARK}` }}
-    languageToggle={{ defaultButtonConfig: { class: ON_DARK } }}
+    defaultSecondaryButtonConfig={{ class: `p-0 underline ${ON_DARK} ${ON_DARK_HOVER}` }}
+    languageToggle={{ defaultButtonConfig: { class: `${ON_DARK} ${ON_DARK_HOVER}` } }}
     languageToggleAlign="left"
     footnote={`© ${business.name}. ${copy.footer.footnote}`}
     footnoteClass={`text-sm opacity-80 ${ON_DARK}`}

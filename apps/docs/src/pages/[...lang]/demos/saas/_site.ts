@@ -28,6 +28,10 @@ export const SECTION_HEADLINE = {
 /** Text on the dusk gradient: light in both themes, since the gradient stays dark. */
 export const ON_DUSK = 'text-background dark:text-normal';
 
+/** Hover text on the dusk gradient keeps the rest colour: the library's hover colours are for the
+ *  page. */
+export const ON_DUSK_HOVER = 'hover:text-background dark:hover:text-normal';
+
 /** Post cards on the landing page and the blog list: white, rounded, with the light title weight. */
 export const POST_CARD: CollectionListProps['defaultPostCardConfig'] = {
   class: 'rounded-3xl bg-background',

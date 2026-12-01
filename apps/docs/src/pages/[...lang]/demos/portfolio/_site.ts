@@ -24,6 +24,10 @@ export const MONO_LABEL =
 /** Text on the ink band: light in both themes, since the band stays dark. */
 export const ON_INK = 'text-background dark:text-normal';
 
+/** Hover text on the ink band keeps the rest colour: the library's hover colours are for the
+ *  page. */
+export const ON_INK_HOVER = 'hover:text-background dark:hover:text-normal';
+
 /** Links inside the ink band follow its text colour instead of the page's link colour. */
 export const INK_LINKS =
   '[--color-link:var(--color-background)] [--color-link-hover:var(--color-background)] dark:[--color-link:var(--color-normal)] dark:[--color-link-hover:var(--color-normal)]';

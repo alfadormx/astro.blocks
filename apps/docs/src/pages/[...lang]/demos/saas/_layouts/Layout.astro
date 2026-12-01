@@ -7,7 +7,7 @@ import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import ModalBlock from '@alfadormx/blocks/layout/Modal.astro';
 import type { MetaData } from '@alfadormx/blocks/types/metadata';
 import { useCopy } from '@alfadormx/blocks/copy';
-import { ON_DUSK, SAAS_BRAND, saasCta, saasNav } from '../_site';
+import { ON_DUSK, ON_DUSK_HOVER, SAAS_BRAND, saasCta, saasNav } from '../_site';
 
 interface Props {
   langCode: string;
@@ -46,16 +46,24 @@ const nav = saasNav(langCode, copy.nav);
   <slot />
   <Footer
     container={{ background: { class: 'bg-tertiary' }, class: ON_DUSK }}
-    logo={{ vector: { src: SAAS_BRAND }, class: `h-7 w-36 ${ON_DUSK}` }}
+    logo={{ vector: { src: SAAS_BRAND }, class: `h-7 w-36 ${ON_DUSK} ${ON_DUSK_HOVER}` }}
     secondaryButtons={nav.map((item) => ({ label: item.label, href: item.href }))}
-    defaultSecondaryButtonConfig={{ variant: 'link', intent: 'neutral', class: ON_DUSK }}
+    defaultSecondaryButtonConfig={{
+      variant: 'link',
+      intent: 'neutral',
+      class: `${ON_DUSK} ${ON_DUSK_HOVER}`,
+    }}
     socialButtons={[
       { icon: { name: 'tabler:brand-linkedin' }, 'aria-label': copy.footer.linkedin, href: '#' },
       { icon: { name: 'tabler:brand-x' }, 'aria-label': copy.footer.x, href: '#' },
       { icon: { name: 'tabler:brand-github' }, 'aria-label': copy.footer.github, href: '#' },
     ]}
-    defaultSocialButtonConfig={{ variant: 'ghost', intent: 'neutral', class: ON_DUSK }}
-    languageToggle={{ defaultButtonConfig: { class: ON_DUSK } }}
+    defaultSocialButtonConfig={{
+      variant: 'ghost',
+      intent: 'neutral',
+      class: `${ON_DUSK} ${ON_DUSK_HOVER} hover:bg-background/10 dark:hover:bg-normal/10`,
+    }}
+    languageToggle={{ defaultButtonConfig: { class: `${ON_DUSK} ${ON_DUSK_HOVER}` } }}
     footnote={copy.footer.footnote}
     footnoteClass={`text-sm ${ON_DUSK}`}
   />

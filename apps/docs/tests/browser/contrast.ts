@@ -1,12 +1,14 @@
-import type { Locator } from '@playwright/test';
+import type { ElementHandle, Locator } from '@playwright/test';
 
 /**
  * WCAG contrast ratio of an element's text colour against what is painted behind it: translucent
  * backgrounds (`bg-primary/10`) are composited over the first opaque one, and `opacity` on the
- * element or an ancestor fades its text into that backdrop.
+ * element or an ancestor fades its text into that backdrop. Pass `layer` when the fill is painted by
+ * a sibling rather than an ancestor, such as a Container `background` layer: the walk takes its
+ * fill on reaching the layer's parent.
  */
-export function contrastRatio(target: Locator): Promise<number> {
-  return target.evaluate((el) => {
+export function contrastRatio(target: Locator, layer?: ElementHandle<Element>): Promise<number> {
+  return target.evaluate((el, layer) => {
     document.getAnimations().forEach((animation) => animation.finish());
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
@@ -32,6 +34,14 @@ export function contrastRatio(target: Locator): Promise<number> {
     let backdrop = [255, 255, 255];
     let opacity = 1;
     for (let node: Element | null = el; node; node = node.parentElement) {
+      if (layer && node === layer.parentElement) {
+        const fill = rgba(getComputedStyle(layer).backgroundColor);
+        if (fill[3] > 0.99) {
+          backdrop = fill.slice(0, 3);
+          break;
+        }
+        if (fill[3] > 0) layers.push(fill);
+      }
       const style = getComputedStyle(node);
       const colour = rgba(style.backgroundColor);
       if (colour[3] > 0.99) {
@@ -46,7 +56,7 @@ export function contrastRatio(target: Locator): Promise<number> {
     const blended = over(text, text[3] * opacity, background);
     const [hi, lo] = [luminance(blended), luminance(background)].sort((a, b) => b - a);
     return (hi + 0.05) / (lo + 0.05);
-  });
+  }, layer);
 }
 
 /** WCAG contrast ratio of the `::selection` text colour against its fill, on `target`. */

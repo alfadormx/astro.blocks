@@ -30,6 +30,10 @@ export const OPENING_HOURS = [
 /** Text on the espresso band: light in both themes, since the band stays dark. */
 export const ON_DARK = 'text-background dark:text-normal';
 
+/** Hover text on the espresso band keeps the rest colour: the library's hover colours are for
+ *  the page. */
+export const ON_DARK_HOVER = 'hover:text-background dark:hover:text-normal';
+
 /** Links on the espresso band follow its text colour instead of the page's link colour. */
 export const DARK_LINKS =
   '[--color-link:var(--color-background)] [--color-link-hover:var(--color-accent)] dark:[--color-link:var(--color-normal)]';

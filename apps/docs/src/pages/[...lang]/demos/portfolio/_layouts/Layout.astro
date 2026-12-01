@@ -17,6 +17,7 @@ import {
   INK_LINKS,
   MONO_LABEL,
   ON_INK,
+  ON_INK_HOVER,
   footerColumns,
   portfolioHome,
   portfolioNav,
@@ -125,7 +126,7 @@ const brand = wordmark(copy.studio);
       spacing: { padding: 'px-4 pb-6 md:px-8 lg:px-12' },
     }}
     logo={{ class: 'hidden' }}
-    languageToggle={{ defaultButtonConfig: { class: ON_INK } }}
+    languageToggle={{ defaultButtonConfig: { class: `${ON_INK} ${ON_INK_HOVER}` } }}
     languageToggleAlign="left"
     footnote={copy.footer.footnote}
     footnoteClass={`text-xs opacity-70 ${ON_INK} ${INK_LINKS}`}
