@@ -9,7 +9,7 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
   <Button data-modal-trigger="modal-no-escape" size="sm" label="No ESC Close" />
   <Button data-modal-trigger="modal-no-close-btn" size="sm" label="No Close Button" />
 
-  <Modal id="modal-no-backdrop" closeOnBackdrop={false} size="sm">
+  <Modal id="modal-no-backdrop" aria-label="Persistent modal" closeOnBackdrop={false} size="sm">
     <div class="p-6">
       <Headline title="Persistent Modal" htmlTag="h2" class="my-0" titleClass="text-xl" />
       <p class="text-sm text-muted mb-4">
@@ -19,7 +19,7 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
     </div>
   </Modal>
 
-  <Modal id="modal-no-escape" closeOnEscape={false} size="sm">
+  <Modal id="modal-no-escape" aria-label="No Escape close" closeOnEscape={false} size="sm">
     <div class="p-6">
       <Headline title="No ESC Close" htmlTag="h2" class="my-0" titleClass="text-xl" />
       <p class="text-sm text-muted mb-4">
@@ -29,7 +29,7 @@ import Headline from '@alfadormx/blocks/primitives/Headline.astro';
     </div>
   </Modal>
 
-  <Modal id="modal-no-close-btn" closeButton={false} size="sm">
+  <Modal id="modal-no-close-btn" aria-label="No close button" closeButton={false} size="sm">
     <div class="p-6">
       <Headline title="No Close Button" htmlTag="h2" class="my-0" titleClass="text-xl" />
       <p class="text-sm text-muted mb-4">

@@ -5,6 +5,7 @@ nav:
   about: 'About'
   contact: 'Contact'
   menuLabel: 'Open menu'
+  menuName: 'Menu'
 footer:
   newsletter: 'Subscribe to our newsletter'
   emailLabel: 'Your email'

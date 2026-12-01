@@ -48,7 +48,13 @@ const nav = saasNav(langCode, copy.nav);
     themeToggle={{ class: ON_DUSK_TOGGLE }}
     rightButtons={[saasCta(langCode, copy.nav)]}
   />
-  <ModalBlock id="saas-menu" position="left" size="sm" class="p-6 pt-16">
+  <ModalBlock
+    id="saas-menu"
+    aria-label={copy.nav.menuName}
+    position="left"
+    size="sm"
+    class="p-6 pt-16"
+  >
     <NavigationTree items={nav} />
   </ModalBlock>
   <slot />

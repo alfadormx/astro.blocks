@@ -202,7 +202,10 @@ test('a vertical-tree toggle closes an open click-mode dropdown', async ({ page 
   await click.locator('[data-nav-parent]').first().click();
   await page.mouse.move(0, 0);
   await expect(dropdown).toBeVisible();
-  await page.locator('[data-navigation-tree] [data-nav-toggle]').first().click();
+  await page
+    .locator('[data-docs-sidebar] [data-navigation-tree] [data-nav-toggle]')
+    .first()
+    .click();
   await page.mouse.move(0, 0);
   await expect(dropdown).toBeHidden();
 });

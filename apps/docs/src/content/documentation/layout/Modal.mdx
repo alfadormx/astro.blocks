@@ -41,7 +41,19 @@ Close it with `data-modal-close` on any element inside it:
 <Button data-modal-close label="Close" />
 ```
 
-A closed modal's root (`data-modal`) carries the `hidden` attribute, which the script removes to open it and sets again to close it. Style the open modal with `[data-modal]:not([hidden])`; a `display` class on the modal can't show a closed one.
+The modal is a native `<dialog data-modal>` that the script opens with `showModal()`. While it is open, the rest of the page is inert, so Tab and clicks can't reach it, and Escape or a close returns focus to the element that opened it. The page behind still scrolls.
+
+Give every modal an accessible name with `aria-label`, or `aria-labelledby` pointing at its heading. Attributes on `<Modal>` land on the `<dialog>`; in development, opening an unnamed modal logs a warning.
+
+```astro
+<Modal id="my-modal" aria-label="Site menu">
+  …
+</Modal>
+```
+
+On open, focus moves to the first focusable element, usually the close button. Put `autofocus` on an element inside the modal to focus it instead.
+
+The open state is the dialog's native `open` attribute. Style the open modal with `[data-modal][open]` or the `open:` variant, and put any `display` utility in `backdropClass` under `open:` (`open:grid`): a bare one would show the closed dialog. `backdropClass` styles the full-screen `<dialog>` behind the panel; style the dimmed layer itself with `backdrop:` utilities.
 
 ## Examples
 

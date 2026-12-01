@@ -5,6 +5,7 @@ nav:
   about: 'Nosotros'
   contact: 'Contacto'
   menuLabel: 'Abrir menú'
+  menuName: 'Menú'
 footer:
   disclaimer: 'Joyería fina, tallada y engastada a mano en nuestro taller de Amberes desde 1962.'
   footnote: 'Una demo; aquí no se vende nada. Hecho con ❤️ por **alFador** con [astro.blocks](https://github.com/alfadormx/astro.blocks).'

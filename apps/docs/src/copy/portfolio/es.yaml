@@ -5,6 +5,7 @@ nav:
   about: 'Estudio'
   contact: 'Contacto'
   menuLabel: 'Abrir menú'
+  menuName: 'Menú'
 footer:
   newsletter: 'Suscríbete a nuestro boletín'
   emailLabel: 'Tu correo'

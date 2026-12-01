@@ -5,6 +5,7 @@ nav:
   about: 'About'
   contact: 'Contact'
   menuLabel: 'Open menu'
+  menuName: 'Menu'
 footer:
   disclaimer: 'Fine jewellery, cut and set by hand in our Antwerp workshop since 1962.'
   footnote: 'A demo; nothing here is for sale. Made with ❤️ by **alFador** with [astro.blocks](https://github.com/alfadormx/astro.blocks).'

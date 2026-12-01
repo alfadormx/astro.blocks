@@ -61,7 +61,13 @@ const contact = [
       },
     ]}
   />
-  <ModalBlock id="local-menu" position="right" size="sm" class="p-6 pt-16">
+  <ModalBlock
+    id="local-menu"
+    aria-label={copy.nav.menuName}
+    position="right"
+    size="sm"
+    class="p-6 pt-16"
+  >
     <NavigationTree items={nav} />
   </ModalBlock>
   <slot />

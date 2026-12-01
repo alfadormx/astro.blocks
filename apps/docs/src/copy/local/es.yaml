@@ -13,6 +13,7 @@ nav:
   contact: 'Contacto'
   events: 'Eventos'
   menuLabel: 'Abrir menú'
+  menuName: 'Menú'
 footer:
   footnote: 'Un negocio ficticio. Fotos de [Pexels](https://www.pexels.com). Hecho con ❤️ por **alFador** con [astro.blocks](https://github.com/alfadormx/astro.blocks).'
   instagram: 'Instagram'

@@ -48,7 +48,13 @@ const logo = {
       },
     ]}
   />
-  <ModalBlock id="jewellery-menu" position="right" size="sm" class="p-6 pt-16">
+  <ModalBlock
+    id="jewellery-menu"
+    aria-label={copy.nav.menuName}
+    position="right"
+    size="sm"
+    class="p-6 pt-16"
+  >
     <NavigationTree items={nav} />
   </ModalBlock>
   <slot />

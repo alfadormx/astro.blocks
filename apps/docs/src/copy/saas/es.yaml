@@ -6,6 +6,7 @@ nav:
   faq: 'Preguntas'
   blog: 'Blog'
   menuLabel: 'Abrir menú'
+  menuName: 'Menú'
   trial: 'Empezar'
 hero:
   title: 'Descubre qué harán tus usuarios después'

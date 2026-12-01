@@ -7,6 +7,7 @@ nav:
   guides: 'Guías'
   github: 'GitHub'
   menuLabel: 'Abrir menú'
+  menuName: 'Menú'
 hero:
   title: 'Sitios completos, hechos con bloques honestos.'
   subtitle: 'Primitivas, composiciones y contenedores de maquetación para Astro y Tailwind CSS. Configúralos con props, dales tema con tokens y publica HTML estático.'

@@ -153,7 +153,13 @@ const metadata = {
       },
     ]}
   />
-  <ModalBlock id="home-menu" position="right" size="sm" class="p-6 pt-16">
+  <ModalBlock
+    id="home-menu"
+    aria-label={copy.nav.menuName}
+    position="right"
+    size="sm"
+    class="p-6 pt-16"
+  >
     <NavigationTree items={nav} />
   </ModalBlock>
 

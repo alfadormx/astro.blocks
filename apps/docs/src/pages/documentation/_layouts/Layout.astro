@@ -192,7 +192,13 @@ const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
         ]}
         themeToggle={{}}
       />
-      <Modal id="docs-menu" position="left" size="sm" class="p-4 pt-16">
+      <Modal
+        id="docs-menu"
+        aria-label="Documentation menu"
+        position="left"
+        size="sm"
+        class="p-4 pt-16"
+      >
         <NavigationTree {...docsNav} />
       </Modal>
       <Container

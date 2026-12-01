@@ -62,7 +62,7 @@ test.describe('below md', () => {
       () => (window as { __modalInitialized?: boolean }).__modalInitialized === true
     );
     await page.locator('[data-modal-trigger="docs-menu"]').click();
-    const menu = page.locator('#docs-menu [role="dialog"]');
+    const menu = page.getByRole('dialog', { name: 'Documentation menu' });
     await expect(menu).toBeVisible();
     await menu.getByRole('link', { name: 'Container', exact: true }).click();
     await expect(page).toHaveURL(/\/documentation\/layout\/Container$/);

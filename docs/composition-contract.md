@@ -124,7 +124,7 @@ Otherwise it uses an instance field (rule 1).
   - when an ARIA state names it, the ARIA attribute alone is the hook (ContentCarousel indicators `aria-selected`; SelectableItemsGrid `aria-checked`, `aria-disabled`; the NavigationTree icon-mode toggle's `aria-expanded` rotates its chevron);
   - otherwise a `data-*` attribute; visual-only state has no ARIA counterpart (`data-revealed`);
   - both when the `data-*` adds a distinction ARIA lacks (Toc `data-active` + `aria-current="location"`);
-  - shown or hidden is the `hidden` attribute (Tabs panels; Modal, whose root `hidden` its script owns, so a consumer `display` class can't show a closed modal).
+  - shown or hidden is the `hidden` attribute (Tabs panels), or the native `open` attribute of an element that has one (Accordion's `<details>`; Modal's `<dialog>`, whose `open` its script owns through `showModal()` / `close()`, so its full-screen `flex` applies only under `open:`, and a bare consumer `display` class would show it closed).
 - **Inline styles as script state** sit beside one of those records (ContentCarousel `style.visibility` beside `aria-disabled`; NavigationTree `style.display` beside `data-expanded`), so stylesheets, tests and assistive tech can read the state.
 - Defaults style state through a `data-*:` or `aria-*:` variant in the internal class string, so a consumer overrides it with the same variant (`linkClass: 'data-active:text-normal'`). State consumer classes must not affect goes on a skeleton wrapper.
 - **Public hooks:** a runtime `data-*` that consumer sites select is public API, listed in the registries and on the block's docs page. Renaming one is a breaking change.
