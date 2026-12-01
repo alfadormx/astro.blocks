@@ -49,3 +49,36 @@ test('a new-tab link inside a modal leaves it open', async ({ page }) => {
   await popup;
   await expect(modal).toBeVisible();
 });
+
+test.describe('open state', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(PAGE_URL);
+    // The Modal script sets this flag once its handlers are attached: the post-init signal.
+    await page.waitForFunction(
+      () => (window as { __modalInitialized?: boolean }).__modalInitialized === true
+    );
+  });
+
+  test('a closed modal carries hidden, and its trigger removes it', async ({ page }) => {
+    const modal = page.locator('#modal-basic');
+    await expect(modal).toHaveAttribute('hidden', '');
+
+    await page.locator('[data-modal-trigger="modal-basic"]').click();
+    await expect(modal).not.toHaveAttribute('hidden');
+    await expect(modal).toBeVisible();
+  });
+
+  test('the close button and Escape put hidden back', async ({ page }) => {
+    const modal = page.locator('#modal-basic');
+    const trigger = page.locator('[data-modal-trigger="modal-basic"]');
+
+    await trigger.click();
+    await modal.locator('[data-modal-close][aria-label]').click();
+    await expect(modal).toHaveAttribute('hidden', '');
+
+    await trigger.click();
+    await expect(modal).not.toHaveAttribute('hidden');
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveAttribute('hidden', '');
+  });
+});

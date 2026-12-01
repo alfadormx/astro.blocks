@@ -41,6 +41,8 @@ Close it with `data-modal-close` on any element inside it:
 <Button data-modal-close label="Close" />
 ```
 
+A closed modal's root (`data-modal`) carries the `hidden` attribute, which the script removes to open it and sets again to close it. Style the open modal with `[data-modal]:not([hidden])`; a `display` class on the modal can't show a closed one.
+
 ## Examples
 
 ### Basic Center Modal

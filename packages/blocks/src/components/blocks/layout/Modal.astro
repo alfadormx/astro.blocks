@@ -77,8 +77,8 @@ const mergedCloseButton =
   data-modal
   data-close-on-backdrop={closeOnBackdrop}
   data-close-on-escape={closeOnEscape}
-  style={open ? 'display: flex;' : 'display: none;'}
   {...attrs}
+  hidden={!open}
 >
   <div class={modalFinalClass} role="dialog" aria-modal="true" data-modal-content>
     {mergedCloseButton && (
@@ -133,7 +133,7 @@ const mergedCloseButton =
       if (target.closest('[data-modal-close]')) {
         const modal = target.closest('[data-modal]');
         if (modal) {
-          (modal as HTMLElement).style.display = 'none';
+          (modal as HTMLElement).hidden = true;
         }
       }
 
@@ -148,7 +148,7 @@ const mergedCloseButton =
         !link.hasAttribute('download')
       ) {
         const modal = link.closest('[data-modal]');
-        if (modal) (modal as HTMLElement).style.display = 'none';
+        if (modal) (modal as HTMLElement).hidden = true;
       }
 
       // Backdrop clicked (not modal content)
@@ -156,7 +156,7 @@ const mergedCloseButton =
         const modal = target as HTMLElement;
         const closeOnBackdrop = modal.getAttribute('data-close-on-backdrop') === 'true';
         if (closeOnBackdrop) {
-          modal.style.display = 'none';
+          modal.hidden = true;
         }
       }
     });
@@ -167,9 +167,8 @@ const mergedCloseButton =
         const modals = document.querySelectorAll('[data-modal]');
         modals.forEach((modal) => {
           const closeOnEscape = modal.getAttribute('data-close-on-escape') === 'true';
-          const isVisible = (modal as HTMLElement).style.display !== 'none';
-          if (closeOnEscape && isVisible) {
-            (modal as HTMLElement).style.display = 'none';
+          if (closeOnEscape && !(modal as HTMLElement).hidden) {
+            (modal as HTMLElement).hidden = true;
           }
         });
       }
@@ -184,7 +183,7 @@ const mergedCloseButton =
         if (modalId) {
           const modal = document.getElementById(modalId);
           if (modal) {
-            (modal as HTMLElement).style.display = 'flex';
+            (modal as HTMLElement).hidden = false;
             // ensure it's portalled in case it was added after first run
             portalModals();
           } else {
