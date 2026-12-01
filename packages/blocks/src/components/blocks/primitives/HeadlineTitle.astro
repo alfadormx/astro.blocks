@@ -1,0 +1,27 @@
+---
+// Internal to Headline, Accordion: one owner for the title element and its look. Accordion
+// renders it bare because <summary> allows a heading but not Headline's <div> wrapper.
+import type { RichText } from '#types/richtext.types';
+import { renderInlineRichText } from '#utils/richText';
+import { cn } from '#utils/styles';
+
+type Props = {
+  title: RichText;
+  htmlTag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  class?: string;
+};
+
+const { title, htmlTag: TitleTag = 'h2', class: className } = Astro.props;
+
+// Reproduces the base-layer h1 look whatever the tag, so dropping to h2 changes no pixels.
+// `length:` hint keeps twMerge from reading the clamp as a colour, so `text-2xl` etc. cancel it.
+// `leading-*` must follow the size: twMerge drops a line-height that precedes a font-size.
+const mergedClass = cn(
+  'font-title mt-0 font-bold text-[length:clamp(2rem,1.5rem+2vw,3rem)] leading-[1.2]',
+  className
+);
+---
+
+<TitleTag class={mergedClass}>
+  {Astro.slots.has('default') ? <slot /> : <Fragment set:html={renderInlineRichText(title)} />}
+</TitleTag>

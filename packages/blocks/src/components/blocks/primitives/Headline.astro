@@ -2,6 +2,7 @@
 import type { HeadlineProps } from '#types/headline.types';
 import { renderInlineRichText } from '#utils/richText';
 import { cn } from '#utils/styles';
+import HeadlineTitle from './HeadlineTitle.astro';
 import RevealRuntime from './RevealRuntime.astro';
 
 type Props = HeadlineProps;
@@ -16,7 +17,7 @@ const {
   class: className = '',
   align = 'left',
   anchorId,
-  htmlTag: TitleTag = 'h2',
+  htmlTag = 'h2',
   reveal = false,
 } = Astro.props;
 
@@ -35,15 +36,8 @@ const mergedTaglineClass = cn(
   taglineClass
 );
 
-// Reproduces the base-layer h1 look whatever the tag, so dropping to h2 changes no pixels.
-// `length:` hint keeps twMerge from reading the clamp as a colour, so `text-2xl` etc. cancel it.
-// `leading-*` must follow the size: twMerge drops a line-height that precedes a font-size.
 // Bottom margin only without a subtitle; `space-y-2` sets the gap otherwise.
-const mergedTitleClass = cn(
-  'font-title mt-0 font-bold text-[length:clamp(2rem,1.5rem+2vw,3rem)] leading-[1.2]',
-  !subtitle && 'mb-4',
-  titleClass
-);
+const mergedTitleClass = cn(!subtitle && 'mb-4', titleClass);
 
 const mergedSubtitleClass = cn(
   'text-muted max-w-3xl',
@@ -56,15 +50,14 @@ const mergedSubtitleClass = cn(
 {reveal && <RevealRuntime />}
 <div class={mergedClass} id={anchorId} data-headline data-reveal={reveal ? 'items' : undefined}>
   {tagline && <p class={mergedTaglineClass}>{tagline}</p>}
-  {title && (
-    <TitleTag class={mergedTitleClass}>
-      {Astro.slots.has('title') ? (
+  {title &&
+    (Astro.slots.has('title') ? (
+      <HeadlineTitle title={title} htmlTag={htmlTag} class={mergedTitleClass}>
         <slot name="title" />
-      ) : (
-        <Fragment set:html={renderInlineRichText(title)} />
-      )}
-    </TitleTag>
-  )}
+      </HeadlineTitle>
+    ) : (
+      <HeadlineTitle title={title} htmlTag={htmlTag} class={mergedTitleClass} />
+    ))}
   {subtitle && (
     <p class={mergedSubtitleClass} data-subtitle set:html={renderInlineRichText(subtitle)} />
   )}

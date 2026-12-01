@@ -5,6 +5,7 @@ import { nextAccordionName, validateAccordion } from '#utils/accordion';
 import { focusRingClass } from '#utils/intentStyles';
 import { renderInlineRichText, renderRichText } from '#utils/richText';
 import { cn } from '#utils/styles';
+import HeadlineTitle from './HeadlineTitle.astro';
 
 type Props = AccordionProps;
 
@@ -13,7 +14,7 @@ const {
   mode = 'multiple',
   name,
   defaultOpen = [],
-  titleTag: TitleTag = 'span',
+  titleTag = 'span',
   icon = { name: 'heroicons:chevron-down' },
   class: className,
   itemClass,
@@ -39,6 +40,12 @@ const summaryClasses = cn(
   summaryClass
 );
 const titleClasses = cn('m-0 font-semibold text-normal', titleClass);
+// Cancels HeadlineTitle's look. `revert-layer` hands size and line height back to the base-layer
+// rule for the chosen level, which a fixed utility can't do for every level.
+const headingTitleClasses = cn(
+  'font-[family-name:inherit] text-[length:revert-layer] leading-[revert-layer] m-0 font-semibold text-normal',
+  titleClass
+);
 const iconClasses = cn(
   // A group-open variant would match any open ancestor, rotating nested closed items too.
   'size-5 shrink-0 text-muted transition-transform duration-200 [[open]>summary>&]:rotate-180 motion-reduce:transition-none',
@@ -58,7 +65,11 @@ const contentClasses = cn('pb-4 text-muted', contentClass);
       data-accordion-item
     >
       <summary class={summaryClasses} data-accordion-summary>
-        <TitleTag class={titleClasses} set:html={renderInlineRichText(item.title)} />
+        {titleTag === 'span' ? (
+          <span class={titleClasses} set:html={renderInlineRichText(item.title)} />
+        ) : (
+          <HeadlineTitle htmlTag={titleTag} title={item.title} class={headingTitleClasses} />
+        )}
         {icon && (
           <Icon
             name={icon.name ?? 'heroicons:chevron-down'}

@@ -29,7 +29,7 @@ Rule 5 renders children on presence. `show*` remains only for generated parts wi
 
 ## Package exports
 
-The `"exports"` map in `packages/blocks/package.json` is the whole public surface; any other subpath fails to resolve. Internal components (rule 12) are `null` entries under their section wildcard. Guarded by `packages/blocks/tests/unit/exports.test.ts` and `apps/docs/tests/unit/siteImports.test.ts`.
+The `"exports"` map in `packages/blocks/package.json` is the whole public surface; any other subpath fails to resolve. Internal components (rule 12) are `null` entries under their section wildcard; HeadlineTitle, the title element Headline and Accordion share (rule 9), is one. Guarded by `packages/blocks/tests/unit/exports.test.ts` and `apps/docs/tests/unit/siteImports.test.ts`.
 
 | Specifier                                                 | Module                                                                                                    | Used by                            |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------- |

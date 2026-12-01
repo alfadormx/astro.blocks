@@ -19,6 +19,7 @@
   "exports": {
     "./primitives/*": "./src/components/blocks/primitives/*",
     "./primitives/Field.astro": null,
+    "./primitives/HeadlineTitle.astro": null,
     "./primitives/RevealRuntime.astro": null,
     "./primitives/ToggleGroupOptionContent.astro": null,
     "./layout/*": "./src/components/blocks/layout/*",
