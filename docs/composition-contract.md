@@ -66,6 +66,8 @@ How a higher layer's value combines with a lower one at the same path:
 - **Anything else replaces** the lower value whole: an array (`[]` clears a layer's list), `false`, `null`, a string or number, a function, a `Date`, `URL` or class instance. Class tokens from lower layers under that path go with it, so an instance `closeButton: false` stays `false` over a styled layer.
 - Non-plain objects are passed by reference and never merged into; plain objects and arrays in the result are copies.
 
+Site config defaults (`configBuilder`) merge with `mergeConfigs` too, so these rules apply there.
+
 ### Writes after the spread
 
 Only these follow `{...merged}`:

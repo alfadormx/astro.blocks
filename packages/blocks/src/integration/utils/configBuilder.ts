@@ -1,5 +1,5 @@
 import type { MetaData } from '#types/metadata.types';
-import merge from 'lodash.merge';
+import { mergeConfigs } from '#utils/mergeConfigs';
 
 export type Config = {
   site?: SiteConfig;
@@ -89,7 +89,6 @@ const DEFAULT_SITE_NAME = 'Website';
 const getSite = (config: Config) => {
   const _default = {
     name: DEFAULT_SITE_NAME,
-    logo: undefined,
     site: undefined,
     base: '/',
     trailingSlash: false,
@@ -97,7 +96,7 @@ const getSite = (config: Config) => {
     googleSiteVerificationId: '',
   };
 
-  return merge({}, _default, config?.site ?? {}) as SiteConfig;
+  return mergeConfigs<SiteConfig>({}, _default, config?.site);
 };
 
 const getMetadata = (config: Config) => {
@@ -118,7 +117,29 @@ const getMetadata = (config: Config) => {
     },
   };
 
-  return merge({}, _default, config?.metadata ?? {}) as MetaDataConfig;
+  return mergeConfigs<MetaDataConfig>({}, _default, config?.metadata);
+};
+
+const LANGUAGE_FIELDS = ['code', 'locale', 'basePath', 'direction', 'label'] as const;
+
+const assertI18N = ({ default: defaultCode, languages }: I18NConfig) => {
+  if (!Array.isArray(languages) || languages.length === 0) {
+    throw new Error('i18n.languages is empty');
+  }
+  languages.forEach((language, index) => {
+    const at = language?.code
+      ? `i18n.languages[${index}] ("${language.code}")`
+      : `i18n.languages[${index}]`;
+    for (const field of LANGUAGE_FIELDS) {
+      if (language?.[field] == null || language[field] === '') {
+        throw new Error(`${at} is missing "${field}"`);
+      }
+    }
+  });
+  const codes = languages.map((language) => language.code);
+  if (!codes.includes(defaultCode)) {
+    throw new Error(`i18n.default "${defaultCode}" is not one of ${codes.join(', ')}`);
+  }
 };
 
 export const getI18N = (config: Config) => {
@@ -135,9 +156,9 @@ export const getI18N = (config: Config) => {
     ],
   };
 
-  const value = merge({}, _default, config?.i18n ?? {});
-
-  return value as I18NConfig;
+  const value = mergeConfigs<I18NConfig>({}, _default, config?.i18n);
+  assertI18N(value);
+  return value;
 };
 
 const getAnalytics = (config: Config) => {
@@ -145,7 +166,7 @@ const getAnalytics = (config: Config) => {
     vendors: {},
   };
 
-  return merge({}, _default, config?.analytics ?? {}) as AnalyticsConfig;
+  return mergeConfigs<AnalyticsConfig>({}, _default, config?.analytics);
 };
 
 export const getCollections = (config: Config): CollectionsConfig => {
