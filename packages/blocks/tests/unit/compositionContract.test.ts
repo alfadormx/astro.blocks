@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // docs/composition-contract.md, rule 5: `show*` stays only for position-derived values and for
@@ -46,6 +46,34 @@ const integrationFiles = files('integration/', /\.ts$/).map((path) => ({
   path,
   source: read(path),
 }));
+
+const docsRoot = new URL('../../../../apps/docs/src/content/documentation/', import.meta.url);
+const INTERNAL_MARKER = /^---\n\/\/ Internal to ([^:\n]+):/;
+const blockName = (path: string) => path.slice(path.lastIndexOf('/') + 1, -'.astro'.length);
+
+const blocks = files('components/blocks/', /\.astro$/).map((path) => {
+  const source = read(path);
+  const section = path.split('/')[2];
+  return {
+    path,
+    hasDocsPage: existsSync(new URL(`${section}/${blockName(path)}.mdx`, docsRoot)),
+    parents: source.match(INTERNAL_MARKER)?.[1].split(/,\s*/) ?? null,
+  };
+});
+const internals = blocks.flatMap(({ path, parents }) => (parents ? [{ path, parents }] : []));
+
+function resolveSpecifier(from: string, specifier: string): string | null {
+  if (specifier.startsWith('#components/')) return specifier.slice('#'.length);
+  if (!specifier.startsWith('./') && !specifier.startsWith('../')) return null;
+  return new URL(specifier, new URL(from, root)).href.slice(root.href.length);
+}
+
+const srcImports = files('', /\.(astro|ts)$/).map((from) => ({
+  name: from.slice(from.lastIndexOf('/') + 1).replace(/\.(astro|ts)$/, ''),
+  targets: specifiers(read(from)).map((s) => resolveSpecifier(from, s)),
+}));
+const importersOf = (path: string) =>
+  srcImports.filter((f) => f.targets.includes(path)).map((f) => f.name);
 
 function fields(source: string): { name: string; type: string }[] {
   return [...source.matchAll(/^\s+(\w+)\??:\s*([^;]*);/gm)].map((m) => ({
@@ -156,4 +184,25 @@ describe('composition contract', () => {
     ]);
     expect(hits).toEqual([]);
   });
+
+  it('every block without a docs page opens with an Internal to marker', () => {
+    expect(blocks.filter((b) => !b.hasDocsPage && b.parents === null).map((b) => b.path)).toEqual(
+      []
+    );
+  });
+
+  it('finds the internal components by their marker', () => {
+    expect(internals.map((b) => b.path)).toContain('components/blocks/primitives/Field.astro');
+  });
+
+  it('no internal component has a docs page', () => {
+    expect(blocks.filter((b) => b.parents && b.hasDocsPage).map((b) => b.path)).toEqual([]);
+  });
+
+  it.each(internals.map((b) => [b.path, b] as const))(
+    '%s is imported by exactly the parents its marker names',
+    (_, internal) => {
+      expect(importersOf(internal.path).sort()).toEqual([...internal.parents].sort());
+    }
+  );
 });
