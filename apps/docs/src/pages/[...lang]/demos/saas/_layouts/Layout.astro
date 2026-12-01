@@ -7,7 +7,15 @@ import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
 import ModalBlock from '@alfadormx/blocks/layout/Modal.astro';
 import type { MetaData } from '@alfadormx/blocks/types/metadata';
 import { useCopy } from '@alfadormx/blocks/copy';
-import { DUSK_LINKS, ON_DUSK, ON_DUSK_HOVER, SAAS_BRAND, saasCta, saasNav } from '../_site';
+import {
+  DUSK_LINKS,
+  ON_DUSK,
+  ON_DUSK_HOVER,
+  ON_DUSK_TOGGLE,
+  SAAS_BRAND,
+  saasCta,
+  saasNav,
+} from '../_site';
 
 interface Props {
   langCode: string;
@@ -23,13 +31,13 @@ const nav = saasNav(langCode, copy.nav);
   <Header
     isSticky
     container={{ background: { class: 'bg-tertiary' }, class: ON_DUSK }}
-    logo={{ vector: { src: SAAS_BRAND }, class: `h-7 w-36 ${ON_DUSK}` }}
+    logo={{ vector: { src: SAAS_BRAND }, class: `h-7 w-36 ${ON_DUSK} ${ON_DUSK_HOVER}` }}
     leftButtons={[
       {
         'data-modal-trigger': 'saas-menu',
         'aria-label': copy.nav.menuLabel,
         icon: { name: 'heroicons:bars-3' },
-        class: `lg:hidden ${ON_DUSK}`,
+        class: `lg:hidden ${ON_DUSK} hover:bg-background/10 dark:hover:bg-normal/10`,
       },
     ]}
     leftNavigationTreeHorizontal={{
@@ -37,7 +45,7 @@ const nav = saasNav(langCode, copy.nav);
       class: 'hidden lg:flex',
       defaultItemConfig: { class: `${ON_DUSK} hover:bg-background/10 dark:hover:bg-normal/10` },
     }}
-    themeToggle={{ class: ON_DUSK }}
+    themeToggle={{ class: ON_DUSK_TOGGLE }}
     rightButtons={[saasCta(langCode, copy.nav)]}
   />
   <ModalBlock id="saas-menu" position="left" size="sm" class="p-6 pt-16">

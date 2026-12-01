@@ -30,7 +30,7 @@ Button uses them for every coloured intent. Use them on your own fills, for exam
 
 A link's hover colour is capped at the same contrast as its rest colour, so the two can look alike. The underline is the hover cue, so keep it if you restyle link hovers.
 
-A band that stays dark in the light theme, such as a footer on `bg-tertiary`, isn't a page surface. If you set a link's text colour for the band, set its hover too, for example `text-background hover:text-background`. Otherwise the hover falls back to a link colour meant for a light page.
+A band that stays dark in the light theme, such as a footer on `bg-tertiary`, isn't a page surface. If you set a link's text colour for the band, set its hover too, for example `text-background hover:text-background`. Otherwise the hover falls back to a link colour meant for a light page. A ghost button's hover fill is meant for the page too, so give it one made for the band, such as `hover:bg-background/10`. A filled button whose fill turns light in the dark theme, as `primary` often does, needs its own dark text there, such as `dark:text-on-primary`.
 
 The thresholds assume light pages no darker than the default `elevated` and dark pages no lighter than the default `background`. A theme that darkens its light page or lightens its dark one has to check its own text. Browsers without relative colour syntax (before Chrome 122, Safari 18 and Firefox 128) skip the rule, and the text takes the surrounding colour.
 

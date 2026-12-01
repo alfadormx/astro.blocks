@@ -12,6 +12,7 @@ import {
   DARK_LINKS,
   ON_DARK,
   ON_DARK_HOVER,
+  ON_DARK_TOGGLE,
   PHONE,
   localHome,
   localNav,
@@ -50,13 +51,13 @@ const contact = [
         class: `text-sm font-medium ${ON_DARK} hover:bg-background/10 dark:hover:bg-normal/10`,
       },
     }}
-    themeToggle={{ class: ON_DARK }}
+    themeToggle={{ class: ON_DARK_TOGGLE }}
     rightButtons={[
       {
         'data-modal-trigger': 'local-menu',
         'aria-label': copy.nav.menuLabel,
         icon: { name: 'heroicons:bars-3' },
-        class: `lg:hidden ${ON_DARK}`,
+        class: `lg:hidden ${ON_DARK} hover:bg-background/10 dark:hover:bg-normal/10`,
       },
     ]}
   />

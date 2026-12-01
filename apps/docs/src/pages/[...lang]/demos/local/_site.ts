@@ -34,6 +34,9 @@ export const ON_DARK = 'text-background dark:text-normal';
  *  the page. */
 export const ON_DARK_HOVER = 'hover:text-background dark:hover:text-normal';
 
+/** The theme toggle is a primary fill on the band; dark primary is light, so its icon flips. */
+export const ON_DARK_TOGGLE = 'text-background dark:text-on-primary';
+
 /** Links on the espresso band follow its text colour instead of the page's link colour. */
 export const DARK_LINKS =
   '[--color-link:var(--color-background)] [--color-link-hover:var(--color-accent)] dark:[--color-link:var(--color-normal)]';
