@@ -1,0 +1,38 @@
+# Block-family decisions
+
+Decisions that apply to one family of blocks, on top of the [composition contract](../composition-contract.md). Read the section for the family you're changing.
+
+## Intent and focus
+
+Buttons, panels (ToggleGroup cells, selectable grids) and anything with a focus ring.
+
+- Panel intent covers the selected state and focus ring of every panel kind, `neutral` included.
+- Neutral uses the `--color-emphasis` family. `--color-border-emphasis` is decorative and carries no state.
+- Every focus ring colour comes from `focusRingClass(intent)` in `packages/blocks/src/utils/intentStyles.ts`, Button included. Button's link variant keeps its `currentColor` base ring.
+- Tabs aren't panels: style the active tab through `tabs.activeItemConfig`.
+
+## Form fields
+
+Input, Select, Checkbox, CheckboxGroup, TextArea.
+
+- All five render label, help and error through the internal `Field`. Shared props live in `FieldBaseProps` (`packages/blocks/src/types/field.types.ts`).
+- Input, Select and TextArea take their control classes from `fieldControlClass` in `packages/blocks/src/utils/field.ts`. Checkbox and CheckboxGroup build their own box, because a check box has no text-control padding, height or placeholder to share.
+- **Required marker.** `required` renders `<span aria-hidden="true" data-field-required>*</span>` after the label text; the native `required` attribute conveys it to assistive tech. Restyle it through `labelClass` with `[&_[data-field-required]]:…`.
+- Help and error ids are `<id>-help` and `<id>-error`, listed first in `aria-describedby`, then the consumer's ids, each once. `error` forces `aria-invalid="true"`.
+
+## Header layout
+
+- The Logo renders once, as the middle child of `[data-header-row]` (`flex flex-wrap items-center`). Header `class` merges into that row.
+- Both zones are `flex-1 basis-0`; the right zone is `justify-end`.
+- The logo is centred while both zones fit, otherwise pushed toward the narrower side. Zones stay clear of the logo.
+- Labels stay on one line and controls keep their content width. When the zones don't fit, a zone moves to its own line; a zone wider than the row wraps its own controls.
+- A floating header grows taller; offsetting page content is the consumer's job.
+
+## Configurator categories
+
+A category holds identity (`name`, `heading`, `camera`, `triggerButton`), content (`options`, `value`, `fieldLabel`) and selection semantics (`mode`, `min`, `max`). Appearance goes in `toggleGroup` / `itemsGrid` / `textArea`, so the three `default…Config` layers stay symmetric.
+
+## Per-language content
+
+- Copy a visitor may need to read in a language other than the page's (LanguageBanner `messages`) is a `Record<string, RichText>` keyed by `I18N` code. The block renders every entry with its `lang` and `hidden`, and a script reveals one at runtime.
+- All other copy is a resolved string from `useCopy`.

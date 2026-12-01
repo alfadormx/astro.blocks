@@ -10,21 +10,19 @@ Astro component library: blocks in `packages/blocks/src/components/blocks/{primi
 
 ## Composition contract
 
-Read `docs/composition-contract.md` before designing or changing a block's props, types, child merging, wrappers or script/CSS hooks. It is the single source of truth; when a design bends a rule, update the contract in the same commit and say why.
+Read `docs/composition-contract.md` before designing or changing a block's props, types, child merging, wrappers or script/CSS hooks. It is the single source of truth; when a design bends a rule, update the contract in the same commit and say why. Its two companions under `docs/composition-contract/` hold the named lists (`registries.md`) and the decisions for one block family (`decisions.md`: intent and focus, form fields, Header layout, Configurator, per-language copy).
 
 The rules most often missed:
 
-- **Instance vs layer.** A child field is named after the block with no suffix (`closeButton`, `languageToggle`). `…Config` is only a layer: `default<Noun>Config`, or `<state><Noun>Config` with state `active | inactive | selected | disabled | highlighted`.
-- **Merge order.** `mergeConfigs({}, internal, internalState, default…Config, <state>…Config, structural, instance)`. The instance is last and applies in every state. After the spread, write only `data-*` hooks and position- or parent-derived values; fallback defaults go in the internal layer.
-- **Types.** Instances use `XProps` or `Omit<XProps, …>`; layers use `LayerConfig<…>` from `packages/blocks/src/types/config.types.ts`. Every advertised field has an effect. Public props use our own types, not a library's.
-- **Presence renders.** An optional child renders when its field is set; a default-on child is `XProps | false`. Wrapper styling is flat: `<role>Class`, `<role>Gap`, `<role>Align`.
-- **Vocabulary.** `gap` (enum) between children, `air` only inside Container, `orientation` for flow direction.
-- **Hooks are `data-*`.** Defaults use cancellable utilities with no `!important`. `packages/blocks/tests/unit/classHooks.test.ts` holds the only class-hook exceptions.
-- **Headings** render through Headline (`h2` default, Hero `h1`).
+- **Instance vs layer.** Child fields are named after the block, no suffix (`closeButton`). `…Config` is only a layer: `default<Noun>Config` or `<state><Noun>Config`.
+- **Merge order.** `mergeConfigs({}, internal, internalState, default…Config, <state>…Config, structural, instance)`; the instance wins in every state.
+- **Types.** Instances `XProps` / `Omit<XProps, …>`, layers `LayerConfig<…>`; every advertised field has an effect.
+- **Presence renders.** An optional child renders when its field is set; a default-on child is `XProps | false`.
+- **Hooks are `data-*`** (or ARIA), and defaults are cancellable utilities.
 
 ## Conventions
 
-- **Imports.** Library code (`packages/blocks/src/{components,utils,layouts,integration}`) imports across directories through `#components/`, `#utils/`, `#types/` or `#styles/` (declared under `imports` in `packages/blocks/package.json`), and imports siblings with `./`. It never uses `~/`, and only `src/integration` uses `../`. Files in `packages/blocks/src/types/` import relative `./x.types` only. Package tests may use `~/`, aliased to the package `src/`. Site code (pages, examples, MDX, docs tests) imports the library only by package name: `@alfadormx/blocks/<primitives|layout|composite|meta>/X.astro`, `/types/<name>`, `/Layout.astro`, `/utils/<richText|styles|mergeConfigs|images|combinationCode>`, `/integration`, `/collections`, `/content`, `/copy`, `/selection`, `/url-state`, `/blocks.css`. In `apps/docs`, `~/` is the app's own `src/` (`~/examples`, `~/assets`, `~/pages/…`). `packages/blocks/tests/unit/compositionContract.test.ts`, `apps/docs/tests/unit/siteImports.test.ts` and `packages/blocks/tests/unit/exports.test.ts` enforce this; a new public module is added to `"exports"` and to the table in `docs/composition-contract.md`.
+- **Imports.** Library code (`packages/blocks/src/{components,utils,layouts,integration}`) imports across directories through `#components/`, `#utils/`, `#types/` or `#styles/` (declared under `imports` in `packages/blocks/package.json`), and imports siblings with `./`. It never uses `~/`, and only `src/integration` uses `../`. Files in `packages/blocks/src/types/` import relative `./x.types` only. Package tests may use `~/`, aliased to the package `src/`. Site code (pages, examples, MDX, docs tests) imports the library only by package name, `@alfadormx/blocks/…`, through the `"exports"` map in `packages/blocks/package.json`. In `apps/docs`, `~/` is the app's own `src/` (`~/examples`, `~/assets`, `~/pages/…`). `packages/blocks/tests/unit/compositionContract.test.ts`, `apps/docs/tests/unit/siteImports.test.ts` and `packages/blocks/tests/unit/exports.test.ts` enforce this; a new public module goes in `"exports"` and in the exports table in `docs/composition-contract/registries.md`.
 - **Site config.** Read site settings from the virtual module: `import { SITE, I18N, METADATA, ANALYTICS } from 'site-config'`, never from `config.yaml`. From the integration, pages import only `@alfadormx/blocks/collections` and `@alfadormx/blocks/copy`, and `src/content.config.ts` only `@alfadormx/blocks/content`; the rest is the integration's internals.
 - **Colour.** Semantic tokens only (`bg-surface`, `text-muted`, `border-border`, `bg-primary`, …, defined in `packages/blocks/src/styles/blocks.css`), never raw Tailwind colours.
 - **Dark mode.** `dark:` resolves to `[data-theme=dark]` via a custom variant, not to the system preference.
