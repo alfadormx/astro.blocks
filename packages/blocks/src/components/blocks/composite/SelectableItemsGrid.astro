@@ -71,7 +71,7 @@ function splitOption({ code, selected, ...itemProps }: ItemsGridItem) {
 const min = selection.mode === 'multiple' ? selection.min : undefined;
 const max = selection.mode === 'multiple' ? selection.max : undefined;
 const optionClass = cn(
-  'h-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2 [&[role]]:cursor-pointer aria-disabled:opacity-50 aria-disabled:cursor-not-allowed',
+  'h-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2 [[role]]:cursor-pointer aria-disabled:opacity-50 aria-disabled:cursor-not-allowed',
   focusRingClass(intent)
 );
 ---
