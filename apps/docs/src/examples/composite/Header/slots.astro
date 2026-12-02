@@ -1,0 +1,20 @@
+---
+import HeaderBlock from '@alfadormx/blocks/composite/Header.astro';
+---
+
+<HeaderBlock
+  logo={{ label: 'Acme' }}
+  rightButtons={[{ icon: { name: 'heroicons:bars-3' }, 'aria-label': 'Menu', class: 'lg:hidden' }]}
+>
+  <a slot="left" href="#slots" class="text-sm text-muted">
+    Help
+  </a>
+  <button
+    slot="right"
+    type="button"
+    aria-label="Account"
+    class="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-background"
+  >
+    JD
+  </button>
+</HeaderBlock>

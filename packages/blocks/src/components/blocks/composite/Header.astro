@@ -89,8 +89,13 @@ const topClasses = cn(
 >
   <Container {...mergedContainerConfig}>
     <div class={cn('flex flex-wrap items-center gap-y-2', className)} data-header-row>
-      <!-- Left Zone: leftButtons + leftNavigationTreeHorizontal -->
-      <div class="flex min-w-fit flex-1 basis-0 flex-wrap items-center gap-2 whitespace-nowrap **:shrink-0">
+      <!-- Left Zone: left slot + leftButtons + leftNavigationTreeHorizontal -->
+      <div
+        class="flex min-w-fit flex-1 basis-0 flex-wrap items-center gap-2 whitespace-nowrap **:shrink-0"
+        data-header-zone="left"
+      >
+        <slot name="left" />
+
         {leftButtons.length > 0 && (
           <div class={buttonsWrapperClass}>
             {leftButtons.map((button) => (
@@ -106,8 +111,11 @@ const topClasses = cn(
 
       {logo !== false && <Logo {...logo} />}
 
-      <!-- Right Zone: rightNavigationTreeHorizontal + theme toggle + rightButtons -->
-      <div class="flex min-w-fit flex-1 basis-0 flex-wrap items-center justify-end gap-2 whitespace-nowrap **:shrink-0">
+      <!-- Right Zone: rightNavigationTreeHorizontal + language toggle + theme toggle + rightButtons + right slot -->
+      <div
+        class="flex min-w-fit flex-1 basis-0 flex-wrap items-center justify-end gap-2 whitespace-nowrap **:shrink-0"
+        data-header-zone="right"
+      >
         {mergedRightNavigationTreeHorizontal?.items && (
           <NavigationTreeHorizontal {...mergedRightNavigationTreeHorizontal} />
         )}
@@ -123,6 +131,8 @@ const topClasses = cn(
             ))}
           </div>
         )}
+
+        <slot name="right" />
       </div>
     </div>
   </Container>

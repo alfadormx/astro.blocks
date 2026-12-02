@@ -16,9 +16,10 @@ Rule 8 makes every hook a `data-*` attribute. These are the exceptions, enforced
 
 Runtime `data-*` hooks that consumer sites select (rule 8). Each is also documented on its block's docs page; renaming or removing one is a breaking change.
 
-| Hook            | Block  | Written when                                                                       |
-| --------------- | ------ | ---------------------------------------------------------------------------------- |
-| `data-scrolled` | Header | the page has scrolled past the header's height (the page's first Header root only) |
+| Hook               | Block  | Written when                                                                       |
+| ------------------ | ------ | ---------------------------------------------------------------------------------- |
+| `data-scrolled`    | Header | the page has scrolled past the header's height (the page's first Header root only) |
+| `data-header-zone` | Header | always, on the two zone divs: `left` / `right`                                     |
 
 ## `show*` flags
 

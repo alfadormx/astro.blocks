@@ -10,6 +10,10 @@ import type { LanguageToggleProps } from './languagetoggle.types';
 export type HeaderBreakpoint = 'sm' | 'md' | 'lg';
 export type HeaderButtonsGap = 'none' | 'tight' | 'normal' | 'loose';
 
+/**
+ * Slots: `left` renders first in the left zone, `right` renders last in the right zone.
+ * Use them for site markup the props can't express, such as third-party widgets.
+ */
 export interface HeaderProps extends Omit<HTMLAttributes<'div'>, 'class'> {
   /** Makes the header stick to the top of the viewport on scroll (default: false) */
   isSticky?: boolean;

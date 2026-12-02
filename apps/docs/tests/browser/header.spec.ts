@@ -272,3 +272,15 @@ test('a header dropdown stacks its links inside the panel', async ({ page }) => 
     expect(link.right).toBeLessThanOrEqual(box!.x + box!.width + 1);
   }
 });
+
+test('slot content sits at the outer edge of its zone', async ({ page }) => {
+  await page.goto(PAGE_URL);
+  const section = page.locator('[data-doc-section="slots"]');
+  await expect(section.locator('[data-header]')).toHaveAttribute('data-header-ready', '');
+
+  await expect(section.locator('[data-header-zone="right"] > :last-child')).toHaveAttribute(
+    'aria-label',
+    'Account'
+  );
+  await expect(section.locator('[data-header-zone="left"] > :first-child')).toHaveText('Help');
+});

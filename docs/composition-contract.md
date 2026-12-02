@@ -96,6 +96,7 @@ Otherwise it uses an instance field (rule 1).
 
 - **Render on presence.** An optional child renders when its field is present.
   - A block may collapse an optional region by slot presence (ContactForm `aside` renders one column when `Astro.slots.has('aside')` is false), and may render nothing when all its optional children are absent (Pager).
+  - **Site slots.** Where a block must hold markup the library can't type (third-party or site components with their own scripts), it takes a named slot in a skeleton region instead of a field. The slot renders bare beside the typed children, at a fixed position the block documents; an empty slot emits no markup. It adds nothing to `XProps`; the block's docs page lists it under "## Slots" (Header `left` / `right`).
   - A default-on child is typed `XProps | false`; `false` hides it (`closeButton?: ButtonProps | false`). A layer `false` applies only when the instance leaves the field unset.
   - **Restyle, never remove:** a media control the block's script owns is default-on without `| false`, because it is the only way to stop motion or leave a mode (Background and ContentCarousel `pauseButton` / `playButton`, Video `pipButton`). The script owns its `hidden` (rule 7).
   - `show*` is reserved for generated parts with no instance field and for position-derived flags; the list is in the registries. A flag that picks a format is a named enum (LanguageToggle `labelFormat: 'label' | 'code'`).
@@ -227,6 +228,7 @@ A public block's docs page is `apps/docs/src/content/documentation/<section>/<Bl
 
 - [ ] Fields named per rules 1–2; children merged in rule 3's order, with only the five allowed writes after the spread.
 - [ ] Optional children render on presence; default-on children are `XProps | false` unless rule 5's media-control exception applies.
+- [ ] Markup the library can't type goes in a site slot (rule 5) at a documented position, never in a string prop.
 - [ ] Instances `XProps` / `Omit<XProps, …>`, layers `LayerConfig<…>`, every field with an effect.
 - [ ] Spacing words per rule 6; hooks `data-*` or ARIA; cancellable defaults.
 - [ ] Titles through Headline with the right `htmlTag`.

@@ -33,6 +33,8 @@ import NavigationLayer from '~/examples/composite/Header/navigation-layer.astro'
 import navigationLayerSource from '~/examples/composite/Header/navigation-layer.astro?raw';
 import Attributes from '~/examples/composite/Header/attributes.astro';
 import attributesSource from '~/examples/composite/Header/attributes.astro?raw';
+import Slots from '~/examples/composite/Header/slots.astro';
+import slotsSource from '~/examples/composite/Header/slots.astro?raw';
 
 Header component combining logo, horizontal navigation menu, theme toggle, and action buttons.
 
@@ -152,6 +154,21 @@ The logo's `id`, `name` and media `id` appear once in the page.
   <Attributes />
 </Example>
 
+## Slots
+
+Put site markup the props can't express, such as an account menu, a cart counter or a third-party sign-in widget, in a named slot. An empty slot adds nothing.
+
+| Slot    | Position                                                      |
+| ------- | ------------------------------------------------------------- |
+| `left`  | First in the left zone, before `leftButtons` and the left nav |
+| `right` | Last in the right zone, after the toggles and `rightButtons`  |
+
+Slotted content wraps with its zone on small screens; show or hide it with responsive classes as you would a nav. A widget that reads per-request data needs its page rendered on demand.
+
+<Example name="slots" source={slotsSource}>
+  <Slots />
+</Example>
+
 ## Usage notes
 
 **Mobile menu pattern.** The Header provides the layout and hamburger button, but the mobile menu Modal is placed separately. Connect them using the `data-modal-trigger` attribute on the hamburger button.
@@ -159,5 +176,7 @@ The logo's `id`, `name` and media `id` appear once in the page.
 **Sticky positioning.** When `isSticky` is enabled, consider adding a semi-transparent background with opacity to maintain readability over content.
 
 **Scrolled state.** Once the page scrolls past the header's height, the header root gets `data-scrolled="true"`; scrolling back removes it. Style the header and its children from it with Tailwind's `in-data-[scrolled]:` variant, for example `class="in-data-[scrolled]:bg-background/85 in-data-[scrolled]:backdrop-blur-md"`. Only the page's first Header gets it.
+
+**Zone hooks.** Each zone div carries `data-header-zone="left"` or `data-header-zone="right"` for styling and tests.
 
 <ApiReferenceTable component="Header" category="composite" />

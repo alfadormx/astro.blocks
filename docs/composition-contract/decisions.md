@@ -27,6 +27,7 @@ Input, Select, Checkbox, CheckboxGroup, TextArea.
 - The logo is centred while both zones fit, otherwise pushed toward the narrower side. Zones stay clear of the logo.
 - Labels stay on one line and controls keep their content width. When the zones don't fit, a zone moves to its own line; a zone wider than the row wraps its own controls.
 - A floating header grows taller; offsetting page content is the consumer's job.
+- Zone order: left is the `left` slot, `leftButtons`, the left nav; right is the right nav, LanguageToggle, ThemeToggle, `rightButtons`, the `right` slot. Site slots sit at the zone's outer edge. Both zones render when empty, so the logo stays centred; each carries `data-header-zone`.
 
 ## Entry cards
 
