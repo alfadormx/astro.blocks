@@ -1,0 +1,89 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { CalloutProps } from '#types/callout.types';
+import type { IconConfig } from '#types/icon.types';
+import { DEFAULT_CALLOUT_ICON } from '#utils/callout';
+import { calloutSurfaceClass, legibleTextClass } from '#utils/intentStyles';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { renderRichText } from '#utils/richText';
+import { cn } from '#utils/styles';
+import Image from './Image.astro';
+
+type Props = CalloutProps;
+
+const {
+  intent = 'neutral',
+  icon,
+  image,
+  title,
+  content,
+  id,
+  class: className,
+  iconClass,
+  titleClass,
+  bodyClass,
+} = Astro.props;
+
+const hasImage = !!image?.src;
+const resolvedIcon =
+  hasImage || icon === false
+    ? undefined
+    : mergeConfigs<IconConfig>({}, { name: DEFAULT_CALLOUT_ICON[intent] }, icon);
+
+const titleId = title
+  ? id
+    ? `${id}-title`
+    : `callout-${Math.random().toString(36).slice(2, 11)}`
+  : undefined;
+
+const hasSlot = Astro.slots.has('default');
+const hasBody = hasSlot || !!content;
+
+const rootClass = cn(
+  'my-6 flex gap-3 rounded-lg border border-l-4 p-4',
+  calloutSurfaceClass(intent),
+  className
+);
+const iconWrapperClass = cn('mt-0.5 shrink-0', legibleTextClass(intent), iconClass);
+const titleClasses = cn('m-0 mb-1 font-semibold text-normal', titleClass);
+const bodyClasses = cn('*:first:mt-0 *:last:mb-0', bodyClass);
+---
+
+<div
+  role="note"
+  id={id}
+  aria-labelledby={titleId}
+  data-callout
+  data-intent={intent}
+  class={rootClass}
+>
+  {hasImage ? (
+    <div data-callout-icon class={cn('shrink-0', iconClass)}>
+      <Image {...image} class={cn('size-6 rounded-full object-cover', image?.class)} />
+    </div>
+  ) : (
+    resolvedIcon?.name && (
+      <div data-callout-icon class={iconWrapperClass}>
+        <Icon
+          name={resolvedIcon.name}
+          class={cn('size-5', resolvedIcon.class)}
+          aria-hidden={resolvedIcon.ariaLabel ? undefined : 'true'}
+          role={resolvedIcon.ariaLabel ? 'img' : undefined}
+          aria-label={resolvedIcon.ariaLabel}
+        />
+      </div>
+    )
+  )}
+  <div class="min-w-0 flex-1">
+    {title && (
+      <p data-callout-title id={titleId} class={titleClasses}>
+        {title}
+      </p>
+    )}
+    {hasBody && (
+      <div data-callout-body class={bodyClasses}>
+        {hasSlot ? <slot /> : <Fragment set:html={renderRichText(content)} />}
+      </div>
+    )}
+  </div>
+</div>

@@ -7,6 +7,8 @@ type Mode = (typeof MODES)[number];
 const AA = 4.5;
 
 const INTENTS = ['primary', 'secondary', 'tertiary', 'accent', 'success', 'warning', 'error'];
+const CALLOUT_INTENTS = [...INTENTS, 'neutral'];
+const NON_TEXT = 3;
 const label = (intent: string) => intent[0].toUpperCase() + intent.slice(1);
 
 async function open(page: Page, url: string, mode: Mode): Promise<void> {
@@ -73,6 +75,30 @@ for (const mode of MODES) {
         type: 'link-hover',
         description: `${intent} ${mode}: rest ${rest} → hover ${hover}`,
       });
+    }
+  });
+
+  test(`Callout title, body and icon are legible on every tint in ${mode}`, async ({ page }) => {
+    await open(page, '/documentation/primitives/Callout', mode);
+    const section = page.locator('[data-doc-section="intents"]');
+    await expect(section).toBeVisible();
+    for (const intent of CALLOUT_INTENTS) {
+      const callout = section.locator(`[data-callout][data-intent="${intent}"]`);
+      await expectLegible(
+        callout.locator('[data-callout-title]'),
+        `callout ${intent} title ${mode}`
+      );
+      await expectLegible(
+        callout.locator('[data-callout-body] > *').first(),
+        `callout ${intent} body ${mode}`
+      );
+      const icon = callout.locator('[data-callout-icon]');
+      const ratio = await contrastRatio(icon);
+      test.info().annotations.push({
+        type: 'contrast',
+        description: `callout ${intent} icon ${mode}: ${ratio.toFixed(2)}`,
+      });
+      expect.soft(ratio, `callout ${intent} icon ${mode}`).toBeGreaterThanOrEqual(NON_TEXT);
     }
   });
 

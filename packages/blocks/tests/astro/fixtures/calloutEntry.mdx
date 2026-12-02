@@ -1,0 +1,36 @@
+import Callout from '~/components/blocks/primitives/Callout.astro';
+
+{/* Author-written shapes kept verbatim: formatting would rewrite the indentation and lists under test. */}
+
+{/* prettier-ignore */}
+<Callout intent="success" id="multiline">
+  By the end of this lesson you will know how to use testimonials to back your offer and help
+  prospects believe your promises.
+</Callout>
+
+{/* prettier-ignore */}
+<Callout intent="primary" id="one-line">**Key reminder**: the message matters more than the picture.</Callout>
+
+{/* prettier-ignore */}
+<Callout intent="warning" id="list">
+  **Write notes for yourself on the right of your storyboard** so that you can:
+  - Keep your thoughts in order
+  - Find the right footage quickly when the time comes in the
+  production phase
+</Callout>
+
+{/* prettier-ignore */}
+<Callout intent="warning" id="two-paragraphs">
+  The first paragraph sets the scene.
+
+The second paragraph is not indented.
+
+</Callout>
+
+{/* prettier-ignore */}
+<Callout id="raw-html" icon={false}>
+  <span class="text-center">
+    I am <strong>[your story]</strong><br />
+    My values are <span>[your values]</span>
+  </span>
+</Callout>

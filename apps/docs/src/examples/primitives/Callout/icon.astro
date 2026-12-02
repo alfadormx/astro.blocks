@@ -1,0 +1,13 @@
+---
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+---
+
+<Callout intent="accent" icon={{ name: 'heroicons:sparkles' }}>
+  <p>A custom icon from any installed icon set.</p>
+</Callout>
+<Callout intent="error" icon={{ ariaLabel: 'Caution' }}>
+  <p>The default icon, announced as "Caution" by screen readers.</p>
+</Callout>
+<Callout icon={false}>
+  <p>No icon at all.</p>
+</Callout>

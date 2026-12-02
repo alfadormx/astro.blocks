@@ -1,0 +1,94 @@
+---
+title: Callout
+description: A highlighted note for prose, coloured by intent, with an optional icon and title. Use it from MDX or Astro.
+section: primitives
+order: 3
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/primitives/Callout/basic.astro';
+import basicSource from '~/examples/primitives/Callout/basic.astro?raw';
+import Intents from '~/examples/primitives/Callout/intents.astro';
+import intentsSource from '~/examples/primitives/Callout/intents.astro?raw';
+import Title from '~/examples/primitives/Callout/title.astro';
+import titleSource from '~/examples/primitives/Callout/title.astro?raw';
+import IconExample from '~/examples/primitives/Callout/icon.astro';
+import iconSource from '~/examples/primitives/Callout/icon.astro?raw';
+import ImageExample from '~/examples/primitives/Callout/image.astro';
+import imageSource from '~/examples/primitives/Callout/image.astro?raw';
+import ContentExample from '~/examples/primitives/Callout/content.astro';
+import contentSource from '~/examples/primitives/Callout/content.astro?raw';
+
+## Basic
+
+Put the note's text inside the tag. The box is a `role="note"`: assistive tech treats it as an aside to the surrounding text, not as a landmark or an alert.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Intents
+
+Each intent tints the box, colours the left border and picks a default icon. The default is `neutral`. The colour is decoration: say what kind of note it is in the text or the title. GitHub's alert types map to `primary` (note), `success` (tip), `accent` (important), `warning` (warning) and `error` (caution).
+
+<Example name="intents" source={intentsSource}>
+  <Intents />
+</Example>
+
+## Title
+
+`title` is a plain-text label above the body. It is a paragraph, not a heading, so it stays out of the page outline and the table of contents, and it gives the note its accessible name.
+
+<Example name="title" source={titleSource}>
+  <Title />
+</Example>
+
+## Icon
+
+`icon` takes an icon config. A config without a `name` keeps the intent's default icon. The icon is hidden from screen readers unless you give it an `ariaLabel`. `icon={false}` removes it.
+
+<Example name="icon" source={iconSource}>
+  <IconExample />
+</Example>
+
+## Image
+
+`image` shows a small image, such as an author's avatar, in place of the icon.
+
+<Example name="image" source={imageSource}>
+  <ImageExample />
+</Example>
+
+## Content from data
+
+When the text comes from data, such as copy YAML or a collection entry, pass it as `content`. It is Markdown: blank lines make paragraphs, and lists stay lists.
+
+<Example name="content" source={contentSource}>
+  <ContentExample />
+</Example>
+
+## In MDX
+
+Import the block once per file and write Markdown between the tags. Paragraphs, lists and inline formatting work as they do elsewhere on the page.
+
+```mdx
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+
+<Callout intent="success" title="Goal">
+  By the end of this lesson you will know how to **plan a week of posts** and keep to it.
+</Callout>
+```
+
+<Callout intent="success" title="Goal">
+  By the end of this lesson you will know how to **plan a week of posts** and keep to it.
+</Callout>
+
+## Slots
+
+| Slot      | Position                                                            |
+| --------- | ------------------------------------------------------------------- |
+| (default) | The body, below the title. It replaces `content` when both are set. |
+
+<ApiReferenceTable component="Callout" category="primitives" />

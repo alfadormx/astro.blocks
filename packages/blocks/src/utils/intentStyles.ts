@@ -72,6 +72,28 @@ const FOCUS_BORDER: Record<Intent, string> = {
   neutral: 'focus:border-emphasis',
 };
 
+const CALLOUT_SURFACE: Record<Intent, string> = {
+  primary: 'bg-primary/10 border-primary/30 border-l-primary',
+  secondary: 'bg-secondary/10 border-secondary/30 border-l-secondary',
+  tertiary: 'bg-tertiary/10 border-tertiary/30 border-l-tertiary',
+  accent: 'bg-accent/10 border-accent/30 border-l-accent',
+  success: 'bg-success/10 border-success/30 border-l-success',
+  warning: 'bg-warning/10 border-warning/30 border-l-warning',
+  error: 'bg-error/10 border-error/30 border-l-error',
+  neutral: 'bg-surface border-border border-l-border-emphasis',
+};
+
+const LEGIBLE_TEXT: Record<Intent, string> = {
+  primary: 'text-legible-primary',
+  secondary: 'text-legible-secondary',
+  tertiary: 'text-legible-tertiary',
+  accent: 'text-legible-accent',
+  success: 'text-legible-success',
+  warning: 'text-legible-warning',
+  error: 'text-legible-error',
+  neutral: 'text-muted',
+};
+
 export function focusRingClass(intent: Intent, prefix: FocusPrefix = 'focus-visible'): string {
   return FOCUS_RING[prefix][intent];
 }
@@ -90,4 +112,12 @@ export function focusBorderClass(intent: Intent): string {
 
 export function checkedFillClass(intent: Intent): string {
   return CHECKED_FILL[intent];
+}
+
+export function calloutSurfaceClass(intent: Intent): string {
+  return CALLOUT_SURFACE[intent];
+}
+
+export function legibleTextClass(intent: Intent): string {
+  return LEGIBLE_TEXT[intent];
 }
