@@ -54,6 +54,7 @@ export default function blocks({
   let cfg: AstroConfig;
   let collections: CollectionsConfig = { entries: {} };
   let languageBasePaths: string[] = ['/'];
+  let onDemandRoutes: RegExp[] = [];
   let copyDts = copyRegistryDts({}, 'en');
   return {
     name: 'astro-blocks',
@@ -204,11 +205,17 @@ export default function blocks({
         injectTypes({ filename: 'collections.d.ts', content: collectionRegistryDts(collections) });
         injectTypes({ filename: 'copy.d.ts', content: copyDts });
       },
+      'astro:routes:resolved': ({ routes }) => {
+        onDemandRoutes = routes
+          .filter((r) => r.type === 'page' && !r.isPrerendered)
+          .map((r) => r.patternRegex);
+      },
       'astro:build:done': async ({ logger, pages }) => {
         for (const [name, route] of collectionsWithoutEntryPages(
           collections,
           languageBasePaths,
-          pages.map((p) => p.pathname)
+          pages.map((p) => p.pathname),
+          onDemandRoutes
         )) {
           logger.warn(
             `Collection "${name}" has route "${route}" but no page generated its entry URLs`

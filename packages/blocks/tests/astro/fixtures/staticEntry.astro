@@ -1,0 +1,13 @@
+---
+import { renderEntry } from '~/integration/collections/pages';
+
+const { Content, layout, metadata } = await renderEntry(Astro, 'posts');
+---
+
+<article
+  data-layout={JSON.stringify(layout)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+>
+  <Content />
+</article>

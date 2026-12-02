@@ -16,6 +16,7 @@ import {
   frontMatterExample,
   listPage,
   entryPage,
+  onDemandEntryPage,
   copyFolder,
   copyPage,
   nativeExample,
@@ -67,9 +68,17 @@ The pages stay yours: use your own layout, header and footer. The helpers handle
 
 <CodeBlock code={entryPage} lang="astro" title="src/pages/[...lang]/blog/[slug].astro" />
 
-Use `CaseStudyLayout` or `EventLayout` for the other presets. To link to a list from anywhere, `collectionUrl('posts', langCode)` returns its URL in that language. See the [blog](/demos/saas/blog), [case study](/demos/portfolio/work) and [event](/demos/local/events) demos. After a build, a warning names any collection whose `route` has no entry page.
+Use `CaseStudyLayout` or `EventLayout` for the other presets. To link to a list from anywhere, `collectionUrl('posts', langCode)` returns its URL in that language. See the [blog](/demos/saas/blog), [case study](/demos/portfolio/work) and [event](/demos/local/events) demos. After a build, a warning names any collection whose `route` has no entry page, static or on-demand.
 
 A `doc` collection has no list page and no card. This site's `documentation` collection is single-language, and its keys are `<section>/<Block>` (`primitives/Button`), so its entry page is `src/pages/documentation/[...slug].astro`. That route has no `lang` param, so its `getStaticPaths` keeps only `slug` from `collectionEntries('documentation')`. `collectionIndex('documentation', langCode)` returns the entries in sort order, each with its URL, and feeds the docs sidebar and previous/next links. An entry's `section` must match its folder, and a `slug` is rejected: a docs URL is its file path. Guides live in `guides/` like any other section; the old `/documentation/Composing` and `/documentation/Collections` URLs redirect there.
+
+## Gated or on-demand entries
+
+A page that decides per request, such as members-only posts or paid lessons, sets `export const prerender = false` and renders on the server, so the site needs an [adapter](https://docs.astro.build/en/guides/on-demand-rendering/). There is no `getStaticPaths`: `findEntry(name, Astro.params)` reads the `lang` and `slug` params and returns the entry's props, or `undefined` when the slug is unknown, the entry isn't written in that language, or it is a draft in production. Check access with `found.key` before passing `found` to `renderEntry`, so the body is never rendered for a visitor who can't read it.
+
+<CodeBlock code={onDemandEntryPage} lang="astro" title="src/pages/[...lang]/lessons/[slug].astro" />
+
+Answer a miss with a 404 response. A site with a `404.astro` page can `return Astro.rewrite('/404')` instead. Drafts, translated slugs, the language toggle and `hreflang` work as on a static entry page.
 
 ## Featured entries
 

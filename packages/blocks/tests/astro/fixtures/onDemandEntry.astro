@@ -1,0 +1,15 @@
+---
+import { findEntry, renderEntry } from '~/integration/collections/pages';
+
+const found = await findEntry('posts', Astro.params);
+if (!found) return new Response(null, { status: 404 });
+const { Content, layout, metadata } = await renderEntry(Astro, 'posts', found);
+---
+
+<article
+  data-layout={JSON.stringify(layout)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+>
+  <Content />
+</article>

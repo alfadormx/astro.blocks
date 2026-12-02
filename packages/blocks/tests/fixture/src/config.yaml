@@ -42,3 +42,8 @@ metadata:
   twitter:
     cardType: 'summary_large_image'
     image: '/twitter-image.png'
+
+collections:
+  posts:
+    preset: post
+    route: /blog

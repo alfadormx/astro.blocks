@@ -65,6 +65,28 @@ const { Content, langCode, layout, metadata } = await renderEntry(Astro, 'posts'
   <Footer languageToggle={{}} />
 </Layout>`;
 
+export const onDemandEntryPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import PostLayout from '@alfadormx/blocks/composite/PostLayout.astro';
+import { findEntry, renderEntry } from '@alfadormx/blocks/collections';
+import { canRead } from '../../../lib/access'; // your own per-request check
+
+export const prerender = false;
+
+const found = await findEntry('lessons', Astro.params);
+if (!found || !(await canRead(Astro, found.key))) {
+  return new Response(null, { status: 404 });
+}
+const { Content, langCode, layout, metadata } = await renderEntry(Astro, 'lessons', found);
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <PostLayout {...layout}><Content /></PostLayout>
+  </Container>
+</Layout>`;
+
 export const copyFolder = `src/copy/home/
   en.yaml           ← the default language defines the keys and their types
   es.yaml           ← missing keys fall back to en, with a build warning

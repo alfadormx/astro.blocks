@@ -40,7 +40,7 @@ The `"exports"` map in `packages/blocks/package.json` is the whole public surfac
 | `@alfadormx/blocks/Layout.astro`                          | `packages/blocks/src/layouts/Layout.astro`                                                                | pages                              |
 | `@alfadormx/blocks/utils/<name>`                          | `packages/blocks/src/utils/<name>.ts` (`richText`, `styles`, `mergeConfigs`, `images`, `combinationCode`) | pages, examples                    |
 | `@alfadormx/blocks/integration`                           | `packages/blocks/src/integration/index.ts`                                                                | `astro.config.mjs`                 |
-| `@alfadormx/blocks/collections`                           | `packages/blocks/src/integration/collections/pages.ts`                                                    | collection list and entry pages    |
+| `@alfadormx/blocks/collections`                           | `packages/blocks/src/integration/collections/pages.ts`                                                    | list, entry and on-demand pages    |
 | `@alfadormx/blocks/content`                               | `packages/blocks/src/integration/collections/define.ts`                                                   | the site's `src/content.config.ts` |
 | `@alfadormx/blocks/copy`                                  | `packages/blocks/src/integration/copy/pages.ts`                                                           | static pages with copy             |
 | `@alfadormx/blocks/selection`                             | `packages/blocks/src/utils/selection.ts`                                                                  | doc examples' client `<script>`    |

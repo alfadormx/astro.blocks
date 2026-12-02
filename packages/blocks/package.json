@@ -55,7 +55,7 @@
     "check": "pnpm run check:types && pnpm run test:unit && pnpm run test:astro",
     "check:types": "astro check --root tests/fixture",
     "test:unit": "vitest run",
-    "test:astro": "vitest run --config vitest.astro.config.ts"
+    "test:astro": "astro sync --root tests/fixture && vitest run --config vitest.astro.config.ts"
   },
   "peerDependencies": {
     "@iconify-json/heroicons": "^1.2.3",

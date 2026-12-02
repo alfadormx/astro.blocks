@@ -41,6 +41,29 @@ describe('collectionsWithoutEntryPages', () => {
     ).toEqual([]);
   });
 
+  it('passes a collection whose entry URLs an on-demand route serves', () => {
+    expect(
+      collectionsWithoutEntryPages(
+        config,
+        ['/', '/es'],
+        [],
+        [/^(?:\/(.*?))?\/demos\/blog\/([^/]+?)\/?$/]
+      )
+    ).toEqual([]);
+  });
+
+  it('passes an on-demand route that requires a trailing slash', () => {
+    expect(
+      collectionsWithoutEntryPages(config, ['/'], [], [/^\/demos\/blog\/([^/]+?)\/$/])
+    ).toEqual([]);
+  });
+
+  it('still flags a collection when the on-demand route serves other URLs', () => {
+    expect(collectionsWithoutEntryPages(config, ['/'], [], [/^\/shop\/([^/]+?)\/?$/])).toEqual([
+      ['posts', '/demos/blog'],
+    ]);
+  });
+
   it('skips collections without a route', () => {
     expect(collectionsWithoutEntryPages(config, ['/'], []).map(([name]) => name)).toEqual([
       'posts',

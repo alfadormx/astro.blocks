@@ -18,12 +18,17 @@ import {
   linkEntries,
   listAlternates,
   listUrl,
+  memoByKey,
   paginate,
+  resolveEntry,
   sortEntries,
+  type EntryParams,
   type LinkedEntry,
 } from './paths';
 import type { PresetSchemas } from './presets';
 import { readingMinutes } from './readingTime';
+
+export type { EntryParams } from './paths';
 
 export type CollectionName = keyof AstroBlocks.CollectionRegistry;
 type PresetOf<N extends CollectionName> = AstroBlocks.CollectionRegistry[N] & PresetName;
@@ -75,15 +80,23 @@ function settingsOf(name: string): CollectionSettings & { route: string } {
   return { ...settings, route: settings.route ?? `/${name}` };
 }
 
+// A production build or server reads a content store fixed at build time, so one load per process serves every page and request.
+const loadLinked = memoByKey(
+  async (name) => {
+    const entries = (await getCollection(name as CollectionKey)) as unknown as BlocksEntry[];
+    const all = linkEntries(
+      filterDrafts(entries, import.meta.env.PROD),
+      I18N.default,
+      I18N.languages.map((l: Lang) => l.code)
+    );
+    assertNoReservedSlug(all, name);
+    return all;
+  },
+  import.meta.env.PROD
+);
+
 async function linked(name: string): Promise<LinkedEntry<BlocksEntry>[]> {
-  const entries = (await getCollection(name as CollectionKey)) as unknown as BlocksEntry[];
-  const all = linkEntries(
-    filterDrafts(entries, import.meta.env.PROD),
-    I18N.default,
-    I18N.languages.map((l: Lang) => l.code)
-  );
-  assertNoReservedSlug(all, name);
-  return sortEntries(all, settingsOf(name).sort, BUILD_NOW);
+  return sortEntries(await loadLinked(name), settingsOf(name).sort, BUILD_NOW);
 }
 
 const inLang = <E extends LinkedEntry<BlocksEntry>>(all: E[], code: string) =>
@@ -145,6 +158,15 @@ export async function collectionEntries(name: CollectionName) {
       props: { langCode: lang.code, collection: name, key: l.key } as EntryProps,
     }))
   );
+}
+
+/** The entry a request's `lang` and `slug` params point to, as `renderEntry` props; `undefined` when there is none. */
+export async function findEntry(
+  name: CollectionName,
+  params: EntryParams
+): Promise<EntryProps | undefined> {
+  const found = resolveEntry(await linked(name), I18N.languages, I18N.default, params);
+  return found && { langCode: found.langCode, collection: name, key: found.key };
 }
 
 const eventZone = (data: PresetData['event']) => data.timezone ?? COLLECTIONS.timezone ?? 'UTC';
@@ -310,9 +332,13 @@ function metadataOf(preset: PresetName, data: BlocksEntry['data']): Partial<Meta
   };
 }
 
-/** The current entry, its rendered body and headings, layout props and metadata; also fills the alternates. */
-export async function renderEntry<N extends CollectionName>(astro: AstroGlobal, _name?: N) {
-  const { langCode, collection, key } = astro.props as EntryProps;
+/** The current entry (from `getStaticPaths` props, or `entry` from `findEntry`), its rendered body and headings, layout props and metadata; also fills the alternates. */
+export async function renderEntry<N extends CollectionName>(
+  astro: AstroGlobal,
+  _name?: N,
+  entry?: EntryProps
+) {
+  const { langCode, collection, key } = entry ?? (astro.props as EntryProps);
   const all = await linked(collection);
   const current = all.find((l) => l.key === key && l.langCode === langCode);
   if (!current) throw new Error(`No entry "${key}" in ${langCode} for collection "${collection}"`);

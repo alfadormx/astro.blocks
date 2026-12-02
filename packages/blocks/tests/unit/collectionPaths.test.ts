@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { entryId } from '../../src/integration/collections/define';
 import {
   assertNoReservedSlug,
@@ -9,8 +9,10 @@ import {
   linkEntries,
   listAlternates,
   listUrl,
+  memoByKey,
   paginate,
   parseEntryId,
+  resolveEntry,
   sortEntries,
   type RawEntry,
 } from '../../src/integration/collections/paths';
@@ -281,5 +283,98 @@ describe('listAlternates', () => {
     const { toggle, hreflang } = listAlternates(1, { en: 1 }, langs, '/blog', false);
     expect(toggle.es).toBe('/es');
     expect(hreflang.es).toBeUndefined();
+  });
+});
+
+describe('resolveEntry', () => {
+  const raw = [
+    entry('en/hello'),
+    entry('es/hello', { slug: 'hola' }),
+    entry('en/only-en'),
+    entry('en/secret', { draft: true }),
+  ];
+  const linked = linkEntries(raw, 'en', ['en', 'es']);
+  const found = (params: { lang?: string; slug?: string }, list = linked, languages = langs) =>
+    resolveEntry(list, languages, 'en', params);
+
+  it('finds the root-language entry when lang is undefined', () => {
+    expect(found({ slug: 'hello' })).toMatchObject({ key: 'hello', langCode: 'en' });
+  });
+
+  it('finds a translation by its own slug under its language segment', () => {
+    expect(found({ lang: 'es', slug: 'hola' })).toMatchObject({ key: 'hello', langCode: 'es' });
+  });
+
+  it("misses another language's slug under this language", () => {
+    expect(found({ lang: 'es', slug: 'hello' })).toBeUndefined();
+    expect(found({ slug: 'hola' })).toBeUndefined();
+  });
+
+  it('misses an unknown slug', () => {
+    expect(found({ slug: 'nope' })).toBeUndefined();
+  });
+
+  it('misses a missing slug', () => {
+    expect(found({})).toBeUndefined();
+  });
+
+  it('misses an entry not translated into the requested language', () => {
+    expect(found({ lang: 'es', slug: 'only-en' })).toBeUndefined();
+  });
+
+  it('misses an unknown language segment', () => {
+    expect(found({ lang: 'fr', slug: 'hello' })).toBeUndefined();
+  });
+
+  it('uses the default language when no language sits at the root', () => {
+    const prefixed = [
+      { code: 'en', basePath: '/en' },
+      { code: 'es', basePath: '/es' },
+    ];
+    expect(found({ slug: 'hello' }, linked, prefixed)).toMatchObject({ langCode: 'en' });
+    expect(found({ lang: 'en', slug: 'hello' }, linked, prefixed)).toMatchObject({
+      langCode: 'en',
+    });
+  });
+
+  it('finds a single-language key with a folder as a slash slug', () => {
+    const single = linkEntries([entry('guides/install')], 'en', ['en', 'es']);
+    expect(found({ slug: 'guides/install' }, single)).toMatchObject({ key: 'guides/install' });
+  });
+
+  it('misses a draft once drafts are filtered for production', () => {
+    const published = linkEntries(filterDrafts(raw, true), 'en', ['en', 'es']);
+    expect(found({ slug: 'secret' }, published)).toBeUndefined();
+    expect(found({ slug: 'secret' })).toMatchObject({ key: 'secret' });
+  });
+});
+
+describe('memoByKey', () => {
+  it('loads each key once when enabled, including concurrent calls', async () => {
+    const load = vi.fn(async (key: string) => [key]);
+    const get = memoByKey(load, true);
+    const [a, b] = await Promise.all([get('posts'), get('posts')]);
+    await get('posts');
+    await get('events');
+    expect(a).toBe(b);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads on every call when disabled', async () => {
+    const load = vi.fn(async (key: string) => [key]);
+    const get = memoByKey(load, false);
+    await get('posts');
+    await get('posts');
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a key whose load rejected', async () => {
+    const load = vi
+      .fn<(key: string) => Promise<string[]>>()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce(['ok']);
+    const get = memoByKey(load, true);
+    await expect(get('posts')).rejects.toThrow('boom');
+    expect(await get('posts')).toEqual(['ok']);
   });
 });

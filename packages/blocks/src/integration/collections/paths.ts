@@ -129,6 +129,36 @@ export function entryUrl(
   return withTrailingSlash(`${langPrefix(langBasePath)}${route}/${slug}`, trailingSlash);
 }
 
+/** A route's `lang` and `slug` params, as `collectionEntries` emits them. */
+export interface EntryParams {
+  lang?: string;
+  slug?: string;
+}
+
+const langSegment = (basePath: string) => langPrefix(basePath).replace(/^\//, '');
+
+/** Inverts the `lang` param: absent is the root language (else the default), set is a basePath segment. */
+function languageOfParam(langs: Lang[], defaultLang: string, lang?: string): Lang | undefined {
+  if (lang === undefined) {
+    return (
+      langs.find((l) => langSegment(l.basePath) === '') ?? langs.find((l) => l.code === defaultLang)
+    );
+  }
+  return langs.find((l) => langSegment(l.basePath) === lang);
+}
+
+/** The entry a route's params point to: its slug in that language only, never another language's. */
+export function resolveEntry<E extends RawEntry>(
+  linked: LinkedEntry<E>[],
+  langs: Lang[],
+  defaultLang: string,
+  params: EntryParams
+): LinkedEntry<E> | undefined {
+  const lang = languageOfParam(langs, defaultLang, params.lang);
+  if (!lang || !params.slug) return undefined;
+  return linked.find((l) => l.langCode === lang.code && l.slug === params.slug);
+}
+
 /** Page 1 is the route itself; later pages are `<route>/page/<n>`. */
 export function listUrl(
   langBasePath: string,
@@ -224,4 +254,24 @@ export function listAlternates(
     toggle[lang.code] = hreflang[lang.code] = listUrl(lang.basePath, route, page, trailingSlash);
   }
   return { toggle, hreflang };
+}
+
+/** One shared load per key while `enabled`; a rejected load is forgotten so the next call retries. */
+export function memoByKey<T>(
+  load: (key: string) => Promise<T>,
+  enabled: boolean
+): (key: string) => Promise<T> {
+  if (!enabled) return load;
+  const cache = new Map<string, Promise<T>>();
+  return (key) => {
+    let hit = cache.get(key);
+    if (!hit) {
+      hit = load(key).catch((error: unknown) => {
+        cache.delete(key);
+        throw error;
+      });
+      cache.set(key, hit);
+    }
+    return hit;
+  };
 }
