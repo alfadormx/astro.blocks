@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — 2026-12-02
+
+### Features
+
+- **Callout:** add callout primitive for admonitions ([de426fb](https://github.com/alfadormx/astro.blocks/commit/de426fb8c333478273da25d2ec1843b8236239ed))
+- **collections:** render an entry on an on-demand route ([4d10efa](https://github.com/alfadormx/astro.blocks/commit/4d10efa13816ef47ed71507b1c510f39ef6d786d))
+- **Header:** add left and right site slots ([24870b2](https://github.com/alfadormx/astro.blocks/commit/24870b20f7b716c99d4f384aaf0997b4c688f997))
+
 ## 0.8.0 — 2026-12-01
 
 ### Breaking changes
