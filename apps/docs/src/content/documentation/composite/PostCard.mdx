@@ -11,6 +11,8 @@ import Basic from '~/examples/composite/PostCard/basic.astro';
 import basicSource from '~/examples/composite/PostCard/basic.astro?raw';
 import NoCover from '~/examples/composite/PostCard/no-cover.astro';
 import noCoverSource from '~/examples/composite/PostCard/no-cover.astro?raw';
+import BadgeExample from '~/examples/composite/PostCard/badge.astro';
+import badgeSource from '~/examples/composite/PostCard/badge.astro?raw';
 import Language from '~/examples/composite/PostCard/language.astro';
 import languageSource from '~/examples/composite/PostCard/language.astro?raw';
 
@@ -28,6 +30,14 @@ Leave out `image` for a text-only card. `readingTime: false` hides the reading t
 
 <Example name="no-cover" source={noCoverSource}>
   <NoCover />
+</Example>
+
+## Badge
+
+`badge` takes a [Badge](/documentation/primitives/Badge), such as "New" or "Members only", and shows it beside the date. Every entry card takes one.
+
+<Example name="badge" source={badgeSource}>
+  <BadgeExample />
 </Example>
 
 ## Language

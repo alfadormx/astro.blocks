@@ -26,6 +26,30 @@ describe('EventCard', () => {
     expect(await card({ past: true })).toMatch(/data-entry-card-badge[^>]*>\s*Past/);
   });
 
+  it('renders the past badge with the same classes and text as before', async () => {
+    const badge =
+      (await card({ past: true })).match(/<span[^>]*data-entry-card-badge[^>]*>[^<]*</)?.[0] ?? '';
+    const classes = (badge.match(/class="([^"]*)"/)?.[1] ?? '').split(' ').sort();
+    expect(classes).toEqual(
+      'rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-emphasis'
+        .split(' ')
+        .sort()
+    );
+    expect(badge).toMatch(/>Past<$/);
+  });
+
+  it('shows a consumer badge on an upcoming event', async () => {
+    expect(await card({ badge: { text: 'Free', intent: 'success' } })).toMatch(
+      /data-entry-card-badge[^>]*>Free</
+    );
+  });
+
+  it('lets a consumer badge restyle the past badge', async () => {
+    const html = await card({ past: true, badge: { text: 'Ended', intent: 'warning' } });
+    const badge = html.match(/<span[^>]*data-entry-card-badge[^>]*>Ended</)?.[0] ?? '';
+    expect(badge).toMatch(/class="[^"]*bg-warning/);
+  });
+
   it('localises the past badge and lets pastLabel override it', async () => {
     expect(await card({ past: true, langCode: 'es' })).toContain('Pasado');
     expect(await card({ past: true, pastLabel: 'Ended' })).toContain('Ended');

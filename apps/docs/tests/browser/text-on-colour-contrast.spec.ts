@@ -102,6 +102,18 @@ for (const mode of MODES) {
     }
   });
 
+  test(`Badge text is legible on every intent in ${mode}`, async ({ page }) => {
+    await open(page, '/documentation/primitives/Badge', mode);
+    const section = page.locator('[data-doc-section="intents"]');
+    await expect(section).toBeVisible();
+    for (const intent of CALLOUT_INTENTS) {
+      await expectLegible(
+        section.locator(`[data-badge][data-intent="${intent}"]`),
+        `badge ${intent} ${mode}`
+      );
+    }
+  });
+
   for (const demo of DEMOS) {
     test(`the ${demo} preview bar reaches 4.5:1 in ${mode}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });

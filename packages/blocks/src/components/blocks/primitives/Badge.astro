@@ -1,0 +1,26 @@
+---
+import type { BadgeProps } from '#types/badge.types';
+import { badgeSurfaceClass } from '#utils/intentStyles';
+import { cn } from '#utils/styles';
+
+type Props = BadgeProps;
+
+const {
+  text,
+  intent = 'neutral',
+  class: className,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  slot: _slot,
+  ...attrs
+} = Astro.props;
+
+const rootClass = cn(
+  'rounded-full border px-2 py-0.5 text-xs font-semibold',
+  badgeSurfaceClass(intent),
+  className
+);
+---
+
+<span {...attrs} class={rootClass} data-badge data-intent={intent}>
+  {text}
+</span>

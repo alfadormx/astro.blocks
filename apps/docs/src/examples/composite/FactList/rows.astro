@@ -1,0 +1,15 @@
+---
+import FactList from '@alfadormx/blocks/composite/FactList.astro';
+---
+
+<div class="max-w-sm">
+  <FactList
+    aria-label="Course facts"
+    facts={[
+      { icon: { name: 'heroicons:play-circle' }, label: 'Duration', value: '2 h 30 min' },
+      { icon: { name: 'heroicons:language' }, label: 'Language', value: 'French' },
+      { icon: { name: 'heroicons:book-open' }, label: 'Lessons', value: 12 },
+      { icon: { name: 'heroicons:chart-bar' }, label: 'Level', value: 'Beginner' },
+    ]}
+  />
+</div>

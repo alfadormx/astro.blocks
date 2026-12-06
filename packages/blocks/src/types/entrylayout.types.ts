@@ -1,3 +1,4 @@
+import type { BadgeProps } from './badge.types';
 import type { HeadlineProps } from './headline.types';
 import type { ImageProps } from './image.types';
 
@@ -16,6 +17,8 @@ export interface EntryLayoutProps {
   headline: HeadlineProps;
   /** Cover image above the title. */
   image?: ImageProps;
+  /** Badge such as "Free" or "New" (`data-entry-layout-badge`): over the cover's top-start corner, or above the title when there is no cover. */
+  badge?: BadgeProps;
   /** Tags under the body (default: []). */
   tags?: string[];
   /** Language of the layout's dates and UI strings (default: the site's default language). */

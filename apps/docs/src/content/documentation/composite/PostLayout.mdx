@@ -9,6 +9,8 @@ import Example from '@alfadormx/blocks/composite/Example.astro';
 import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
 import Basic from '~/examples/composite/PostLayout/basic.astro';
 import basicSource from '~/examples/composite/PostLayout/basic.astro?raw';
+import BadgeExample from '~/examples/composite/PostLayout/badge.astro';
+import badgeSource from '~/examples/composite/PostLayout/badge.astro?raw';
 import BodyClass from '~/examples/composite/PostLayout/body-class.astro';
 import bodyClassSource from '~/examples/composite/PostLayout/body-class.astro?raw';
 
@@ -18,6 +20,14 @@ On an entry page, `renderEntry` returns these props as `layout` and the rendered
 
 <Example name="basic" source={basicSource}>
   <Basic />
+</Example>
+
+## Badge
+
+`badge` takes a [Badge](/documentation/primitives/Badge) and lays it over the cover's top-start corner; without `image` it sits above the title. Every entry layout takes one.
+
+<Example name="badge" source={badgeSource}>
+  <BadgeExample />
 </Example>
 
 ## Body width

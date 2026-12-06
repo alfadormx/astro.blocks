@@ -1,7 +1,9 @@
 ---
 // Internal to PostLayout, CaseStudyLayout, EventLayout: cover, title, body typography and tags in one place.
+import Badge from '#components/blocks/primitives/Badge.astro';
 import Headline from '#components/blocks/primitives/Headline.astro';
 import Image from '#components/blocks/primitives/Image.astro';
+import type { BadgeProps } from '#types/badge.types';
 import type { EntryLayoutProps } from '#types/entrylayout.types';
 import type { HeadlineProps } from '#types/headline.types';
 import type { ImageProps } from '#types/image.types';
@@ -15,6 +17,7 @@ interface Props extends EntryLayoutProps {}
 const {
   headline,
   image,
+  badge,
   tags = [],
   langCode,
   class: className,
@@ -34,11 +37,24 @@ const internalImage: Partial<ImageProps> = {
 const mergedHeadline = mergeConfigs<HeadlineProps>({}, internalHeadline, headline);
 const mergedImage = image && mergeConfigs<ImageProps>({}, internalImage, image);
 const strings = entryStrings(langCode);
+const internalBadge: Partial<BadgeProps> = {
+  class: mergedImage ? 'absolute top-3 start-3' : 'self-start',
+};
+const mergedBadge = badge && mergeConfigs<BadgeProps>({}, internalBadge, badge);
 ---
 
 <article class={cn('mx-auto flex w-full max-w-3xl flex-col gap-6', className)} data-entry-layout>
-  {mergedImage && <Image {...mergedImage} />}
+  {mergedImage &&
+    (mergedBadge ? (
+      <div class="relative" data-entry-cover>
+        <Image {...mergedImage} />
+        <Badge {...mergedBadge} data-entry-layout-badge="" />
+      </div>
+    ) : (
+      <Image {...mergedImage} />
+    ))}
   <header class="flex flex-col gap-2">
+    {mergedBadge && !mergedImage && <Badge {...mergedBadge} data-entry-layout-badge="" />}
     <Headline {...mergedHeadline} />
     {Astro.slots.has('header') && (
       <div

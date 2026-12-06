@@ -1,0 +1,33 @@
+---
+title: FactList
+description: A short list of facts, such as duration, language or level, as a description list with an optional icon per fact.
+section: composite
+order: 11
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Rows from '~/examples/composite/FactList/rows.astro';
+import rowsSource from '~/examples/composite/FactList/rows.astro?raw';
+import Tiles from '~/examples/composite/FactList/tiles.astro';
+import tilesSource from '~/examples/composite/FactList/tiles.astro?raw';
+
+## Rows
+
+Each fact is a `label` and a `value`, rendered as a `<dt>` and `<dd>` pair inside a `<dl>`, so assistive tech reads them as name and value. Both are plain text: format durations and numbers before passing them. The icon is decorative and hidden from screen readers unless it has an `ariaLabel`. An empty `facts` list renders nothing.
+
+Attributes other than the props below go on the `<dl>`; `aria-label` names the list.
+
+<Example name="rows" source={rowsSource}>
+  <Rows />
+</Example>
+
+## Tiles
+
+`layout="tiles"` puts each fact in a box, value large above its label. [CaseStudyLayout](/documentation/composite/CaseStudyLayout) renders its `results` this way.
+
+<Example name="tiles" source={tilesSource}>
+  <Tiles />
+</Example>
+
+<ApiReferenceTable component="FactList" category="composite" />

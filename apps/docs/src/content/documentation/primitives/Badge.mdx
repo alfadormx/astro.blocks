@@ -1,0 +1,37 @@
+---
+title: Badge
+description: A short pill label, such as "Free" or "New", coloured by intent. Entry cards and entry layouts take one through their `badge` field.
+section: primitives
+order: 2
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/primitives/Badge/basic.astro';
+import basicSource from '~/examples/primitives/Badge/basic.astro?raw';
+import Intents from '~/examples/primitives/Badge/intents.astro';
+import intentsSource from '~/examples/primitives/Badge/intents.astro?raw';
+
+## Basic
+
+`text` is plain text. The default intent, `neutral`, is an outlined pill on the surface colour; it is the look of the past badge on [EventCard](/documentation/composite/EventCard).
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Intents
+
+Every other intent fills the pill with its colour, and the text turns black or white, whichever reads better on it, so a brand colour override keeps the label legible. The colour is decoration: the text has to say what the badge means.
+
+<Example name="intents" source={intentsSource}>
+  <Intents />
+</Example>
+
+## On cards and pages
+
+[PostCard](/documentation/composite/PostCard), [CaseStudyCard](/documentation/composite/CaseStudyCard) and [EventCard](/documentation/composite/EventCard) show `badge` in the row above the title. [PostLayout](/documentation/composite/PostLayout), [CaseStudyLayout](/documentation/composite/CaseStudyLayout) and [EventLayout](/documentation/composite/EventLayout) put it on the cover's top-start corner, or above the title when there is no cover.
+
+Other attributes, such as `id` or a `data-*` hook, go on the `<span>`.
+
+<ApiReferenceTable component="Badge" category="primitives" />

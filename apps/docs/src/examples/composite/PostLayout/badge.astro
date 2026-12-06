@@ -1,0 +1,15 @@
+---
+import PostLayout from '@alfadormx/blocks/composite/PostLayout.astro';
+---
+
+<PostLayout
+  headline={{ title: 'Getting started with collections', htmlTag: 'h2' }}
+  date={new Date('2026-10-01T12:00:00Z')}
+  badge={{ text: 'Free', intent: 'success' }}
+  image={{
+    src: '~/assets/images/content/writing-notebook.jpg',
+    alt: 'A hand writing notes with a pen in a notebook on a wooden desk',
+  }}
+>
+  <p>Collections let you write content as Markdown files and list them with one block.</p>
+</PostLayout>

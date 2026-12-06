@@ -10,7 +10,7 @@ export interface EventCardProps extends EntryCardProps {
   timezone?: string;
   /** Venue; its name leads the card footer. */
   location?: Pick<EntryLocation, 'name'>;
-  /** Marks the event as over and shows the past badge. */
+  /** Marks the event as over and shows the past badge; a `badge` merges over it and wins. */
   past?: boolean;
   /** Text of the past badge (default: per-language "Past"). */
   pastLabel?: string;

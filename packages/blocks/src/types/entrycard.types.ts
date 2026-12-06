@@ -1,3 +1,4 @@
+import type { BadgeProps } from './badge.types';
 import type { HeadlineProps } from './headline.types';
 import type { ImageProps } from './image.types';
 import type { RichText } from './richtext.types';
@@ -12,6 +13,8 @@ export interface EntryCardProps {
   description?: RichText;
   /** Cover image above the title. */
   image?: ImageProps;
+  /** Badge in the row above the title, such as "Free" or "New" (`data-entry-card-badge`). */
+  badge?: BadgeProps;
   /** Tags in the card footer (default: []). */
   tags?: string[];
   /** Language of the card's dates and UI strings (default: the site's default language). */

@@ -1,0 +1,56 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { FactListProps } from '#types/factlist.types';
+import { cn } from '#utils/styles';
+
+type Props = FactListProps;
+
+const {
+  facts = [],
+  layout = 'rows',
+  class: className,
+  labelClass,
+  valueClass,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  slot: _slot,
+  ...attrs
+} = Astro.props;
+
+const LAYOUT = {
+  rows: {
+    root: 'm-0 flex flex-col divide-y divide-border',
+    fact: 'flex items-center justify-between gap-4 py-2',
+    label: 'flex items-center gap-2 text-emphasis',
+    value: 'm-0 font-semibold text-normal',
+  },
+  tiles: {
+    root: 'm-0 grid grid-cols-2 gap-4 sm:grid-cols-3',
+    fact: 'flex flex-col-reverse rounded-lg border border-border p-4',
+    label: 'text-sm text-emphasis',
+    value: 'm-0 text-3xl font-bold text-emphasis',
+  },
+} as const;
+const styles = LAYOUT[layout];
+---
+
+{facts.length > 0 && (
+  <dl {...attrs} class={cn(styles.root, className)} data-fact-list>
+    {facts.map((fact) => (
+      <div class={styles.fact}>
+        <dt class={cn(styles.label, labelClass)}>
+          {fact.icon?.name && (
+            <Icon
+              name={fact.icon.name}
+              class={cn('size-5 shrink-0', fact.icon.class)}
+              aria-hidden={fact.icon.ariaLabel ? undefined : 'true'}
+              role={fact.icon.ariaLabel ? 'img' : undefined}
+              aria-label={fact.icon.ariaLabel}
+            />
+          )}
+          {fact.label}
+        </dt>
+        <dd class={cn(styles.value, valueClass)}>{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}

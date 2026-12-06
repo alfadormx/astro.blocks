@@ -61,4 +61,28 @@ describe('PostLayout', () => {
       /<div class="flex flex-wrap items-center gap-y-1 text-sm text-emphasis gap-x-6" data-entry-meta>/
     );
   });
+
+  const image = { src: '~/assets/images/hero.jpg', alt: 'Cover' };
+
+  it('overlays the badge on the cover when there is one', async () => {
+    const html = await render({ image, badge: { text: 'Free', intent: 'success' } });
+    const cover = html.match(/<div[^>]*data-entry-cover[^>]*>[\s\S]*?<\/span>/)?.[0] ?? '';
+    expect(cover).toContain('<img');
+    expect(cover).toMatch(
+      /<span[^>]*class="[^"]*absolute[^"]*"[^>]*data-entry-layout-badge|<span[^>]*data-entry-layout-badge[^>]*class="[^"]*absolute/
+    );
+    expect(cover).toMatch(/>Free<\/span>$/);
+  });
+
+  it('puts the badge above the title when there is no cover', async () => {
+    const html = await render({ badge: { text: 'New' } });
+    expect(html).not.toContain('data-entry-cover');
+    expect(html.indexOf('data-entry-layout-badge')).toBeLessThan(html.indexOf('<h1'));
+  });
+
+  it('leaves the cover unwrapped without a badge', async () => {
+    const html = await render({ image });
+    expect(html).not.toContain('data-entry-cover');
+    expect(html).not.toContain('data-entry-layout-badge');
+  });
 });

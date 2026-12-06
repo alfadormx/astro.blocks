@@ -34,6 +34,7 @@ Input, Select, Checkbox, CheckboxGroup, TextArea.
 PostCard, CaseStudyCard and EventCard, through the internal EntryCardBase.
 
 - The eyebrow row (the derived eyebrow and the badge) and the footer row (the lead and the tags) are skeleton wrappers. Each holds several derived parts, not one child, list or slot, so neither takes a `<role>Class`. Restyle the parts through `eyebrowClass` and `tagsClass`.
+- `badge` is a Badge instance on every card and entry layout. EventCard's past badge is an internal layer (`neutral`, `pastLabel` or the per-language string) that the instance merges over and wins. On a layout the badge sits over the cover's top-start corner, or above the title without a cover; the cover wrapper (`data-entry-cover`) is emitted only with a badge.
 
 ## Configurator categories
 

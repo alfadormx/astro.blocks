@@ -1,9 +1,11 @@
 ---
 import { I18N } from 'site-config';
 import EntryCardBase from '#components/blocks/composite/EntryCardBase.astro';
+import type { BadgeProps } from '#types/badge.types';
 import type { EventCardProps } from '#types/eventcard.types';
 import { formatEventRange, localeFor } from '#utils/entryFormat';
 import { entryStrings } from '#utils/entryStrings';
+import { mergeConfigs } from '#utils/mergeConfigs';
 
 type Props = EventCardProps;
 
@@ -16,16 +18,21 @@ const {
   pastLabel,
   readMoreLabel,
   langCode,
+  badge,
   ...card
 } = Astro.props;
 
 const strings = entryStrings(langCode);
+const pastBadge: BadgeProps | undefined = past
+  ? { text: pastLabel ?? strings.past, intent: 'neutral' }
+  : undefined;
+const mergedBadge = pastBadge ? mergeConfigs<BadgeProps>({}, pastBadge, badge) : badge;
 ---
 
 <EntryCardBase
   {...card}
   eyebrow={formatEventRange(start, end, localeFor(langCode, I18N), timezone)}
-  badge={past ? (pastLabel ?? strings.past) : undefined}
+  badge={mergedBadge}
   footerLead={location?.name}
   readMoreLabel={readMoreLabel ?? strings.readMore}
 />

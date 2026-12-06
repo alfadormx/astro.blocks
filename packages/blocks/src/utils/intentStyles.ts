@@ -83,6 +83,17 @@ const CALLOUT_SURFACE: Record<Intent, string> = {
   neutral: 'bg-surface border-border border-l-border-emphasis',
 };
 
+const BADGE_SURFACE: Record<Intent, string> = {
+  primary: 'border-primary bg-primary text-on-primary',
+  secondary: 'border-secondary bg-secondary text-on-secondary',
+  tertiary: 'border-tertiary bg-tertiary text-on-tertiary',
+  accent: 'border-accent bg-accent text-on-accent',
+  success: 'border-success bg-success text-on-success',
+  warning: 'border-warning bg-warning text-on-warning',
+  error: 'border-error bg-error text-on-error',
+  neutral: 'border-border text-emphasis',
+};
+
 const LEGIBLE_TEXT: Record<Intent, string> = {
   primary: 'text-legible-primary',
   secondary: 'text-legible-secondary',
@@ -116,6 +127,10 @@ export function checkedFillClass(intent: Intent): string {
 
 export function calloutSurfaceClass(intent: Intent): string {
   return CALLOUT_SURFACE[intent];
+}
+
+export function badgeSurfaceClass(intent: Intent): string {
+  return BADGE_SURFACE[intent];
 }
 
 export function legibleTextClass(intent: Intent): string {

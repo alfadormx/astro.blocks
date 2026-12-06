@@ -87,6 +87,18 @@ describe('CaseStudyLayout', () => {
     expect(html).toMatch(/<dt[^>]*>Conversion<\/dt>\s*<dd[^>]*>\+38%<\/dd>/);
   });
 
+  it('keeps the results tile markup', async () => {
+    const html = await layout({ results: [{ label: 'Conversion', value: '+38%' }] });
+    const dl = html.match(/<dl[^>]*>/)?.[0] ?? '';
+    expect(dl).toContain('class="m-0 grid grid-cols-2 gap-4 sm:grid-cols-3"');
+    expect(dl).toContain('aria-label="Results"');
+    expect(dl).toContain('data-case-study-results');
+    expect(dl).not.toContain('slot=');
+    expect(html).toContain(
+      '<div class="flex flex-col-reverse rounded-lg border border-border p-4"><dt class="text-sm text-emphasis">Conversion</dt><dd class="m-0 text-3xl font-bold text-emphasis">+38%</dd></div>'
+    );
+  });
+
   it('renders a map only when the location has both coordinates', async () => {
     expect(await layout({ location: { name: 'Here', lat: 1, lon: 2 } })).toContain(
       'data-map-config'

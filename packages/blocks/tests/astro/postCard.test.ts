@@ -70,4 +70,15 @@ describe('PostCard', () => {
 
     expect(html).toMatch(/<p class="[^"]*">A <strong>short<\/strong> excerpt<\/p>/);
   });
+
+  it('renders a badge with its intent classes in the eyebrow row', async () => {
+    const html = await render({ badge: { text: 'Free', intent: 'success' } });
+    const row = html.match(/data-entry-card-eyebrow[\s\S]*?<\/div>/)?.[0] ?? '';
+    const badge = row.match(/<span[^>]*data-entry-card-badge[^>]*>Free</)?.[0] ?? '';
+    expect(badge).toMatch(/class="[^"]*bg-success[^"]*text-on-success/);
+  });
+
+  it('renders no badge when none is set', async () => {
+    expect(await render()).not.toContain('data-entry-card-badge');
+  });
 });

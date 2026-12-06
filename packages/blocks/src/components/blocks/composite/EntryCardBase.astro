@@ -1,5 +1,6 @@
 ---
 // Internal to PostCard, CaseStudyCard, EventCard: one link, focus ring and contrast in one place.
+import Badge from '#components/blocks/primitives/Badge.astro';
 import Headline from '#components/blocks/primitives/Headline.astro';
 import Image from '#components/blocks/primitives/Image.astro';
 import type { EntryCardProps } from '#types/entrycard.types';
@@ -12,7 +13,6 @@ import { cn } from '#utils/styles';
 
 interface Props extends Omit<EntryCardProps, 'langCode'> {
   eyebrow?: string;
-  badge?: string;
   footerLead?: string;
   readMoreLabel: string;
 }
@@ -65,14 +65,7 @@ const hasFooter = Boolean(footerLead) || tags.length > 0;
             {eyebrow}
           </p>
         )}
-        {badge && (
-          <span
-            class="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-emphasis"
-            data-entry-card-badge
-          >
-            {badge}
-          </span>
-        )}
+        {badge && <Badge {...badge} data-entry-card-badge="" />}
       </div>
     )}
     <Headline {...mergedHeadline}>

@@ -2,6 +2,7 @@
 import { I18N } from 'site-config';
 import ContentCarousel from '#components/blocks/composite/ContentCarousel.astro';
 import EntryLayoutBase from '#components/blocks/composite/EntryLayoutBase.astro';
+import FactList from '#components/blocks/composite/FactList.astro';
 import Map from '#components/blocks/primitives/Map.astro';
 import type { CaseStudyLayoutProps } from '#types/casestudylayout.types';
 import type { ContentCarouselProps } from '#types/contentcarousel.types';
@@ -9,7 +10,6 @@ import type { MapProps } from '#types/map.types';
 import { formatDate, localeFor } from '#utils/entryFormat';
 import { entryStrings } from '#utils/entryStrings';
 import { mergeConfigs } from '#utils/mergeConfigs';
-import { cn } from '#utils/styles';
 
 type Props = CaseStudyLayoutProps;
 
@@ -66,19 +66,15 @@ const mergedContentCarousel = mergeConfigs<Omit<ContentCarouselProps, 'items'>>(
     )}
   </Fragment>
   {results.length > 0 && (
-    <dl
-      slot="before"
-      class={cn('m-0 grid grid-cols-2 gap-4 sm:grid-cols-3', resultsClass)}
-      aria-label={strings.results}
-      data-case-study-results
-    >
-      {results.map((result) => (
-        <div class="flex flex-col-reverse rounded-lg border border-border p-4">
-          <dt class="text-sm text-emphasis">{result.label}</dt>
-          <dd class="m-0 text-3xl font-bold text-emphasis">{result.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <Fragment slot="before">
+      <FactList
+        facts={results}
+        layout="tiles"
+        class={resultsClass}
+        aria-label={strings.results}
+        data-case-study-results=""
+      />
+    </Fragment>
   )}
   <slot />
   {gallery.length > 0 && (
