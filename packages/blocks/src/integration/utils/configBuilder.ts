@@ -46,8 +46,8 @@ export interface AnalyticsConfig {
   };
 }
 
-export type PresetName = 'post' | 'caseStudy' | 'event' | 'doc';
-const PRESETS: PresetName[] = ['post', 'caseStudy', 'event', 'doc'];
+export type PresetName = 'post' | 'caseStudy' | 'event' | 'doc' | 'series' | 'part';
+const PRESETS: PresetName[] = ['post', 'caseStudy', 'event', 'doc', 'series', 'part'];
 export type CollectionSort = 'date-desc' | 'date-asc' | 'start-asc' | 'title-asc' | 'order-asc';
 
 const DEFAULT_SORT: Record<PresetName, CollectionSort> = {
@@ -55,6 +55,9 @@ const DEFAULT_SORT: Record<PresetName, CollectionSort> = {
   caseStudy: 'date-desc',
   event: 'start-asc',
   doc: 'order-asc',
+  series: 'title-asc',
+  // Parts are ranked structurally (comparePart); sortEntries never reads this.
+  part: 'order-asc',
 };
 
 export interface RawCollectionSettings {
@@ -63,6 +66,7 @@ export interface RawCollectionSettings {
   path?: string;
   sort?: CollectionSort;
   pageSize?: number;
+  series?: string;
 }
 
 export type RawCollectionsConfig = { timezone?: string } & {
@@ -74,9 +78,11 @@ export interface CollectionSettings {
   route?: string;
   /** Content folder relative to the project root (default: `src/content/<name>`). */
   path: string;
-  /** Resolved sort (default: `start-asc` for `event`, `order-asc` for `doc`, else `date-desc`). */
+  /** Resolved sort (default: `start-asc` for `event`, `order-asc` for `doc`, `title-asc` for `series`, else `date-desc`). */
   sort: CollectionSort;
   pageSize?: number;
+  /** Series collection a part collection belongs to. */
+  series?: string;
 }
 
 export interface CollectionsConfig {
@@ -179,12 +185,34 @@ export const getCollections = (config: Config): CollectionsConfig => {
         `Collection "${name}" has unknown preset "${raw.preset}"; use one of ${PRESETS.join(', ')}`
       );
     }
+    if (raw.preset === 'part' && raw.sort !== undefined) {
+      throw new Error(
+        `Collection "${name}" sets sort, but part order comes from \`order\` and file-name prefixes`
+      );
+    }
+    if (raw.series !== undefined) {
+      if (raw.preset !== 'part') {
+        throw new Error(`Collection "${name}" sets series, which only a part collection takes`);
+      }
+      const target = rest[raw.series];
+      if (!target || typeof target !== 'object') {
+        throw new Error(
+          `Collection "${name}" names series "${raw.series}", which is not declared in config.yaml`
+        );
+      }
+      if (target.preset !== 'series') {
+        throw new Error(
+          `Collection "${name}" names series "${raw.series}", whose preset is "${target.preset}", not "series"`
+        );
+      }
+    }
     entries[name] = {
       preset: raw.preset,
       route: raw.route,
       path: raw.path ?? `src/content/${name}`,
       sort: raw.sort ?? DEFAULT_SORT[raw.preset],
       pageSize: raw.pageSize,
+      series: raw.series,
     };
   }
   return { timezone: typeof timezone === 'string' ? timezone : undefined, entries };

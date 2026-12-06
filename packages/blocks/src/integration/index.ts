@@ -13,6 +13,7 @@ import configBuilder, { type CollectionsConfig, type Config } from './utils/conf
 import loadConfig from './utils/loadConfig';
 import { collectionRegistryDts } from './collections/registry';
 import { collectionsWithoutEntryPages } from './collections/routes';
+import { validateSeries } from './collections/validateSeries';
 import { copyRegistryDts } from './copy/infer';
 import { loadCopy } from './copy/load';
 import { responsiveTables } from './markdown/responsiveTables';
@@ -75,6 +76,14 @@ export default function blocks({
         const rawJsonConfig = (await loadConfig(configFile)) as Config;
         const { SITE, I18N, METADATA, ANALYTICS, COLLECTIONS } = configBuilder(rawJsonConfig);
         collections = COLLECTIONS;
+        const series = validateSeries({
+          root: fileURLToPath(config.root),
+          collections: COLLECTIONS,
+          languages: I18N.languages.map((l) => l.code),
+          defaultLang: I18N.default,
+        });
+        if (series.errors.length) throw new Error(series.errors.join('\n'));
+        for (const warning of series.warnings) logger.warn(warning);
         languageBasePaths = I18N.languages.map((l) => l.basePath);
 
         const copyRoot = fileURLToPath(new URL('src/copy/', config.root));

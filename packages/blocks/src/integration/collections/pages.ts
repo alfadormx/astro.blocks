@@ -15,11 +15,14 @@ import type { TocHeading } from '#types/toc.types';
 import type { CollectionSettings, PresetName } from '../utils/configBuilder';
 import {
   assertNoReservedSlug,
+  comparePart,
   entryAlternates,
   entryUrl,
   filterDrafts,
+  filterSeriesDrafts,
   isPast,
   linkEntries,
+  linkParts,
   listAlternates,
   listUrl,
   memoByKey,
@@ -28,6 +31,7 @@ import {
   sortEntries,
   type EntryParams,
   type LinkedEntry,
+  type LinkedPart,
 } from './paths';
 import type { PresetSchemas } from './presets';
 import { readingMinutes } from './readingTime';
@@ -68,6 +72,8 @@ interface LayoutByPreset {
   caseStudy: CaseStudyLayoutProps;
   event: EventLayoutProps;
   doc: DocEntryData;
+  series: never;
+  part: never;
 }
 
 export interface ListProps {
@@ -96,15 +102,41 @@ function settingsOf(name: string): CollectionSettings & { route: string } {
   return { ...settings, route: settings.route ?? `/${name}` };
 }
 
+function refusePreset(name: string, preset: 'series' | 'part', helper: string): never {
+  throw new Error(`Collection "${name}" uses the ${preset} preset, which ${helper} does not serve`);
+}
+
+function assertFlatPreset(name: string, helper: string): void {
+  const { preset } = settingsOf(name);
+  if (preset === 'series' || preset === 'part') refusePreset(name, preset, helper);
+}
+
 // A production build or server reads a content store fixed at build time, so one load per process serves every page and request.
 const loadLinked = memoByKey(
-  async (name) => {
-    const entries = (await getCollection(name as CollectionKey)) as unknown as StoredEntry[];
-    const all = linkEntries(
-      filterDrafts(entries, import.meta.env.PROD),
-      I18N.default,
-      I18N.languages.map((l: Lang) => l.code)
+  async (name): Promise<LinkedEntry<StoredEntry>[]> => {
+    const { preset, series } = settingsOf(name);
+    const codes = I18N.languages.map((l: Lang) => l.code);
+    const entries = filterDrafts(
+      (await getCollection(name as CollectionKey)) as unknown as StoredEntry[],
+      import.meta.env.PROD
     );
+    let all: LinkedEntry<StoredEntry>[];
+    if (preset === 'part') {
+      let parts = linkParts(entries, I18N.default, codes, series !== undefined);
+      // Dev filters nothing, so it skips loading the series collection.
+      if (series && import.meta.env.PROD) {
+        const owners = (await getCollection(series as CollectionKey)) as unknown as StoredEntry[];
+        parts = filterSeriesDrafts(
+          parts,
+          linkEntries(owners, I18N.default, codes),
+          I18N.default,
+          import.meta.env.PROD
+        );
+      }
+      all = parts;
+    } else {
+      all = linkEntries(entries, I18N.default, codes);
+    }
     assertNoReservedSlug(all, name);
     return all;
   },
@@ -112,7 +144,11 @@ const loadLinked = memoByKey(
 );
 
 async function linked(name: string): Promise<LinkedEntry<StoredEntry>[]> {
-  return sortEntries(await loadLinked(name), settingsOf(name).sort, BUILD_NOW);
+  const all = await loadLinked(name);
+  const { preset, sort } = settingsOf(name);
+  return preset === 'part'
+    ? [...(all as LinkedPart<StoredEntry>[])].sort(comparePart)
+    : sortEntries(all, sort, BUILD_NOW);
 }
 
 const inLang = <E extends LinkedEntry<StoredEntry>>(all: E[], code: string) =>
@@ -144,6 +180,7 @@ export async function collectionIndex<N extends CollectionName>(
   name: N,
   langCode: string
 ): Promise<IndexEntry<N>[]> {
+  assertFlatPreset(name, 'collectionIndex');
   const all = await linked(name);
   const { route } = settingsOf(name);
   const lang = I18N.languages.find((l: Lang) => l.code === langCode)!;
@@ -156,6 +193,7 @@ export async function collectionIndex<N extends CollectionName>(
 
 /** `getStaticPaths` for `[...page].astro`: one path per language per list page. */
 export async function collectionPages(name: CollectionName) {
+  assertFlatPreset(name, 'collectionPages');
   const all = await linked(name);
   return I18N.languages.flatMap((lang: Lang) =>
     pagesFor(name, all, lang).map(({ param, page }) => ({
@@ -167,6 +205,7 @@ export async function collectionPages(name: CollectionName) {
 
 /** `getStaticPaths` for `[slug].astro`: one path per entry per language it is written in. */
 export async function collectionEntries(name: CollectionName) {
+  assertFlatPreset(name, 'collectionEntries');
   const all = await linked(name);
   return I18N.languages.flatMap((lang: Lang) =>
     inLang(all, lang.code).map((l) => ({
@@ -181,6 +220,7 @@ export async function findEntry(
   name: CollectionName,
   params: EntryParams
 ): Promise<EntryProps | undefined> {
+  assertFlatPreset(name, 'findEntry');
   const found = resolveEntry(await linked(name), I18N.languages, I18N.default, params);
   return found && { langCode: found.langCode, collection: name, key: found.key };
 }
@@ -230,6 +270,9 @@ function toCardEntry(name: string, l: LinkedEntry<StoredEntry>): CollectionListE
     }
     case 'doc':
       throw new Error(`Collection "${name}" uses the doc preset, which has no card or list page`);
+    case 'series':
+    case 'part':
+      return refusePreset(name, preset, 'a card');
   }
 }
 
@@ -239,11 +282,13 @@ interface CardPropsByPreset {
   event: EventCardProps;
 }
 
+type CardlessPreset = 'doc' | 'series' | 'part';
+
 /** Maps an entry's data to card props merged over the projected card; an `undefined` value keeps the projection. */
-export type CardMapper<N extends CollectionName> = [PresetOf<N>] extends ['doc']
+export type CardMapper<N extends CollectionName> = [PresetOf<N>] extends [CardlessPreset]
   ? never
   : (data: EntryData<N>) => Partial<
-      Omit<CardPropsByPreset[Exclude<PresetOf<N>, 'doc'>], 'href' | 'langCode'>
+      Omit<CardPropsByPreset[Exclude<PresetOf<N>, CardlessPreset>], 'href' | 'langCode'>
     > & {
       href?: never;
       langCode?: never;
@@ -276,6 +321,7 @@ export async function renderList<N extends CollectionName = CollectionName>(
   { card }: CardOptions<N> = {}
 ): Promise<{ langCode: string; entries: CollectionListEntry[]; page: CollectionListPage }> {
   const { langCode, collection, pageNumber } = astro.props as ListProps;
+  assertFlatPreset(collection, 'renderList');
   const all = await linked(collection);
   const lang = I18N.languages.find((l: Lang) => l.code === langCode)!;
   const pages = pagesFor(collection, all, lang);
@@ -358,6 +404,9 @@ function toLayout(
         langCode: l.langCode,
       } satisfies DocEntryData;
     }
+    case 'series':
+    case 'part':
+      return refusePreset(name, preset, 'renderEntry');
   }
 }
 

@@ -3,7 +3,9 @@ import {
   docSchema,
   eventSchema,
   locationSchema,
+  partSchema,
   postSchema,
+  seriesSchema,
 } from '../../src/integration/collections/presets';
 
 describe('locationSchema', () => {
@@ -63,5 +65,39 @@ describe('docSchema', () => {
     expect(docSchema.safeParse({ ...base, order: 1 }).success).toBe(false);
     expect(docSchema.safeParse({ ...base, section: 'guides' }).success).toBe(false);
     expect(docSchema.safeParse({ ...base, section: 'guides', order: 1 }).success).toBe(true);
+  });
+});
+
+describe('seriesSchema', () => {
+  it('defaults chapters to an empty list', () => {
+    expect(seriesSchema.parse({ title: 't', description: 'd' }).chapters).toEqual([]);
+  });
+
+  it('keeps chapters in list order', () => {
+    const chapters = [
+      { folder: '02-b', title: 'B' },
+      { folder: '01-a', title: 'A' },
+    ];
+    expect(seriesSchema.parse({ title: 't', description: 'd', chapters }).chapters).toEqual(
+      chapters
+    );
+  });
+
+  it('requires a folder and a title on each chapter', () => {
+    expect(
+      seriesSchema.safeParse({ title: 't', description: 'd', chapters: [{ folder: 'a' }] }).success
+    ).toBe(false);
+  });
+});
+
+describe('partSchema', () => {
+  it('leaves duration and order optional', () => {
+    const data = partSchema.parse({ title: 't', description: 'd' });
+    expect(data.duration).toBeUndefined();
+    expect(data.order).toBeUndefined();
+  });
+
+  it.each([-1, 1.5])('rejects duration %s', (duration) => {
+    expect(partSchema.safeParse({ title: 't', description: 'd', duration }).success).toBe(false);
   });
 });

@@ -214,7 +214,7 @@
         "type": "object",
         "properties": {
           "preset": {
-            "enum": ["post", "caseStudy", "event", "doc"],
+            "enum": ["post", "caseStudy", "event", "doc", "series", "part"],
             "description": "Schema and blocks the collection uses."
           },
           "route": {
@@ -228,12 +228,16 @@
           },
           "sort": {
             "enum": ["date-desc", "date-asc", "start-asc", "title-asc", "order-asc"],
-            "description": "List order (default: start-asc for event, order-asc for doc, else date-desc)."
+            "description": "List order (default: start-asc for event, order-asc for doc, title-asc for series, else date-desc). Not allowed on part."
           },
           "pageSize": {
             "type": "integer",
             "minimum": 1,
             "description": "Entries per list page; unset means one page."
+          },
+          "series": {
+            "type": "string",
+            "description": "Series collection this part collection belongs to (part preset only)."
           }
         },
         "required": ["preset"],

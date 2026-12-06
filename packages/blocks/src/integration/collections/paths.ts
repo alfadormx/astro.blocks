@@ -8,6 +8,7 @@ export interface RawEntryData {
   start?: Date;
   end?: Date;
   order?: number;
+  chapters?: { folder: string; title: string }[];
 }
 
 export interface RawEntry {
@@ -44,10 +45,17 @@ export interface Alternates {
 export type LanguageLayout = 'multi' | 'single';
 
 /** An id whose first folder is a language code (`en/hello`) makes the collection multi-language. */
-export function layoutOf(entries: RawEntry[], languageCodes: string[]): LanguageLayout {
-  return entries.some((e) => e.id.includes('/') && languageCodes.includes(e.id.split('/')[0]))
+export function idsLayout(ids: string[], languageCodes: string[]): LanguageLayout {
+  return ids.some((id) => id.includes('/') && languageCodes.includes(id.split('/')[0]))
     ? 'multi'
     : 'single';
+}
+
+export function layoutOf(entries: RawEntry[], languageCodes: string[]): LanguageLayout {
+  return idsLayout(
+    entries.map((e) => e.id),
+    languageCodes
+  );
 }
 
 /** `en/hello` → { lang: 'en', key: 'hello' }; single-language ids use `defaultLang`. */
@@ -75,6 +83,125 @@ export function linkEntries<E extends RawEntry>(
 
 export function filterDrafts<E extends RawEntry>(entries: E[], prod: boolean): E[] {
   return prod ? entries.filter((e) => !e.data.draft) : entries;
+}
+
+export interface PartKey {
+  series?: string;
+  /** Folder name as on disk (`01-basics`), matched against `chapters[].folder`. */
+  chapterFolder?: string;
+  chapter?: string;
+  part: string;
+  prefix?: number;
+}
+
+export interface LinkedPart<E extends RawEntry = RawEntry> extends LinkedEntry<E> {
+  series?: string;
+  chapter?: string;
+  part: string;
+  rank: number;
+}
+
+export interface Chapter<E extends RawEntry = RawEntry> {
+  folder?: string;
+  key?: string;
+  title?: string;
+  parts: LinkedPart<E>[];
+}
+
+const PREFIX = /^(\d+)-(.+)$/;
+
+/** `01-intro` → { name: 'intro', prefix: 1 }; a name without a numeric prefix is kept whole. */
+export function cleanSegment(segment: string): { name: string; prefix?: number } {
+  const m = PREFIX.exec(segment);
+  return m ? { name: m[2], prefix: Number(m[1]) } : { name: segment };
+}
+
+/** Depth after the language folder: with a series, `<series>/<part>` or `<series>/<chapter>/<part>`; without, `<part>` or `<chapter>/<part>`. */
+export function parsePartKey(key: string, hasSeries: boolean, file: string): PartKey {
+  const segments = key.split('/');
+  const rest = hasSeries ? segments.slice(1) : segments;
+  if (rest.length < 1 || rest.length > 2) {
+    const expected = hasSeries
+      ? '<series>/<part> or <series>/<chapter>/<part>'
+      : '<part> or <chapter>/<part>';
+    throw new Error(
+      `Part ${file} is at ${key}, ${segments.length} level(s) deep; expected ${expected}`
+    );
+  }
+  const part = cleanSegment(rest[rest.length - 1]);
+  const chapterFolder = rest.length === 2 ? rest[0] : undefined;
+  return {
+    series: hasSeries ? segments[0] : undefined,
+    chapterFolder,
+    chapter: chapterFolder && cleanSegment(chapterFolder).name,
+    part: part.name,
+    prefix: part.prefix,
+  };
+}
+
+export const partKey = (p: Pick<PartKey, 'series' | 'chapter' | 'part'>) =>
+  [p.series, p.chapter, p.part].filter(Boolean).join('/');
+
+export function linkParts<E extends RawEntry>(
+  entries: E[],
+  defaultLang: string,
+  languageCodes: string[],
+  hasSeries: boolean
+): LinkedPart<E>[] {
+  const layout = layoutOf(entries, languageCodes);
+  return entries.map((entry) => {
+    const { lang, key } = parseEntryId(entry.id, layout, defaultLang);
+    const parsed = parsePartKey(key, hasSeries, entry.id);
+    return {
+      key: partKey(parsed),
+      langCode: lang,
+      slug: entry.data.slug ?? parsed.part,
+      entry,
+      series: parsed.series,
+      chapter: parsed.chapter,
+      part: parsed.part,
+      rank: entry.data.order ?? parsed.prefix ?? Infinity,
+    };
+  });
+}
+
+// Compared with `<`: subtracting two unranked parts gives `Infinity - Infinity`, which is NaN.
+export function comparePart(a: LinkedPart, b: LinkedPart): number {
+  if (a.rank !== b.rank) return a.rank < b.rank ? -1 : 1;
+  return a.entry.data.title.localeCompare(b.entry.data.title);
+}
+
+/** One series translation's parts, by its `chapters` list; with no chapters, one implicit chapter. */
+export function groupChapters<E extends RawEntry>(
+  parts: LinkedPart<E>[],
+  series: LinkedEntry
+): Chapter<E>[] {
+  const own = parts
+    .filter((p) => p.series === series.key && p.langCode === series.langCode)
+    .sort(comparePart);
+  const chapters = series.entry.data.chapters ?? [];
+  if (chapters.length === 0) return [{ parts: own }];
+  return chapters.map(({ folder, title }) => {
+    const key = cleanSegment(folder).name;
+    return { folder, key, title, parts: own.filter((p) => p.chapter === key) };
+  });
+}
+
+/** In production, drops parts whose series (same language, else the default language) is a draft or missing. */
+export function filterSeriesDrafts<E extends RawEntry>(
+  parts: LinkedPart<E>[],
+  series: LinkedEntry[],
+  defaultLang: string,
+  prod: boolean
+): LinkedPart<E>[] {
+  if (!prod) return parts;
+  const find = (key: string, lang: string) =>
+    series.find((s) => s.key === key && s.langCode === lang);
+  return parts.filter((p) => {
+    if (p.series === undefined) return true;
+    const owner = find(p.series, p.langCode) ?? find(p.series, defaultLang);
+    return owner !== undefined && !owner.entry.data.draft;
+  });
 }
 
 const time = (d: Date | undefined) => d?.getTime() ?? 0;

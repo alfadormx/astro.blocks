@@ -23,6 +23,8 @@ import {
   copyFolder,
   copyPage,
   nativeExample,
+  seriesConfigExample,
+  seriesFolderExample,
 } from '~/examples/guides/Collections/snippets';
 
 ## Declaring a collection
@@ -31,21 +33,24 @@ Add a `collections` section to `src/config.yaml`. Each collection names a **pres
 
 <CodeBlock code={configExample} lang="yaml" title="src/config.yaml" />
 
-| Key        | Default                                           | Meaning                                                 |
-| ---------- | ------------------------------------------------- | ------------------------------------------------------- |
-| `preset`   | required                                          | `post`, `caseStudy`, `event` or `doc`                   |
-| `route`    | `/<name>`                                         | URL base the cards link to, without the language prefix |
-| `path`     | `src/content/<name>`                              | Content folder                                          |
-| `sort`     | `date-desc`; events `start-asc`; docs `order-asc` | Also `date-asc`, `title-asc`, `order-asc`               |
-| `pageSize` | none                                              | Entries per list page; unset means one page             |
-| `timezone` | `UTC`                                             | Reserved key: the zone event times show in              |
+| Key        | Default                                                                                      | Meaning                                                       |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `preset`   | required                                                                                     | `post`, `caseStudy`, `event`, `doc`, `series` or `part`       |
+| `route`    | `/<name>`                                                                                    | URL base the cards link to, without the language prefix       |
+| `path`     | `src/content/<name>`                                                                         | Content folder                                                |
+| `sort`     | `date-desc`; events `start-asc`; docs `order-asc`; series `title-asc`; not allowed on `part` | Also `date-asc`, `title-asc`, `order-asc`                     |
+| `pageSize` | none                                                                                         | Entries per list page; unset means one page                   |
+| `series`   | none                                                                                         | On a `part` collection: the `series` collection it belongs to |
+| `timezone` | `UTC`                                                                                        | Reserved key: the zone event times show in                    |
 
 Every preset has `title`, `description` (the card excerpt and meta description), `cover`, `ogImage`, `tags`, `featured`, `draft` and `slug`. On top of those:
 
 - `post`: `date`, `updated`, `author`.
-- `caseStudy`: `date`, `client`, `results` (`label`, `value`), `location`.
+- `caseStudy`: `date`, `client`, `results` (`label`, `value`), `location`, `gallery`.
 - `event`: `start`, `end`, `timezone`, `location`, `registrationUrl`.
 - `doc`: `section`, `order`.
+- `series`: `chapters`, a list of `folder` and `title`; its order is the chapter order.
+- `part`: `duration` (whole seconds), `order`.
 
 A `location` is a name (`Online`) or an object with `name`, `address`, `lat`, `lon` and `zoom`. With coordinates, the entry page shows a map. The site's `src/content.config.ts` is one line, and `getCollection('posts')` is typed from the preset:
 
@@ -84,6 +89,26 @@ An `.mdx` entry can import blocks and render them inline, and import any file as
 `slug` sets the URL segment in that language; it defaults to the file name. The slug `page` is reserved for pagination. Drafts show in development and are left out of `pnpm build`. Reading time is computed from the text.
 
 <CodeBlock code={frontMatterExample} lang="yaml" title="src/content/posts/es/hello-world.md" />
+
+## Series and parts
+
+A course, a tutorial or any multi-part piece is two collections: a `series` collection with one entry per series, and a `part` collection that names it with `series:`.
+
+<CodeBlock code={seriesConfigExample} lang="yaml" title="src/config.yaml" />
+
+Each series has a folder of parts, named after the series file. When the series lists `chapters`, its parts sit in one folder per chapter:
+
+<CodeBlock code={seriesFolderExample} lang="plaintext" />
+
+- A part's key is `<series>/<chapter>/<part>`, or `<series>/<part>` when the series lists no chapters. Translations share a key, as other entries do.
+- A leading `NN-` is dropped from chapter and part names in keys and slugs (`01-intro` becomes `intro`), and the number orders the part. A dated name such as `2024-recap` loses its year the same way.
+- `order` in a part's front matter overrides the number, on the same scale: `order: 1.5` falls between `01-` and `02-`. Parts with neither come last, by title.
+- `chapters[].folder` is the folder name exactly as on disk (`01-basics`), and the list order is the chapter order, whatever the folder numbers say.
+- Translations of a series list the same folders in the same order, and translate only the titles. A series missing in a language falls back to the default language's.
+- A draft series hides all its parts in that language. A draft part hides only itself.
+- The build stops, naming the file, on a part in a chapter folder its series doesn't list, a part whose series doesn't exist, a part directly in a series that lists chapters (or in a chapter folder of one that lists none), two parts that clean to the same key, and translations that list different folders. A listed folder that no language has is a warning.
+
+`collectionPages`, `collectionEntries`, `collectionIndex`, `findEntry`, `renderList`, `renderEntry` and `getFeatured` don't serve these presets: they throw, naming the collection.
 
 ## The two pages
 

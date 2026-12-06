@@ -56,10 +56,21 @@ export const docSchema = baseEntrySchema.extend({
   order: z.number(),
 });
 
+export const seriesSchema = baseEntrySchema.extend({
+  chapters: z.array(z.object({ folder: z.string(), title: z.string() })).default([]),
+});
+
+export const partSchema = baseEntrySchema.extend({
+  duration: z.number().int().nonnegative().optional(),
+  order: z.number().optional(),
+});
+
 export const presetSchemas = {
   post: postSchema,
   caseStudy: caseStudySchema,
   event: eventSchema,
   doc: docSchema,
+  series: seriesSchema,
+  part: partSchema,
 };
 export type PresetSchemas = typeof presetSchemas;

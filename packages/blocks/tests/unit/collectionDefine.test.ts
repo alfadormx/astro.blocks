@@ -161,3 +161,45 @@ describe('defineBlocksCollections extend', () => {
     );
   });
 });
+
+describe('defineBlocksCollections extend on series and part', () => {
+  const COURSES_AND_LESSONS =
+    '  courses:\n    preset: series\n  lessons:\n    preset: part\n    series: courses\n';
+  const base = { title: 'T', description: 'D' };
+  const schemaFor = (name: 'courses' | 'lessons', ext: z.ZodObject) =>
+    schemaOf(
+      (
+        defineBlocksCollections({
+          root: site(COURSES_AND_LESSONS),
+          extend: { [name]: ext } as never,
+        }) as Record<string, unknown>
+      )[name]
+    );
+
+  it('parses an extra field on a series and still defaults chapters', () => {
+    const out = schemaFor('courses', z.object({ level: z.string() })).parse({
+      ...base,
+      level: 'intro',
+    });
+    expect(out).toMatchObject({ level: 'intro', chapters: [] });
+  });
+
+  it('parses an extra field on a part and keeps duration and order', () => {
+    const out = schemaFor('lessons', z.object({ isFree: z.boolean().default(false) })).parse({
+      ...base,
+      duration: 90,
+      order: 2,
+    });
+    expect(out).toMatchObject({ isFree: false, duration: 90, order: 2 });
+  });
+
+  it.each([
+    ['courses', 'chapters', 'series'],
+    ['lessons', 'duration', 'part'],
+    ['lessons', 'order', 'part'],
+  ] as const)('rejects %s extend redefining %s', (name, field, preset) => {
+    expect(() => schemaFor(name, z.object({ [field]: z.string() }))).toThrow(
+      `extend redefines base field "${field}" of preset "${preset}"`
+    );
+  });
+});

@@ -103,4 +103,59 @@ describe('getCollections', () => {
       'order-asc'
     );
   });
+
+  it('passes series through on a part collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    const { entries } = getCollections({
+      collections: {
+        courses: { preset: 'series' },
+        lessons: { preset: 'part', series: 'courses' },
+      },
+    });
+    expect(entries.lessons.series).toBe('courses');
+    expect(entries.courses.sort).toBe('title-asc');
+    expect(entries.lessons.sort).toBe('order-asc');
+  });
+
+  it('allows a part collection without series', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() => getCollections({ collections: { lessons: { preset: 'part' } } })).not.toThrow();
+  });
+
+  it('rejects a series that names an undeclared collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({ collections: { lessons: { preset: 'part', series: 'courses' } } })
+    ).toThrow('Collection "lessons" names series "courses", which is not declared in config.yaml');
+  });
+
+  it('rejects a series that names a collection of another preset', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({
+        collections: { posts: { preset: 'post' }, lessons: { preset: 'part', series: 'posts' } },
+      })
+    ).toThrow('Collection "lessons" names series "posts", whose preset is "post", not "series"');
+  });
+
+  it('rejects series on a collection that is not a part collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({
+        collections: {
+          courses: { preset: 'series' },
+          posts: { preset: 'post', series: 'courses' },
+        },
+      })
+    ).toThrow('Collection "posts" sets series, which only a part collection takes');
+  });
+
+  it('rejects sort on a part collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({ collections: { lessons: { preset: 'part', sort: 'title-asc' } } })
+    ).toThrow(
+      'Collection "lessons" sets sort, but part order comes from `order` and file-name prefixes'
+    );
+  });
 });

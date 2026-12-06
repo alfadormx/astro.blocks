@@ -156,3 +156,16 @@ export const collections = {
     schema: z.object({ title: z.string() }),
   }),
 };`;
+
+export const seriesConfigExample = `collections:
+  courses: { preset: series, route: /courses }
+  lessons: { preset: part, series: courses }`;
+
+export const seriesFolderExample = `src/content/courses/en/seo.md   ← chapters: [{ folder: 01-basics, title: Basics }, { folder: 02-keywords, title: Keywords }]
+src/content/lessons/en/seo/
+  01-basics/
+    01-intro.mdx    ← key seo/basics/intro, first
+    02-setup.mdx    ← key seo/basics/setup
+    extras.mdx      ← no number: after the numbered parts
+  02-keywords/
+    01-research.mdx`;
