@@ -102,6 +102,25 @@ describe('buildBlockRegistry', () => {
 });
 
 describe('API reference defaults', () => {
+  it('documents SeriesNavigation props', () => {
+    const rows = getPropRows('SeriesNavigation', 'composite').rows;
+    expect(rows.map((r) => r.name)).toEqual(
+      expect.arrayContaining([
+        'index',
+        'series',
+        'links',
+        'langCode',
+        'sticky',
+        'breakpoint',
+        'toggleButton',
+        'navigationTree',
+        'class',
+      ])
+    );
+    expect(rows.find((r) => r.name === 'sticky')?.default).toBe('false');
+    expect(rows.find((r) => r.name === 'breakpoint')?.default).toBe("'lg'");
+  });
+
   it('shows the @default tag of the Modal id instead of its initializer', () => {
     const row = getPropRows('Modal', 'layout').rows.find((r) => r.name === 'id');
 

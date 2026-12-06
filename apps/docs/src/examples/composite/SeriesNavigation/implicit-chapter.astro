@@ -1,0 +1,41 @@
+---
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 3,
+  duration: 540,
+  chapters: [
+    {
+      duration: 540,
+      parts: [
+        {
+          key: 'one',
+          href: Astro.url.pathname,
+          title: 'Write a clear title',
+          duration: 120,
+          position: 1,
+          current: true,
+        },
+        {
+          key: 'two',
+          href: '#tip-two',
+          title: 'Describe the page',
+          duration: 420,
+          position: 2,
+          current: false,
+        },
+        {
+          key: 'three',
+          href: '#tip-three',
+          title: 'Link it from the home page',
+          position: 3,
+          current: false,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<SeriesNavigation index={index} toggleButton={false} class="max-w-xs" />

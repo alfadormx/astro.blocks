@@ -1,4 +1,7 @@
+import type { SeriesIndex, SeriesIndexChapter, SeriesIndexPart } from '#types/series.types';
 import type { CollectionSort } from '../utils/configBuilder';
+
+export type { SeriesIndex, SeriesIndexChapter, SeriesIndexPart };
 
 export interface RawEntryData {
   title: string;
@@ -424,30 +427,6 @@ export function resolvePart<E extends RawEntry, S extends RawEntry>(
   return eachPart(tree).find(
     ({ part }) => part.langCode === lang.code && part.segments.join('/') === path
   );
-}
-
-export interface SeriesIndexPart {
-  key: string;
-  href: string;
-  title: string;
-  duration?: number;
-  position: number;
-  current: boolean;
-}
-
-export interface SeriesIndexChapter {
-  key?: string;
-  title?: string;
-  /** Seconds; parts without a duration count 0. */
-  duration: number;
-  parts: SeriesIndexPart[];
-}
-
-export interface SeriesIndex {
-  chapters: SeriesIndexChapter[];
-  partCount: number;
-  /** Seconds; parts without a duration count 0. */
-  duration: number;
 }
 
 export interface PartNeighbours {

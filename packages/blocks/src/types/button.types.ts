@@ -9,6 +9,8 @@ export interface ButtonProps extends Omit<HTMLAttributes<'button'>, 'class'> {
   label?: string;
   /** Secondary text rendered below the label; enables the promotional (subtitle) layout. */
   subtitle?: string;
+  /** Short trailing text after the label, pushed to the far end of a full-width button, such as a duration or a count. Leaves the button's size as it is. */
+  meta?: string;
   /**
    * Arrangement of the icon or image relative to the label. No literal default: when
    * omitted it resolves to 'vertical' if `subtitle` is set, otherwise 'horizontal'.
@@ -60,6 +62,8 @@ export interface ButtonProps extends Omit<HTMLAttributes<'button'>, 'class'> {
   labelClass?: string;
   /** Additional custom classes applied to the subtitle span (default: ''). */
   subtitleClass?: string;
+  /** Classes merged onto the meta span (default: `ml-auto shrink-0 self-start text-xs leading-[inherit] opacity-75 tabular-nums`, which lines it up with the first line of the label). */
+  metaClass?: string;
   /** Additional custom classes applied to the icon wrapper. */
   iconClass?: string;
   /** Horizontal alignment of the button within its wrapping container. */

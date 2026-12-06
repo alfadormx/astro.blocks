@@ -140,6 +140,7 @@ describe('part pages', () => {
     expect(onDemand.metadata).toEqual(fromProps.metadata);
     expect(onDemand.alternates).toEqual(fromProps.alternates);
     expect(onDemand.part).toEqual(fromProps.part);
+    expect(onDemand.part.series.href).toBe('/es/courses/posicionamiento');
     expect(onDemand.alternates.hreflang).toEqual({
       en: '/courses/seo/basics/setup',
       es: '/es/courses/posicionamiento/basics/configuracion',
@@ -147,6 +148,19 @@ describe('part pages', () => {
     expect(onDemand.part.position).toBe(2);
     expect(onDemand.part.chapter.title).toBe('Fundamentos');
     expect(onDemand.html).toContain('Herramientas');
+  });
+
+  it('gives a part its series href, equal on demand', async () => {
+    const en = await render(StaticPart, {
+      props: { langCode: 'en', collection: 'lessons', key: 'seo/basics/setup' },
+      path: '/courses/seo/basics/setup',
+    });
+    const es = await render(StaticPart, {
+      props: { langCode: 'es', collection: 'lessons', key: 'seo/basics/setup' },
+      path: '/es/courses/posicionamiento/basics/configuracion',
+    });
+    expect(en.part.series.href).toBe('/courses/seo');
+    expect(es.part.series.href).toBe('/es/courses/posicionamiento');
   });
 
   it("toggles an untranslated part to that language's series page", async () => {

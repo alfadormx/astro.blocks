@@ -710,6 +710,12 @@ export async function renderPart<N extends CollectionName>(
   const body = await renderBody(located.part);
   const info = partInfo<N>(located);
   const index = seriesIndexOf(located.series, partHref(collection), key);
+  const seriesHref = entryUrl(
+    langOf(langCode).basePath,
+    settingsOf(seriesName).route,
+    info.series.slug,
+    trailingSlash()
+  );
   return {
     entry: located.part.entry as unknown as BlocksEntry<N>,
     Content: body.Content,
@@ -717,7 +723,11 @@ export async function renderPart<N extends CollectionName>(
     langCode,
     metadata: metadataOf('part', located.part.entry.data),
     readingTime: body.readingTime,
-    part: { position: info.position, chapter: info.chapter, series: info.series },
+    part: {
+      position: info.position,
+      chapter: info.chapter,
+      series: { ...info.series, href: seriesHref },
+    },
     index,
     neighbours: partNeighbours(index, key),
   };

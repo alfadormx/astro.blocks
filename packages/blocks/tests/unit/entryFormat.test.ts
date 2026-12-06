@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatEventRange, localeFor } from '~/utils/entryFormat';
+import { formatDate, formatDuration, formatEventRange, localeFor } from '~/utils/entryFormat';
 
 const i18n = {
   default: 'en',
@@ -50,5 +50,20 @@ describe('formatEventRange', () => {
 
   it('shows the start alone without an end', () => {
     expect(formatEventRange(start, undefined, 'en-US', 'UTC')).toMatch(/5:00\s?PM UTC$/);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [30, 'en', '1 min'],
+    [0, 'en', undefined],
+    [undefined, 'en', undefined],
+    [720, 'en', '12 min'],
+    [3570, 'en', '1 h 00'],
+    [3900, 'en', '1 h 05'],
+    [720, 'es', '12 min'],
+    [3900, 'fr', '1 h 05'],
+  ])('formats %s seconds in %s as %s', (seconds, langCode, expected) => {
+    expect(formatDuration(seconds, langCode)).toBe(expected);
   });
 });

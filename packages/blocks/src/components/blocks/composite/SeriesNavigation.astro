@@ -1,0 +1,144 @@
+---
+import Button from '#components/blocks/primitives/Button.astro';
+import type { ButtonProps } from '#types/button.types';
+import type { NavigationTreeProps } from '#types/navigationtree.types';
+import type { SeriesNavigationProps } from '#types/seriesnavigation.types';
+import { entryStrings } from '#utils/entryStrings';
+import { fieldId } from '#utils/field';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { seriesNavigationItems } from '#utils/seriesNavigation';
+import { cn } from '#utils/styles';
+import NavigationTree from './NavigationTree.astro';
+
+type Props = SeriesNavigationProps;
+
+const {
+  index,
+  series,
+  links,
+  langCode,
+  sticky = false,
+  breakpoint = 'lg',
+  toggleButton,
+  navigationTree,
+  class: className,
+} = Astro.props;
+
+const strings = entryStrings(langCode);
+const { items, current } = seriesNavigationItems(index, links, langCode);
+
+const internalNavigationTree: Omit<NavigationTreeProps, 'items' | 'currentPath'> = {
+  expansionStrategy: 'always',
+};
+const tree = mergeConfigs({}, internalNavigationTree, navigationTree);
+
+const internalToggleButton: Partial<ButtonProps> = {
+  label: strings.seriesContents,
+  icon: { name: 'heroicons:bars-3' },
+  variant: 'ghost',
+  intent: 'neutral',
+  size: 'sm',
+};
+const toggle =
+  toggleButton === false
+    ? undefined
+    : mergeConfigs<Partial<ButtonProps>>({}, internalToggleButton, toggleButton);
+
+const panelId = fieldId('series-navigation-panel');
+
+// Sticky sits on the root: the panel's own parent is only as tall as its content, so a sticky panel would never travel.
+const rootClass =
+  cn(
+    sticky &&
+      'sticky top-(--scroll-padding-top,0px) z-30 flex max-h-[calc(100dvh-var(--scroll-padding-top,0px))] flex-col bg-surface',
+    className
+  ) || undefined;
+const barClass = cn('flex items-center gap-2', sticky && 'shrink-0', `${breakpoint}:hidden`);
+const panelClass = sticky ? 'min-h-0 overflow-y-auto' : undefined;
+---
+
+<div class={rootClass} data-series-navigation data-breakpoint={toggle ? breakpoint : undefined}>
+  {toggle && (
+    <div class={barClass} data-series-navigation-bar>
+      <Button
+        {...toggle}
+        aria-expanded="true"
+        aria-controls={panelId}
+        data-series-navigation-toggle
+      />
+      {(series || current) && (
+        <nav
+          aria-label={strings.breadcrumb}
+          class="min-w-0 text-sm"
+          data-series-navigation-breadcrumb
+        >
+          <ol class="m-0 flex list-none items-center gap-1 p-0">
+            {series && (
+              <li class="flex min-w-0 items-center gap-1">
+                <a href={series.href} class="truncate text-muted hover:text-normal">
+                  {series.label}
+                </a>
+                <span aria-hidden="true">›</span>
+              </li>
+            )}
+            {current && (
+              <li class="min-w-0 truncate font-medium" aria-current="page">
+                {current.title}
+              </li>
+            )}
+          </ol>
+        </nav>
+      )}
+    </div>
+  )}
+  <div id={panelId} class={panelClass} data-series-navigation-panel>
+    <NavigationTree {...tree} items={items} currentPath={current?.href ?? ''} />
+  </div>
+</div>
+
+<script>
+  const ROOT = '[data-series-navigation][data-breakpoint]';
+  // Tailwind emits a theme variable only when used, so `--breakpoint-*` may be missing from :root.
+  const FALLBACK: Record<string, string> = {
+    sm: '40rem',
+    md: '48rem',
+    lg: '64rem',
+    xl: '80rem',
+  };
+  const initialised = new WeakSet<HTMLElement>();
+
+  function query(breakpoint: string): MediaQueryList {
+    const token = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--breakpoint-${breakpoint}`)
+      .trim();
+    return window.matchMedia(`(min-width: ${token || FALLBACK[breakpoint] || FALLBACK.lg})`);
+  }
+
+  function setOpen(toggle: HTMLElement, panel: HTMLElement, open: boolean): void {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+
+  function initRoot(root: HTMLElement): void {
+    const toggle = root.querySelector<HTMLElement>('[data-series-navigation-toggle]');
+    const panel = root.querySelector<HTMLElement>('[data-series-navigation-panel]');
+    if (!toggle || !panel) return;
+    const desktop = query(root.dataset.breakpoint ?? 'lg');
+    const sync = () => setOpen(toggle, panel, desktop.matches);
+    sync();
+    desktop.addEventListener('change', sync);
+    toggle.addEventListener('click', () => setOpen(toggle, panel, panel.hidden !== false));
+    root.dataset.seriesNavigationReady = '';
+  }
+
+  function init(): void {
+    document.querySelectorAll<HTMLElement>(ROOT).forEach((root) => {
+      if (initialised.has(root)) return;
+      initialised.add(root);
+      initRoot(root);
+    });
+  }
+
+  init();
+  document.addEventListener('astro:after-swap', init);
+</script>

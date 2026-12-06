@@ -11,6 +11,7 @@ const {
   id,
   label,
   subtitle,
+  meta,
   orientation,
   icon,
   image,
@@ -30,6 +31,7 @@ const {
   class: className = '',
   labelClass = '',
   subtitleClass = '',
+  metaClass,
   iconClass = '',
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   children: _children,
@@ -105,6 +107,11 @@ const finalLabelClass = cn(hasSubtitle && 'font-semibold', labelClass);
 // Subtitle classes
 const finalSubtitleClass = cn('text-xs opacity-90', subtitleClass);
 
+const finalMetaClass = cn(
+  'ml-auto shrink-0 self-start text-xs leading-[inherit] opacity-75 tabular-nums',
+  metaClass
+);
+
 // Icon wrapper classes
 const finalIconClass = cn(icon?.class, iconClass);
 
@@ -141,9 +148,15 @@ const wrapperProps = isSummary ? {} : { class: align ? alignClass : 'contents' }
       ))}
 
     {(label || subtitle) && (
-      <span class={cn('flex flex-col', hasSubtitle && 'items-start')}>
+      <span class={cn('flex flex-col', hasSubtitle && 'items-start', meta && 'min-w-0')}>
         {label && <span class={finalLabelClass}>{label}</span>}
         {subtitle && <span class={finalSubtitleClass}>{subtitle}</span>}
+      </span>
+    )}
+
+    {meta && (
+      <span class={finalMetaClass} data-button-meta>
+        {meta}
       </span>
     )}
 

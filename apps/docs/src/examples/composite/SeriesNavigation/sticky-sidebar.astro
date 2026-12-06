@@ -1,0 +1,57 @@
+---
+import SidebarLeftContainer from '@alfadormx/blocks/layout/SidebarLeftContainer.astro';
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import Headline from '@alfadormx/blocks/primitives/Headline.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const titles = ['Introduction', 'Setup', 'Keywords', 'Titles', 'Links', 'Audit'];
+const part = (title: string, i: number) => ({
+  key: title.toLowerCase(),
+  href: i === 1 ? Astro.url.pathname : `#series-sticky-${title.toLowerCase()}`,
+  title,
+  duration: 180 + i * 120,
+  position: i + 1,
+  current: i === 1,
+});
+const index: SeriesIndex = {
+  partCount: titles.length,
+  duration: 2880,
+  chapters: [
+    { key: 'basics', title: 'Basics', duration: 900, parts: titles.slice(0, 3).map(part) },
+    {
+      key: 'advanced',
+      title: 'Advanced',
+      duration: 1980,
+      parts: titles.slice(3).map((t, i) => part(t, i + 3)),
+    },
+  ],
+};
+---
+
+<SidebarLeftContainer containerWidthType="full" gap="loose">
+  <SeriesNavigation
+    slot="sidebar"
+    sticky
+    index={index}
+    series={{ label: 'SEO course', href: '#series' }}
+  />
+  <article slot="main" id="series-sticky-article">
+    {titles.map((title, i) => (
+      <>
+        <Headline title={title} class={i === 0 ? 'mt-0 mb-2' : 'mt-8 mb-2'} titleClass="text-2xl" />
+        <p class="mb-4">
+          Each part is long enough that the window scrolls well past the example, so the navigation
+          in the sidebar has room to travel while it sticks under the Header.
+        </p>
+        <p class="mb-4">
+          The sidebar cell stretches to the height of the main column, which is what lets the sticky
+          navigation follow the reader down the page and stop at the end of the example.
+        </p>
+        <p class="mb-4">
+          Below the breakpoint the navigation collapses behind its toggle bar, and the bar stays
+          stuck under the Header while an open panel scrolls under it.
+        </p>
+      </>
+    ))}
+  </article>
+</SidebarLeftContainer>

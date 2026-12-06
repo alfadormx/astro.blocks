@@ -13,6 +13,10 @@ const en = {
   results: 'Results',
   gallery: 'Project gallery',
   onThisPage: 'On this page',
+  durationMinutes: (m: number) => `${m} min`,
+  durationHours: (h: number, mm: string) => `${h} h ${mm}`,
+  seriesContents: 'Contents',
+  breadcrumb: 'Breadcrumb',
 };
 
 export type EntryStrings = typeof en;
@@ -34,6 +38,10 @@ const STRINGS: Record<string, EntryStrings> = {
     results: 'Resultados',
     gallery: 'Galería del proyecto',
     onThisPage: 'En esta página',
+    durationMinutes: (m: number) => `${m} min`,
+    durationHours: (h: number, mm: string) => `${h} h ${mm}`,
+    seriesContents: 'Contenido',
+    breadcrumb: 'Ruta de navegación',
   },
 };
 

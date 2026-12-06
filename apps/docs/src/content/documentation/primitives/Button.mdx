@@ -32,6 +32,8 @@ import iconsSource from '~/examples/primitives/Button/icons.astro?raw';
 import IconOnly from '~/examples/primitives/Button/icon-only.astro';
 import iconOnlySource from '~/examples/primitives/Button/icon-only.astro?raw';
 import Subtitle from '~/examples/primitives/Button/subtitle.astro';
+import Meta from '~/examples/primitives/Button/meta.astro';
+import metaSource from '~/examples/primitives/Button/meta.astro?raw';
 import subtitleSource from '~/examples/primitives/Button/subtitle.astro?raw';
 import CustomIcon from '~/examples/primitives/Button/custom-icon.astro';
 import customIconSource from '~/examples/primitives/Button/custom-icon.astro?raw';
@@ -130,6 +132,14 @@ Every coloured intent keeps its text at 4.5:1 or more in both themes. Solid fill
 
 <Example name="subtitle" source={subtitleSource}>
   <Subtitle />
+</Example>
+
+## Trailing meta
+
+`meta` is short text after the label, such as a duration or a count. On a full-width button it sits at the far end; a long label wraps beside it. Unlike `subtitle`, it keeps the button's size. Restyle it with `metaClass`.
+
+<Example name="meta" source={metaSource}>
+  <Meta />
 </Example>
 
 ## Customized icon

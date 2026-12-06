@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import TwoColumnContainer from '~/components/blocks/layout/TwoColumnContainer.astro';
@@ -6,20 +5,9 @@ import ThreeColumnContainer from '~/components/blocks/layout/ThreeColumnContaine
 import FourColumnContainer from '~/components/blocks/layout/FourColumnContainer.astro';
 import SidebarLeftContainer from '~/components/blocks/layout/SidebarLeftContainer.astro';
 import SidebarRightContainer from '~/components/blocks/layout/SidebarRightContainer.astro';
+import { safelist } from './fixtures/safelist';
 
 type Component = Parameters<AstroContainer['renderToString']>[0];
-
-const expand = (pattern: string): string[] => {
-  const match = pattern.match(/\{([^{}]*)\}/);
-  if (!match) return [pattern];
-  const [whole, options] = match;
-  return options.split(',').flatMap((option) => expand(pattern.replace(whole, option)));
-};
-
-const css = fs.readFileSync(new URL('../../src/styles/blocks.css', import.meta.url), 'utf8');
-const safelist = new Set(
-  [...css.matchAll(/@source inline\('([^']+)'\)/g)].flatMap(([, pattern]) => expand(pattern))
-);
 
 const breakpoints = ['sm:', 'md:', 'lg:', 'xl:'];
 

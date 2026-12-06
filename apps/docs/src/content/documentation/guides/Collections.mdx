@@ -137,6 +137,7 @@ The rest render per request from an on-demand sibling. `findPart(name, Astro.par
 - **Route priority.** A prerendered route wins over an on-demand one for the paths it built; every other path falls through to the on-demand file. So the free parts are static and the rest render per request, with the same props, metadata and language toggle.
 - **Mixed series.** If some series list chapters and some don't, their parts have different depths. Either serve them all from `[...path].astro`, or add `[series]/[part].astro` with `filter: (p) => !p.chapter.key` (and `p.chapter.key` in the chaptered file).
 - **`seriesIndex(partCollection, seriesKey, langCode, currentKey?)`** returns `{ chapters, partCount, duration }` for any page, such as a card or a sidebar. `duration` is in seconds; a part without one counts 0. Positions count only the parts written in that language.
+- **Series sidebar.** Pass `index` to [SeriesNavigation](/documentation/composite/SeriesNavigation), with `part.series.data.title` and `part.series.href` (the series page URL in the part's language) as its `series`.
 - The language toggle on a part links its translation, else that language's series page, else its series list, else its home.
 
 `collectionPages`, `collectionEntries`, `collectionIndex`, `findEntry`, `renderList`, `renderEntry` and `getFeatured` still throw on these presets, naming the collection. Series list pages come later.

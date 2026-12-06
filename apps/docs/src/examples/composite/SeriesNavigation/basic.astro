@@ -1,0 +1,56 @@
+---
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 4,
+  duration: 3420,
+  chapters: [
+    {
+      key: 'basics',
+      title: 'Basics',
+      duration: 900,
+      parts: [
+        {
+          key: 'intro',
+          href: '#intro',
+          title: 'Introduction',
+          duration: 240,
+          position: 1,
+          current: false,
+        },
+        {
+          key: 'setup',
+          href: Astro.url.pathname,
+          title: 'Setup',
+          duration: 660,
+          position: 2,
+          current: true,
+        },
+      ],
+    },
+    {
+      key: 'advanced',
+      title: 'Advanced',
+      duration: 2520,
+      parts: [
+        {
+          key: 'links',
+          href: '#links',
+          title: 'Link building',
+          duration: 3900,
+          position: 3,
+          current: false,
+        },
+        { key: 'audit', href: '#audit', title: 'Site audit', position: 4, current: false },
+      ],
+    },
+  ],
+};
+---
+
+<SeriesNavigation
+  index={index}
+  links={[{ label: 'Resources', href: '#resources', icon: { name: 'heroicons:document-text' } }]}
+  class="max-w-xs"
+/>

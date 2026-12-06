@@ -1,0 +1,104 @@
+---
+title: SeriesNavigation
+description: The chapters and parts of a series as a sidebar tree, with durations, the current part, a mobile toggle bar and optional sticky positioning.
+section: composite
+order: 28
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/composite/SeriesNavigation/basic.astro';
+import basicSource from '~/examples/composite/SeriesNavigation/basic.astro?raw';
+import ImplicitChapter from '~/examples/composite/SeriesNavigation/implicit-chapter.astro';
+import implicitChapterSource from '~/examples/composite/SeriesNavigation/implicit-chapter.astro?raw';
+import Mobile from '~/examples/composite/SeriesNavigation/mobile.astro';
+import mobileSource from '~/examples/composite/SeriesNavigation/mobile.astro?raw';
+import ToggleOff from '~/examples/composite/SeriesNavigation/toggle-off.astro';
+import toggleOffSource from '~/examples/composite/SeriesNavigation/toggle-off.astro?raw';
+import StickySidebar from '~/examples/composite/SeriesNavigation/sticky-sidebar.astro';
+import stickySidebarSource from '~/examples/composite/SeriesNavigation/sticky-sidebar.astro?raw';
+
+## Basic
+
+`index` is a `seriesIndex()` result, or the `index` that `renderPart` returns. Each titled chapter is a group that starts open, and each part a link. The part flagged `current` is highlighted and gets `aria-current="page"`; the page URL plays no part, so an index with no current part highlights nothing. `links` render above the chapters, for resources or downloads. This example passes a literal index in the same shape.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Implicit chapter
+
+A series that lists no chapters has one chapter without a title. Its parts render at the top level, with no group around them.
+
+<Example name="implicit-chapter" source={implicitChapterSource}>
+  <ImplicitChapter />
+</Example>
+
+## Durations
+
+A part with a `duration` (in seconds) shows it at the end of its row, as Button `meta`: `12 min` or `1 h 05`, in the language of `langCode`. It rounds to the nearest minute and shows at least `1 min`. A part without a duration shows nothing.
+
+Empty chapters are hidden: `seriesIndex` drops a chapter with no parts in the language.
+
+## Mobile
+
+Below `breakpoint` (`lg` by default) the tree collapses behind a bar holding a toggle and a breadcrumb: the series as a link (from `series`), then the current part. Without `series` the breadcrumb shows the current part only. The toggle opens and closes the tree. This example sets `breakpoint="xl"`, so the bar shows at laptop widths too. Without JavaScript the bar shows but the tree stays open.
+
+The breakpoint is read from the `--breakpoint-<name>` token on `:root`, falling back to Tailwind's defaults. A site that overrides a breakpoint must make the token reach `:root`, for example with `@theme static`.
+
+<Example name="mobile" source={mobileSource}>
+  <Mobile />
+</Example>
+
+## Without collapse
+
+`toggleButton={false}` removes the bar: the tree shows at every width.
+
+<Example name="toggle-off" source={toggleOffSource}>
+  <ToggleOff />
+</Example>
+
+## Sticky sidebar
+
+`sticky` keeps the navigation in view below a sticky Header, reading the `--scroll-padding-top` the Header writes. A tree taller than the viewport scrolls on its own. Below the breakpoint the bar stays under the Header and an open tree scrolls under it. Put the block directly in the `sidebar` slot of `SidebarLeftContainer`: the stretched sidebar cell is what lets it travel.
+
+<Example name="sticky-sidebar" source={stickySidebarSource}>
+  <StickySidebar />
+</Example>
+
+## On a part page
+
+`renderPart` returns everything the block needs:
+
+```astro
+---
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import SidebarLeftContainer from '@alfadormx/blocks/layout/SidebarLeftContainer.astro';
+import { renderPart } from '@alfadormx/blocks/collections';
+
+const { Content, index, part, langCode } = await renderPart(Astro, 'lessons');
+---
+
+<SidebarLeftContainer>
+  <SeriesNavigation
+    slot="sidebar"
+    sticky
+    index={index}
+    series={{ label: part.series.data.title, href: part.series.href }}
+    langCode={langCode}
+  />
+  <article slot="main">
+    <Content />
+  </article>
+</SidebarLeftContainer>
+```
+
+<ApiReferenceTable component="SeriesNavigation" category="composite" />
+
+## Accessibility
+
+- Chapter groups are native `<details>` elements, so they open and close from the keyboard.
+- The current part is a link with `aria-current="page"`.
+- The toggle carries `aria-expanded` and `aria-controls`, pointing at the tree.
+- The breadcrumb is a labelled `<nav>` with an ordered list; its current part has `aria-current="page"`.
+- Without JavaScript the tree stays open and every link works.

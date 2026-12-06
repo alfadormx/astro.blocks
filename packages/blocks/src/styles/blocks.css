@@ -450,3 +450,4 @@
 @source inline('{md:,}mb-{1,2,3}');
 @source inline('mt-{2,3}');
 @source inline('{md:,}mt-{2,3}');
+@source inline('{sm:,md:,lg:,xl:}hidden');

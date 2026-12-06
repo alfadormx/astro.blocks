@@ -1,0 +1,51 @@
+---
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 3,
+  duration: 1500,
+  chapters: [
+    {
+      key: 'basics',
+      title: 'Basics',
+      duration: 900,
+      parts: [
+        {
+          key: 'intro',
+          href: '#intro',
+          title: 'Introduction',
+          duration: 240,
+          position: 1,
+          current: false,
+        },
+        {
+          key: 'setup',
+          href: Astro.url.pathname,
+          title: 'Setup',
+          duration: 660,
+          position: 2,
+          current: true,
+        },
+      ],
+    },
+    {
+      key: 'advanced',
+      title: 'Advanced',
+      duration: 600,
+      parts: [
+        {
+          key: 'links',
+          href: '#links',
+          title: 'Link building',
+          duration: 600,
+          position: 3,
+          current: false,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<SeriesNavigation index={index} series={{ label: 'SEO course', href: '#series' }} breakpoint="xl" />

@@ -1,0 +1,36 @@
+---
+import SeriesNavigation from '@alfadormx/blocks/composite/SeriesNavigation.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 2,
+  duration: 900,
+  chapters: [
+    {
+      key: 'basics',
+      title: 'Basics',
+      duration: 900,
+      parts: [
+        {
+          key: 'intro',
+          href: Astro.url.pathname,
+          title: 'Introduction',
+          duration: 240,
+          position: 1,
+          current: true,
+        },
+        {
+          key: 'setup',
+          href: '#setup',
+          title: 'Setup',
+          duration: 660,
+          position: 2,
+          current: false,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<SeriesNavigation index={index} toggleButton={false} class="max-w-xs" />
