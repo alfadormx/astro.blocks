@@ -71,6 +71,74 @@ describe('collectionsWithoutEntryPages', () => {
   });
 });
 
+describe('collectionsWithoutEntryPages for series and parts', () => {
+  const series = (lessons: Record<string, unknown> = {}) => ({
+    entries: {
+      courses: {
+        preset: 'series' as const,
+        route: '/courses',
+        path: 'c',
+        sort: 'title-asc' as const,
+      },
+      lessons: {
+        preset: 'part' as const,
+        series: 'courses',
+        chapterSegment: true,
+        path: 'l',
+        sort: 'order-asc' as const,
+        ...lessons,
+      },
+    },
+  });
+  const flagged = (config: ReturnType<typeof series>, built: string[], onDemand: RegExp[] = []) =>
+    collectionsWithoutEntryPages(config, ['/', '/es'], built, onDemand);
+
+  it("flags a part collection on its series' route when only series pages are built", () => {
+    expect(flagged(series(), ['courses/seo'])).toEqual([['lessons', '/courses']]);
+  });
+
+  it.each([
+    ['a chaptered part', {}, 'courses/seo/basics/intro'],
+    ['a part without chapter segment', { chapterSegment: false }, 'courses/seo/intro'],
+    ['a part of a series without chapters', {}, 'courses/quick/one'],
+  ])('passes %s', (_, lessons, part) => {
+    expect(flagged(series(lessons), ['courses/seo', part])).toEqual([]);
+  });
+
+  it('flags a deeper path than chapterSegment: false produces', () => {
+    expect(
+      flagged(series({ chapterSegment: false }), ['courses/seo', 'courses/seo/basics/intro'])
+    ).toEqual([['lessons', '/courses']]);
+  });
+
+  it('flags a series with only list pages built', () => {
+    expect(flagged(series(), ['courses/page/2', 'courses/seo/basics/intro'])).toEqual([
+      ['courses', '/courses'],
+    ]);
+  });
+
+  it('does not take a series list page for a part of a series without chapters', () => {
+    expect(flagged(series(), ['courses/seo', 'courses/page/2'])).toEqual([['lessons', '/courses']]);
+  });
+
+  it('passes both on a rest-param on-demand route', () => {
+    expect(flagged(series(), [], [/^(?:\/(.*?))?\/courses\/(.*?)\/?$/])).toEqual([]);
+  });
+
+  it('passes the series and flags the parts on a one-segment on-demand route', () => {
+    expect(flagged(series(), [], [/^\/courses\/([^/]+?)\/?$/])).toEqual([['lessons', '/courses']]);
+  });
+
+  it("uses a part collection's own route", () => {
+    expect(
+      flagged(series({ route: '/lessons' }), ['courses/seo', 'lessons/seo/basics/intro'])
+    ).toEqual([]);
+    expect(
+      flagged(series({ route: '/lessons' }), ['courses/seo', 'courses/seo/basics/intro'])
+    ).toEqual([['lessons', '/lessons']]);
+  });
+});
+
 describe('getCollections', () => {
   it('rejects an unknown preset by name', async () => {
     const { getCollections } = await import('../../src/integration/utils/configBuilder');
@@ -148,6 +216,36 @@ describe('getCollections', () => {
         },
       })
     ).toThrow('Collection "posts" sets series, which only a part collection takes');
+  });
+
+  it('rejects chapterSegment on a collection that is not a part collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({ collections: { posts: { preset: 'post', chapterSegment: false } } })
+    ).toThrow('Collection "posts" sets chapterSegment, which only a part collection takes');
+  });
+
+  it('rejects a chapterSegment that is not a boolean', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({
+        collections: { lessons: { preset: 'part', chapterSegment: 'no' as never } },
+      })
+    ).toThrow('Collection "lessons" has chapterSegment "no"; use true or false');
+  });
+
+  it('resolves chapterSegment to true on a part collection and keeps false', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    const { entries } = getCollections({
+      collections: {
+        lessons: { preset: 'part' },
+        tips: { preset: 'part', chapterSegment: false },
+        posts: { preset: 'post' },
+      },
+    });
+    expect(entries.lessons.chapterSegment).toBe(true);
+    expect(entries.tips.chapterSegment).toBe(false);
+    expect(entries.posts).not.toHaveProperty('chapterSegment');
   });
 
   it('rejects sort on a part collection', async () => {

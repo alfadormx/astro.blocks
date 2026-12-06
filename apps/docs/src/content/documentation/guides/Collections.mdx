@@ -25,6 +25,9 @@ import {
   nativeExample,
   seriesConfigExample,
   seriesFolderExample,
+  seriesPage,
+  partPage,
+  onDemandPartPage,
 } from '~/examples/guides/Collections/snippets';
 
 ## Declaring a collection
@@ -33,15 +36,16 @@ Add a `collections` section to `src/config.yaml`. Each collection names a **pres
 
 <CodeBlock code={configExample} lang="yaml" title="src/config.yaml" />
 
-| Key        | Default                                                                                      | Meaning                                                       |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `preset`   | required                                                                                     | `post`, `caseStudy`, `event`, `doc`, `series` or `part`       |
-| `route`    | `/<name>`                                                                                    | URL base the cards link to, without the language prefix       |
-| `path`     | `src/content/<name>`                                                                         | Content folder                                                |
-| `sort`     | `date-desc`; events `start-asc`; docs `order-asc`; series `title-asc`; not allowed on `part` | Also `date-asc`, `title-asc`, `order-asc`                     |
-| `pageSize` | none                                                                                         | Entries per list page; unset means one page                   |
-| `series`   | none                                                                                         | On a `part` collection: the `series` collection it belongs to |
-| `timezone` | `UTC`                                                                                        | Reserved key: the zone event times show in                    |
+| Key              | Default                                                                                      | Meaning                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `preset`         | required                                                                                     | `post`, `caseStudy`, `event`, `doc`, `series` or `part`       |
+| `route`          | `/<name>`                                                                                    | URL base the cards link to, without the language prefix       |
+| `path`           | `src/content/<name>`                                                                         | Content folder                                                |
+| `sort`           | `date-desc`; events `start-asc`; docs `order-asc`; series `title-asc`; not allowed on `part` | Also `date-asc`, `title-asc`, `order-asc`                     |
+| `pageSize`       | none                                                                                         | Entries per list page; unset means one page                   |
+| `series`         | none                                                                                         | On a `part` collection: the `series` collection it belongs to |
+| `chapterSegment` | `true`                                                                                       | On a `part` collection: put the chapter folder in part URLs   |
+| `timezone`       | `UTC`                                                                                        | Reserved key: the zone event times show in                    |
 
 Every preset has `title`, `description` (the card excerpt and meta description), `cover`, `ogImage`, `tags`, `featured`, `draft` and `slug`. On top of those:
 
@@ -108,7 +112,34 @@ Each series has a folder of parts, named after the series file. When the series 
 - A draft series hides all its parts in that language. A draft part hides only itself.
 - The build stops, naming the file, on a part in a chapter folder its series doesn't list, a part whose series doesn't exist, a part directly in a series that lists chapters (or in a chapter folder of one that lists none), two parts that clean to the same key, and translations that list different folders. A listed folder that no language has is a warning.
 
-`collectionPages`, `collectionEntries`, `collectionIndex`, `findEntry`, `renderList`, `renderEntry` and `getFeatured` don't serve these presets: they throw, naming the collection.
+### Series and part pages
+
+A series lives at `/{lang}/{route}/{series}` and a part at `/{lang}/{route}/{series}/{chapter}/{part}`. The chapter segment is the folder name without its number, the same in every language; `chapterSegment: false` drops it. The series and part segments use each language's `slug`. A part collection without a `route` uses its series'. A series that lists no chapters has no chapter segment in its part URLs.
+
+<CodeBlock code={seriesPage} lang="astro" title="src/pages/[...lang]/courses/[series].astro" />
+
+`renderPart` returns the part's place in its series (`part.position`, `part.chapter`, `part.series`), the series `index`, and `neighbours`, the previous and next part across chapters, ready for `Pager`. This page prerenders only the free parts:
+
+<CodeBlock
+  code={partPage}
+  lang="astro"
+  title="src/pages/[...lang]/courses/[series]/[chapter]/[part].astro"
+/>
+
+The rest render per request from an on-demand sibling. `findPart(name, Astro.params)` joins every param but `lang`, so the file can be named `[...path].astro`. It returns the part's props, or `undefined` for an unknown series, chapter or part, a missing translation, or a draft in production.
+
+<CodeBlock
+  code={onDemandPartPage}
+  lang="astro"
+  title="src/pages/[...lang]/courses/[...path].astro"
+/>
+
+- **Route priority.** A prerendered route wins over an on-demand one for the paths it built; every other path falls through to the on-demand file. So the free parts are static and the rest render per request, with the same props, metadata and language toggle.
+- **Mixed series.** If some series list chapters and some don't, their parts have different depths. Either serve them all from `[...path].astro`, or add `[series]/[part].astro` with `filter: (p) => !p.chapter.key` (and `p.chapter.key` in the chaptered file).
+- **`seriesIndex(partCollection, seriesKey, langCode, currentKey?)`** returns `{ chapters, partCount, duration }` for any page, such as a card or a sidebar. `duration` is in seconds; a part without one counts 0. Positions count only the parts written in that language.
+- The language toggle on a part links its translation, else that language's series page, else its series list, else its home.
+
+`collectionPages`, `collectionEntries`, `collectionIndex`, `findEntry`, `renderList`, `renderEntry` and `getFeatured` still throw on these presets, naming the collection. Series list pages come later.
 
 ## The two pages
 
@@ -126,7 +157,7 @@ A `doc` collection has no list page and no card. This site's `documentation` col
 
 A page that decides per request, such as members-only posts or paid lessons, sets `export const prerender = false` and renders on the server, so the site needs an [adapter](https://docs.astro.build/en/guides/on-demand-rendering/). There is no `getStaticPaths`: `findEntry(name, Astro.params)` reads the `lang` and `slug` params and returns the entry's props, or `undefined` when the slug is unknown, the entry isn't written in that language, or it is a draft in production. Check access with `found.key` before passing `found` to `renderEntry`, so the body is never rendered for a visitor who can't read it.
 
-<CodeBlock code={onDemandEntryPage} lang="astro" title="src/pages/[...lang]/lessons/[slug].astro" />
+<CodeBlock code={onDemandEntryPage} lang="astro" title="src/pages/[...lang]/blog/[slug].astro" />
 
 Answer a miss with a 404 response. A site with a `404.astro` page can `return Astro.rewrite('/404')` instead. Drafts, translated slugs, the language toggle and `hreflang` work as on a static entry page.
 

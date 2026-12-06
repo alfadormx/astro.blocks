@@ -3,5 +3,7 @@ declare namespace AstroBlocks {
   interface CollectionRegistry {
     posts: 'post';
     notes: 'post';
+    courses: 'series';
+    lessons: 'part';
   }
 }

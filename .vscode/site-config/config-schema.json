@@ -238,6 +238,10 @@
           "series": {
             "type": "string",
             "description": "Series collection this part collection belongs to (part preset only)."
+          },
+          "chapterSegment": {
+            "type": "boolean",
+            "description": "Part collections only: put the chapter folder in part URLs (default true)."
           }
         },
         "required": ["preset"],

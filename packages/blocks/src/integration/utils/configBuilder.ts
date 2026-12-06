@@ -67,6 +67,7 @@ export interface RawCollectionSettings {
   sort?: CollectionSort;
   pageSize?: number;
   series?: string;
+  chapterSegment?: boolean;
 }
 
 export type RawCollectionsConfig = { timezone?: string } & {
@@ -83,6 +84,8 @@ export interface CollectionSettings {
   pageSize?: number;
   /** Series collection a part collection belongs to. */
   series?: string;
+  /** Part collections only: put the chapter folder in part URLs (default `true`). */
+  chapterSegment?: boolean;
 }
 
 export interface CollectionsConfig {
@@ -206,6 +209,18 @@ export const getCollections = (config: Config): CollectionsConfig => {
         );
       }
     }
+    if (raw.chapterSegment !== undefined) {
+      if (raw.preset !== 'part') {
+        throw new Error(
+          `Collection "${name}" sets chapterSegment, which only a part collection takes`
+        );
+      }
+      if (typeof raw.chapterSegment !== 'boolean') {
+        throw new Error(
+          `Collection "${name}" has chapterSegment ${JSON.stringify(raw.chapterSegment)}; use true or false`
+        );
+      }
+    }
     entries[name] = {
       preset: raw.preset,
       route: raw.route,
@@ -213,6 +228,7 @@ export const getCollections = (config: Config): CollectionsConfig => {
       sort: raw.sort ?? DEFAULT_SORT[raw.preset],
       pageSize: raw.pageSize,
       series: raw.series,
+      ...(raw.preset === 'part' ? { chapterSegment: raw.chapterSegment ?? true } : {}),
     };
   }
   return { timezone: typeof timezone === 'string' ? timezone : undefined, entries };

@@ -50,3 +50,9 @@ collections:
   notes:
     preset: post
     route: /notes
+  courses:
+    preset: series
+    route: /courses
+  lessons:
+    preset: part
+    series: courses

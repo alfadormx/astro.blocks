@@ -9,6 +9,7 @@ export interface RawEntryData {
   end?: Date;
   order?: number;
   chapters?: { folder: string; title: string }[];
+  duration?: number;
 }
 
 export interface RawEntry {
@@ -265,13 +266,25 @@ export interface EntryParams {
 const langSegment = (basePath: string) => langPrefix(basePath).replace(/^\//, '');
 
 /** Inverts the `lang` param: absent is the root language (else the default), set is a basePath segment. */
-function languageOfParam(langs: Lang[], defaultLang: string, lang?: string): Lang | undefined {
+export function languageOfParam(
+  langs: Lang[],
+  defaultLang: string,
+  lang?: string
+): Lang | undefined {
   if (lang === undefined) {
     return (
       langs.find((l) => langSegment(l.basePath) === '') ?? langs.find((l) => l.code === defaultLang)
     );
   }
   return langs.find((l) => langSegment(l.basePath) === lang);
+}
+
+/** Every route param but `lang`, joined in route order: `[series]/[chapter]/[part]` and `[...path]` give the same path. */
+export function pathOfParams(params: Record<string, string | undefined>): string {
+  return Object.entries(params)
+    .filter(([name, value]) => name !== 'lang' && value)
+    .map(([, value]) => value)
+    .join('/');
 }
 
 /** The entry a route's params point to: its slug in that language only, never another language's. */
@@ -284,6 +297,205 @@ export function resolveEntry<E extends RawEntry>(
   const lang = languageOfParam(langs, defaultLang, params.lang);
   if (!lang || !params.slug) return undefined;
   return linked.find((l) => l.langCode === lang.code && l.slug === params.slug);
+}
+
+export interface TreePart<E extends RawEntry = RawEntry> extends LinkedPart<E> {
+  /** 1-based, per language, continuous across chapters. */
+  position: number;
+  /** URL segments after the route: series slug, chapter key when shown, part slug. */
+  segments: string[];
+}
+
+export interface TreeChapter<E extends RawEntry = RawEntry> {
+  key?: string;
+  title?: string;
+  parts: TreePart<E>[];
+}
+
+export interface TreeSeries<E extends RawEntry = RawEntry, S extends RawEntry = RawEntry> {
+  key: string;
+  langCode: string;
+  /** This language's series entry, else the default language's. */
+  series: LinkedEntry<S>;
+  chapters: TreeChapter<E>[];
+}
+
+export type SeriesTree<E extends RawEntry = RawEntry, S extends RawEntry = RawEntry> = TreeSeries<
+  E,
+  S
+>[];
+
+export interface LocatedPart<E extends RawEntry = RawEntry, S extends RawEntry = RawEntry> {
+  series: TreeSeries<E, S>;
+  chapter: TreeChapter<E>;
+  part: TreePart<E>;
+}
+
+export const partSegments = (
+  seriesSlug: string,
+  chapter: string | undefined,
+  partSlug: string,
+  chapterSegment: boolean
+) =>
+  [seriesSlug, chapterSegment ? chapter : undefined, partSlug].filter(
+    (s): s is string => s !== undefined
+  );
+
+export function partUrl(
+  langBasePath: string,
+  route: string,
+  segments: string[],
+  trailingSlash: boolean
+): string {
+  return withTrailingSlash(
+    `${langPrefix(langBasePath)}${route}/${segments.join('/')}`,
+    trailingSlash
+  );
+}
+
+/** Per language, per series with parts in it: chapters in list order with positioned parts; chapters with no parts are left out. */
+export function buildSeriesTree<E extends RawEntry, S extends RawEntry>(
+  parts: LinkedPart<E>[],
+  series: LinkedEntry<S>[],
+  languageCodes: string[],
+  defaultLang: string,
+  chapterSegment: boolean,
+  collection: string
+): SeriesTree<E, S> {
+  const find = (key: string, lang: string) =>
+    series.find((s) => s.key === key && s.langCode === lang);
+  const tree: SeriesTree<E, S> = [];
+  for (const langCode of languageCodes) {
+    const own = parts.filter((p) => p.langCode === langCode);
+    for (const key of new Set(own.map((p) => p.series!))) {
+      const owner = find(key, langCode) ?? find(key, defaultLang);
+      if (!owner) continue;
+      let position = 0;
+      // groupChapters scopes by the series entry's language; a fallback owner is relabelled to this one.
+      const chapters = groupChapters(own, { ...owner, langCode })
+        .filter((c) => c.parts.length > 0)
+        .map((c) => ({
+          key: c.key,
+          title: c.title,
+          parts: c.parts.map((p) => ({
+            ...p,
+            position: ++position,
+            segments: partSegments(owner.slug, p.chapter, p.slug, chapterSegment),
+          })),
+        }));
+      tree.push({ key, langCode, series: owner, chapters });
+    }
+  }
+  assertUniquePartUrls(tree, collection);
+  return tree;
+}
+
+export const eachPart = <E extends RawEntry, S extends RawEntry>(
+  tree: SeriesTree<E, S>
+): LocatedPart<E, S>[] =>
+  tree.flatMap((series) =>
+    series.chapters.flatMap((chapter) => chapter.parts.map((part) => ({ series, chapter, part })))
+  );
+
+function assertUniquePartUrls(tree: SeriesTree, collection: string): void {
+  const seen = new Map<string, string>();
+  for (const { part } of eachPart(tree)) {
+    const id = `${part.langCode}:${part.segments.join('/')}`;
+    const other = seen.get(id);
+    if (other) {
+      throw new Error(
+        `Collection "${collection}": parts "${other}" and "${part.key}" share the URL /${part.segments.join('/')} in ${part.langCode}`
+      );
+    }
+    seen.set(id, part.key);
+  }
+}
+
+/** The part a route's params point to, in that language only; any other depth or segment misses. */
+export function resolvePart<E extends RawEntry, S extends RawEntry>(
+  tree: SeriesTree<E, S>,
+  langs: Lang[],
+  defaultLang: string,
+  params: Record<string, string | undefined>
+): LocatedPart<E, S> | undefined {
+  const lang = languageOfParam(langs, defaultLang, params.lang);
+  const path = pathOfParams(params);
+  if (!lang || !path) return undefined;
+  return eachPart(tree).find(
+    ({ part }) => part.langCode === lang.code && part.segments.join('/') === path
+  );
+}
+
+export interface SeriesIndexPart {
+  key: string;
+  href: string;
+  title: string;
+  duration?: number;
+  position: number;
+  current: boolean;
+}
+
+export interface SeriesIndexChapter {
+  key?: string;
+  title?: string;
+  /** Seconds; parts without a duration count 0. */
+  duration: number;
+  parts: SeriesIndexPart[];
+}
+
+export interface SeriesIndex {
+  chapters: SeriesIndexChapter[];
+  partCount: number;
+  /** Seconds; parts without a duration count 0. */
+  duration: number;
+}
+
+export interface PartNeighbours {
+  prevButton?: { href: string; subtitle: string };
+  nextButton?: { href: string; subtitle: string };
+}
+
+export const EMPTY_INDEX: SeriesIndex = { chapters: [], partCount: 0, duration: 0 };
+
+export function seriesIndexOf(
+  series: TreeSeries | undefined,
+  urlOf: (part: TreePart) => string,
+  currentKey?: string
+): SeriesIndex {
+  if (!series) return EMPTY_INDEX;
+  const chapters = series.chapters.map((c) => {
+    const parts = c.parts.map((p) => ({
+      key: p.key,
+      href: urlOf(p),
+      title: p.entry.data.title,
+      duration: p.entry.data.duration,
+      position: p.position,
+      current: p.key === currentKey,
+    }));
+    return {
+      key: c.key,
+      title: c.title,
+      duration: parts.reduce((s, p) => s + (p.duration ?? 0), 0),
+      parts,
+    };
+  });
+  return {
+    chapters,
+    partCount: chapters.reduce((n, c) => n + c.parts.length, 0),
+    duration: chapters.reduce((s, c) => s + c.duration, 0),
+  };
+}
+
+/** Previous and next part across chapter boundaries, as Pager buttons; none when `currentKey` isn't in the index. */
+export function partNeighbours(index: SeriesIndex, currentKey: string): PartNeighbours {
+  const flat = index.chapters.flatMap((c) => c.parts);
+  const i = flat.findIndex((p) => p.key === currentKey);
+  if (i < 0) return {};
+  const button = (p: SeriesIndexPart) => ({ href: p.href, subtitle: p.title });
+  return {
+    ...(i > 0 ? { prevButton: button(flat[i - 1]) } : {}),
+    ...(i < flat.length - 1 ? { nextButton: button(flat[i + 1]) } : {}),
+  };
 }
 
 /** Page 1 is the route itself; later pages are `<route>/page/<n>`. */
@@ -354,6 +566,42 @@ export function entryAlternates(
       );
     } else if (langsWithList.has(lang.code)) {
       toggle[lang.code] = listUrl(lang.basePath, route, 1, trailingSlash);
+    } else {
+      toggle[lang.code] = withTrailingSlash(lang.basePath, trailingSlash);
+    }
+  }
+  return { toggle, hreflang };
+}
+
+/** Toggle: the translation, else that language's series page, else its series list, else its home. hreflang: translations only. */
+export function partAlternates(
+  key: string,
+  seriesKey: string,
+  tree: SeriesTree,
+  series: LinkedEntry[],
+  langs: Lang[],
+  route: string,
+  seriesRoute: string,
+  trailingSlash: boolean,
+  langsWithSeriesList: ReadonlySet<string>
+): Alternates {
+  const toggle: Record<string, string> = {};
+  const hreflang: Record<string, string> = {};
+  const parts = eachPart(tree);
+  for (const lang of langs) {
+    const translation = parts.find(({ part }) => part.key === key && part.langCode === lang.code);
+    const owner = series.find((s) => s.key === seriesKey && s.langCode === lang.code);
+    if (translation) {
+      toggle[lang.code] = hreflang[lang.code] = partUrl(
+        lang.basePath,
+        route,
+        translation.part.segments,
+        trailingSlash
+      );
+    } else if (owner) {
+      toggle[lang.code] = entryUrl(lang.basePath, seriesRoute, owner.slug, trailingSlash);
+    } else if (langsWithSeriesList.has(lang.code)) {
+      toggle[lang.code] = listUrl(lang.basePath, seriesRoute, 1, trailingSlash);
     } else {
       toggle[lang.code] = withTrailingSlash(lang.basePath, trailingSlash);
     }

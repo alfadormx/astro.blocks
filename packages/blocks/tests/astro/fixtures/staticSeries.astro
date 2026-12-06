@@ -1,0 +1,14 @@
+---
+import { renderSeries } from '~/integration/collections/pages';
+
+const { Content, metadata, index } = await renderSeries(Astro, 'courses');
+---
+
+<article
+  data-props={JSON.stringify(Astro.props)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+  data-index={JSON.stringify(index)}
+>
+  <Content />
+</article>

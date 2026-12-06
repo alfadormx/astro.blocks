@@ -162,12 +162,10 @@ describe('validateSeries', () => {
 });
 
 const fixtureConfig = new URL('../fixture/src/config.yaml', import.meta.url);
-const SERIES_COLLECTIONS =
-  '  courses:\n    preset: series\n  lessons:\n    preset: part\n    series: courses\n';
 
 async function setup(files: Record<string, string>) {
   const root = site({
-    'src/config.yaml': fs.readFileSync(fixtureConfig, 'utf8') + SERIES_COLLECTIONS,
+    'src/config.yaml': fs.readFileSync(fixtureConfig, 'utf8'),
     ...files,
   });
   const logger = { warn: vi.fn(), info: vi.fn() };

@@ -15,7 +15,10 @@ import type { TocHeading } from '#types/toc.types';
 import type { CollectionSettings, PresetName } from '../utils/configBuilder';
 import {
   assertNoReservedSlug,
+  buildSeriesTree,
   comparePart,
+  eachPart,
+  EMPTY_INDEX,
   entryAlternates,
   entryUrl,
   filterDrafts,
@@ -27,16 +30,31 @@ import {
   listUrl,
   memoByKey,
   paginate,
+  partAlternates,
+  partNeighbours,
+  partUrl,
+  pathOfParams,
   resolveEntry,
+  resolvePart,
+  seriesIndexOf,
   sortEntries,
   type EntryParams,
   type LinkedEntry,
   type LinkedPart,
+  type LocatedPart,
+  type SeriesIndex,
+  type TreePart,
 } from './paths';
 import type { PresetSchemas } from './presets';
 import { readingMinutes } from './readingTime';
 
-export type { EntryParams } from './paths';
+export type {
+  EntryParams,
+  PartNeighbours,
+  SeriesIndex,
+  SeriesIndexChapter,
+  SeriesIndexPart,
+} from './paths';
 
 export type CollectionName = keyof AstroBlocks.CollectionRegistry;
 type PresetOf<N extends CollectionName> = AstroBlocks.CollectionRegistry[N] & PresetName;
@@ -110,6 +128,21 @@ function assertFlatPreset(name: string, helper: string): void {
   const { preset } = settingsOf(name);
   if (preset === 'series' || preset === 'part') refusePreset(name, preset, helper);
 }
+
+function assertPreset(name: string, preset: 'series' | 'part', helper: string): void {
+  const settings = settingsOf(name);
+  if (settings.preset !== preset) {
+    throw new Error(
+      `Collection "${name}" uses the ${settings.preset} preset; ${helper} serves ${preset} collections`
+    );
+  }
+  if (preset === 'part' && !settings.series) {
+    throw new Error(`Collection "${name}" names no series, which ${helper} does not serve yet`);
+  }
+}
+
+const langOf = (code: string): Lang => I18N.languages.find((l: Lang) => l.code === code)!;
+const trailingSlash = () => SITE.trailingSlash ?? false;
 
 // A production build or server reads a content store fixed at build time, so one load per process serves every page and request.
 const loadLinked = memoByKey(
@@ -435,6 +468,11 @@ function metadataOf(preset: PresetName, data: StoredEntry['data']): Partial<Meta
   };
 }
 
+async function renderBody(l: LinkedEntry<StoredEntry>) {
+  const { Content, headings } = await render(l.entry as never);
+  return { Content, headings: headings as TocHeading[], readingTime: readingMinutes(l.entry.body) };
+}
+
 /** The current entry (from `getStaticPaths` props, or `entry` from `findEntry`), its rendered body and headings, layout props and metadata; also fills the alternates. */
 export async function renderEntry<N extends CollectionName>(
   astro: AstroGlobal,
@@ -447,8 +485,7 @@ export async function renderEntry<N extends CollectionName>(
   if (!current) throw new Error(`No entry "${key}" in ${langCode} for collection "${collection}"`);
 
   const { preset, route } = settingsOf(collection);
-  const { Content, headings } = await render(current.entry as never);
-  const readingTime = readingMinutes(current.entry.body);
+  const { Content, headings, readingTime } = await renderBody(current);
 
   const langsWithList = new Set<string>(
     preset === 'doc'
@@ -469,7 +506,7 @@ export async function renderEntry<N extends CollectionName>(
   return {
     entry: current.entry as unknown as BlocksEntry<N>,
     Content,
-    headings: headings as TocHeading[],
+    headings,
     langCode,
     readingTime,
     layout: toLayout(collection, current, readingTime) as LayoutByPreset[PresetOf<N>],
@@ -489,4 +526,215 @@ export async function getFeatured<N extends CollectionName>(
     .filter((l) => l.entry.data.featured)
     .slice(0, n)
     .map((l) => toMappedCard(name, l, card));
+}
+
+export type SeriesProps = EntryProps;
+export type RouteParams = Record<string, string | undefined>;
+
+/** `getStaticPaths` for `[series].astro`: one path per series per language it is written in. */
+export async function seriesPaths(name: CollectionName) {
+  assertPreset(name, 'series', 'seriesPaths');
+  const all = await linked(name);
+  return I18N.languages.flatMap((lang: Lang) =>
+    inLang(all, lang.code).map((l) => ({
+      params: { lang: langParam(lang), series: l.slug },
+      props: { langCode: lang.code, collection: name, key: l.key } as SeriesProps,
+    }))
+  );
+}
+
+/** The series a request's params point to; `undefined` for an unknown slug, a missing translation or a draft in production. */
+export async function findSeries(
+  name: CollectionName,
+  params: RouteParams
+): Promise<SeriesProps | undefined> {
+  assertPreset(name, 'series', 'findSeries');
+  const found = resolveEntry(await linked(name), I18N.languages, I18N.default, {
+    lang: params.lang,
+    slug: pathOfParams(params),
+  });
+  return found && { langCode: found.langCode, collection: name, key: found.key };
+}
+
+/** The current series (from `seriesPaths` props, or `found` from `findSeries`), its rendered body, metadata and index; also fills the alternates. The index comes from the first part collection in config.yaml that names this series. */
+export async function renderSeries<N extends CollectionName>(
+  astro: AstroGlobal,
+  _name?: N,
+  found?: SeriesProps
+) {
+  const { langCode, collection, key } = found ?? (astro.props as SeriesProps);
+  assertPreset(collection, 'series', 'renderSeries');
+  const all = await linked(collection);
+  const current = all.find((l) => l.key === key && l.langCode === langCode);
+  if (!current) throw new Error(`No series "${key}" in ${langCode} for collection "${collection}"`);
+  const body = await renderBody(current);
+  const langsWithList = new Set<string>(
+    I18N.languages.filter((l: Lang) => inLang(all, l.code).length > 0).map((l: Lang) => l.code)
+  );
+  astro.locals.blocksAlternates = entryAlternates(
+    key,
+    all,
+    I18N.languages,
+    settingsOf(collection).route,
+    trailingSlash(),
+    langsWithList
+  );
+  const partCollection = Object.entries(
+    COLLECTIONS.entries as Record<string, CollectionSettings>
+  ).find(([, s]) => s.preset === 'part' && s.series === collection)?.[0];
+  return {
+    entry: current.entry as unknown as BlocksEntry<N>,
+    Content: body.Content,
+    headings: body.headings,
+    langCode,
+    metadata: metadataOf('series', current.entry.data),
+    index: partCollection
+      ? await seriesIndex(partCollection as CollectionName, key, langCode)
+      : EMPTY_INDEX,
+  };
+}
+
+export type PartProps = EntryProps;
+
+export interface PartInfo<N extends CollectionName = CollectionName> {
+  key: string;
+  langCode: string;
+  slug: string;
+  data: EntryData<N>;
+  position: number;
+  chapter: { key?: string; title?: string };
+  series: { key: string; slug: string; data: PresetData['series'] };
+}
+
+/** Part URL base: the part collection's own `route`, else its series collection's, else `/<series>`. */
+function partRoute(name: string): string {
+  const { route, series } = COLLECTIONS.entries[name];
+  return route ?? COLLECTIONS.entries[series!]?.route ?? `/${series}`;
+}
+
+const partHref = (name: string) => (p: TreePart) =>
+  partUrl(langOf(p.langCode).basePath, partRoute(name), p.segments, trailingSlash());
+
+// Same lifetime as loadLinked: one tree per part collection per process in production.
+const loadTree = memoByKey(
+  async (name) => {
+    const { series, chapterSegment } = settingsOf(name);
+    const [parts, owners] = await Promise.all([linked(name), linked(series!)]);
+    return buildSeriesTree(
+      parts as LinkedPart<StoredEntry>[],
+      owners,
+      I18N.languages.map((l: Lang) => l.code),
+      I18N.default,
+      chapterSegment ?? true,
+      name
+    );
+  },
+  import.meta.env.PROD
+);
+
+const partInfo = <N extends CollectionName>({
+  series,
+  chapter,
+  part,
+}: LocatedPart<StoredEntry, StoredEntry>): PartInfo<N> => ({
+  key: part.key,
+  langCode: part.langCode,
+  slug: part.slug,
+  data: part.entry.data as EntryData<N>,
+  position: part.position,
+  chapter: { key: chapter.key, title: chapter.title },
+  series: {
+    key: series.key,
+    slug: series.series.slug,
+    data: series.series.entry.data as PresetData['series'],
+  },
+});
+
+/** `getStaticPaths` for `[series]/[chapter]/[part].astro` (or `[series]/[part].astro`); `filter` keeps a subset, such as the free parts. */
+export async function partPaths<N extends CollectionName>(
+  name: N,
+  { filter }: { filter?: (part: PartInfo<N>) => boolean } = {}
+) {
+  assertPreset(name, 'part', 'partPaths');
+  const { chapterSegment } = settingsOf(name);
+  return eachPart(await loadTree(name))
+    .filter((located) => !filter || filter(partInfo<N>(located)))
+    .map(({ series, chapter, part }) => ({
+      params: {
+        lang: langParam(langOf(part.langCode)),
+        series: series.series.slug,
+        ...(chapterSegment !== false && chapter.key ? { chapter: chapter.key } : {}),
+        part: part.slug,
+      },
+      props: { langCode: part.langCode, collection: name, key: part.key } as PartProps,
+    }));
+}
+
+/** The part a request's params point to, as `renderPart` props; `undefined` for an unknown series, chapter or part, a missing translation or a draft in production. */
+export async function findPart(
+  name: CollectionName,
+  params: RouteParams
+): Promise<PartProps | undefined> {
+  assertPreset(name, 'part', 'findPart');
+  const found = resolvePart(await loadTree(name), I18N.languages, I18N.default, params);
+  return found && { langCode: found.part.langCode, collection: name, key: found.part.key };
+}
+
+/** The current part (from `partPaths` props, or `found` from `findPart`), its rendered body, metadata and place in its series; also fills the alternates. */
+export async function renderPart<N extends CollectionName>(
+  astro: AstroGlobal,
+  _name?: N,
+  found?: PartProps
+) {
+  const { langCode, collection, key } = found ?? (astro.props as PartProps);
+  assertPreset(collection, 'part', 'renderPart');
+  const tree = await loadTree(collection);
+  const located = eachPart(tree).find(({ part }) => part.key === key && part.langCode === langCode);
+  if (!located) throw new Error(`No part "${key}" in ${langCode} for collection "${collection}"`);
+  const seriesName = settingsOf(collection).series!;
+  const owners = await linked(seriesName);
+  const langsWithSeriesList = new Set<string>(
+    I18N.languages.filter((l: Lang) => inLang(owners, l.code).length > 0).map((l: Lang) => l.code)
+  );
+  astro.locals.blocksAlternates = partAlternates(
+    key,
+    located.series.key,
+    tree,
+    owners,
+    I18N.languages,
+    partRoute(collection),
+    settingsOf(seriesName).route,
+    trailingSlash(),
+    langsWithSeriesList
+  );
+  const body = await renderBody(located.part);
+  const info = partInfo<N>(located);
+  const index = seriesIndexOf(located.series, partHref(collection), key);
+  return {
+    entry: located.part.entry as unknown as BlocksEntry<N>,
+    Content: body.Content,
+    headings: body.headings,
+    langCode,
+    metadata: metadataOf('part', located.part.entry.data),
+    readingTime: body.readingTime,
+    part: { position: info.position, chapter: info.chapter, series: info.series },
+    index,
+    neighbours: partNeighbours(index, key),
+  };
+}
+
+/** A series' chapters and parts in `langCode`, with positions, URLs, part count and total duration; `currentKey` flags one part. */
+export async function seriesIndex(
+  partCollection: CollectionName,
+  seriesKey: string,
+  langCode: string,
+  currentKey?: string
+): Promise<SeriesIndex> {
+  assertPreset(partCollection, 'part', 'seriesIndex');
+  const tree = await loadTree(partCollection);
+  return seriesIndexOf(
+    tree.find((s) => s.key === seriesKey && s.langCode === langCode),
+    partHref(partCollection),
+    currentKey
+  );
 }

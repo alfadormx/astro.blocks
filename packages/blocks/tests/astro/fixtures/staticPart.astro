@@ -1,0 +1,18 @@
+---
+import Pager from '~/components/blocks/composite/Pager.astro';
+import { renderPart } from '~/integration/collections/pages';
+
+const { Content, metadata, part, index, neighbours } = await renderPart(Astro, 'lessons');
+---
+
+<article
+  data-props={JSON.stringify(Astro.props)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+  data-part={JSON.stringify(part)}
+  data-index={JSON.stringify(index)}
+  data-neighbours={JSON.stringify(neighbours)}
+>
+  <Content />
+  <Pager {...neighbours} />
+</article>

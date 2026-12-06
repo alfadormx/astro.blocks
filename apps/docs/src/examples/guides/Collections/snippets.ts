@@ -114,11 +114,11 @@ import { canRead } from '../../../lib/access'; // your own per-request check
 
 export const prerender = false;
 
-const found = await findEntry('lessons', Astro.params);
+const found = await findEntry('posts', Astro.params);
 if (!found || !(await canRead(Astro, found.key))) {
   return new Response(null, { status: 404 });
 }
-const { Content, langCode, layout, metadata } = await renderEntry(Astro, 'lessons', found);
+const { Content, langCode, layout, metadata } = await renderEntry(Astro, 'posts', found);
 ---
 
 <Layout langCode={langCode} metadata={metadata}>
@@ -159,7 +159,7 @@ export const collections = {
 
 export const seriesConfigExample = `collections:
   courses: { preset: series, route: /courses }
-  lessons: { preset: part, series: courses }`;
+  lessons: { preset: part, series: courses }   # chapterSegment: false drops the chapter from part URLs`;
 
 export const seriesFolderExample = `src/content/courses/en/seo.md   ← chapters: [{ folder: 01-basics, title: Basics }, { folder: 02-keywords, title: Keywords }]
 src/content/lessons/en/seo/
@@ -169,3 +169,73 @@ src/content/lessons/en/seo/
     extras.mdx      ← no number: after the numbered parts
   02-keywords/
     01-research.mdx`;
+
+export const seriesPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import { renderSeries, seriesPaths } from '@alfadormx/blocks/collections';
+
+export const getStaticPaths = () => seriesPaths('courses');
+const { entry, Content, langCode, metadata, index } = await renderSeries(Astro, 'courses');
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <h1>{entry.data.title}</h1>
+    <p>{index.partCount} lessons, {Math.round(index.duration / 60)} min</p>
+    <Content />
+    {index.chapters.map((chapter) => (
+      <section>
+        {chapter.title && <h2>{chapter.title}</h2>}
+        <ol>
+          {chapter.parts.map((part) => (
+            <li><a href={part.href}>{part.position}. {part.title}</a></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </Container>
+</Layout>`;
+
+export const partPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import Pager from '@alfadormx/blocks/composite/Pager.astro';
+import { partPaths, renderPart } from '@alfadormx/blocks/collections';
+
+export const getStaticPaths = () => partPaths('lessons', { filter: (p) => p.data.free });
+const { entry, Content, langCode, metadata, part, neighbours } = await renderPart(Astro, 'lessons');
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <p>{part.series.data.title} · {part.chapter.title} · {part.position}</p>
+    <h1>{entry.data.title}</h1>
+    <Content />
+    <Pager {...neighbours} langCode={langCode} />
+  </Container>
+</Layout>`;
+
+export const onDemandPartPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import Pager from '@alfadormx/blocks/composite/Pager.astro';
+import { findPart, renderPart } from '@alfadormx/blocks/collections';
+import { canRead } from '../../../lib/access'; // your own per-request check
+
+export const prerender = false;
+
+const found = await findPart('lessons', Astro.params);
+if (!found || !(await canRead(Astro, found.key))) {
+  return new Response(null, { status: 404 });
+}
+const { entry, Content, langCode, metadata, neighbours } = await renderPart(Astro, 'lessons', found);
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <h1>{entry.data.title}</h1>
+    <Content />
+    <Pager {...neighbours} langCode={langCode} />
+  </Container>
+</Layout>`;

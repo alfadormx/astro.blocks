@@ -1,0 +1,16 @@
+---
+import { findSeries, renderSeries } from '~/integration/collections/pages';
+
+const found = await findSeries('courses', Astro.params);
+if (!found) return new Response(null, { status: 404 });
+const { Content, metadata, index } = await renderSeries(Astro, 'courses', found);
+---
+
+<article
+  data-props={JSON.stringify(found)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+  data-index={JSON.stringify(index)}
+>
+  <Content />
+</article>
