@@ -1,5 +1,5 @@
 ---
-// Internal to PostLayout, CaseStudyLayout, EventLayout: cover, title, body typography and tags in one place.
+// Internal to PostLayout, CaseStudyLayout, EventLayout, SeriesLayout: cover, title, body typography and tags in one place.
 import Badge from '#components/blocks/primitives/Badge.astro';
 import Headline from '#components/blocks/primitives/Headline.astro';
 import Image from '#components/blocks/primitives/Image.astro';
@@ -41,44 +41,71 @@ const internalBadge: Partial<BadgeProps> = {
   class: mergedImage ? 'absolute top-3 start-3' : 'self-start',
 };
 const mergedBadge = badge && mergeConfigs<BadgeProps>({}, internalBadge, badge);
+// A conditional `<Fragment slot="…">` still counts for `slots.has`, so a cell exists only when its slot renders something.
+const navHtml = Astro.slots.has('nav') ? (await Astro.slots.render('nav')).trim() : '';
+const tocHtml = Astro.slots.has('toc') ? (await Astro.slots.render('toc')).trim() : '';
+const hasNav = navHtml !== '';
+const hasToc = tocHtml !== '';
+const Wrapper = hasNav || hasToc ? 'div' : Fragment;
+const columns = {
+  both: 'lg:grid-cols-[16rem_minmax(0,1fr)_14rem]',
+  nav: 'lg:grid-cols-[16rem_minmax(0,1fr)]',
+  toc: 'lg:grid-cols-[minmax(0,1fr)_14rem]',
+}[hasNav && hasToc ? 'both' : hasNav ? 'nav' : 'toc'];
+const wrapperAttrs =
+  hasNav || hasToc
+    ? { class: cn('grid w-full grid-cols-1 gap-8', columns), 'data-entry-layout-grid': '' }
+    : {};
 ---
 
-<article class={cn('mx-auto flex w-full max-w-3xl flex-col gap-6', className)} data-entry-layout>
-  {mergedImage &&
-    (mergedBadge ? (
-      <div class="relative" data-entry-cover>
-        <Image {...mergedImage} />
-        <Badge {...mergedBadge} data-entry-layout-badge="" />
-      </div>
-    ) : (
-      <Image {...mergedImage} />
-    ))}
-  <header class="flex flex-col gap-2">
-    {mergedBadge && !mergedImage && <Badge {...mergedBadge} data-entry-layout-badge="" />}
-    <Headline {...mergedHeadline} />
-    {Astro.slots.has('header') && (
-      <div
-        class={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis', metaClass)}
-        data-entry-meta
-      >
-        <slot name="header" />
-      </div>
-    )}
-  </header>
-  <slot name="before" />
-  <div class={cn('prose', bodyClass)} data-entry-body>
-    <slot />
-  </div>
-  <slot name="after" />
-  {tags.length > 0 && (
-    <ul
-      class={cn('m-0 flex list-none flex-wrap gap-2 p-0 text-sm', tagsClass)}
-      aria-label={strings.tags}
-      data-entry-layout-tags
-    >
-      {tags.map((tag) => (
-        <li class="rounded bg-code-bg px-2 py-0.5 text-normal">{tag}</li>
-      ))}
-    </ul>
+<Wrapper {...wrapperAttrs}>
+  {hasNav && (
+    <div data-entry-layout-nav>
+      <Fragment set:html={navHtml} />
+    </div>
   )}
-</article>
+  <article class={cn('mx-auto flex w-full max-w-3xl flex-col gap-6', className)} data-entry-layout>
+    {mergedImage &&
+      (mergedBadge ? (
+        <div class="relative" data-entry-cover>
+          <Image {...mergedImage} />
+          <Badge {...mergedBadge} data-entry-layout-badge="" />
+        </div>
+      ) : (
+        <Image {...mergedImage} />
+      ))}
+    <header class="flex flex-col gap-2">
+      {mergedBadge && !mergedImage && <Badge {...mergedBadge} data-entry-layout-badge="" />}
+      <Headline {...mergedHeadline} />
+      {Astro.slots.has('header') && (
+        <div
+          class={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis', metaClass)}
+          data-entry-meta
+        >
+          <slot name="header" />
+        </div>
+      )}
+    </header>
+    <slot name="before" />
+    <div class={cn('prose', bodyClass)} data-entry-body>
+      <slot />
+    </div>
+    <slot name="after" />
+    {tags.length > 0 && (
+      <ul
+        class={cn('m-0 flex list-none flex-wrap gap-2 p-0 text-sm', tagsClass)}
+        aria-label={strings.tags}
+        data-entry-layout-tags
+      >
+        {tags.map((tag) => (
+          <li class="rounded bg-code-bg px-2 py-0.5 text-normal">{tag}</li>
+        ))}
+      </ul>
+    )}
+  </article>
+  {hasToc && (
+    <aside class="hidden lg:block" data-entry-layout-toc>
+      <Fragment set:html={tocHtml} />
+    </aside>
+  )}
+</Wrapper>

@@ -121,6 +121,28 @@ describe('API reference defaults', () => {
     expect(rows.find((r) => r.name === 'breakpoint')?.default).toBe("'lg'");
   });
 
+  it('documents SeriesLayout props', () => {
+    const rows = getPropRows('SeriesLayout', 'composite').rows;
+    expect(rows.map((r) => r.name)).toEqual(
+      expect.arrayContaining([
+        'headline',
+        'image',
+        'badge',
+        'tags',
+        'langCode',
+        'index',
+        'headings',
+        'facts',
+        'factList',
+        'partsLabel',
+        'durationLabel',
+        'startButton',
+        'toc',
+        'seriesNavigation',
+      ])
+    );
+  });
+
   it('documents SeriesCard props with the shared entry card fields', () => {
     const names = getPropRows('SeriesCard', 'composite').rows.map((r) => r.name);
     expect(names).toEqual(

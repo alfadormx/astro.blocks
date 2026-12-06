@@ -103,25 +103,25 @@ Blocks live in `packages/blocks/src/components/blocks/`, with prop types in `pac
 
 ### Composite
 
-| Block                                          | Purpose                                                                   |
-| :--------------------------------------------- | :------------------------------------------------------------------------ |
-| `Header`                                       | Sticky or floating header with logo, navigation, buttons and theme toggle |
-| `Footer`                                       | Logo, disclaimer, social and secondary links, language toggle             |
-| `NavigationTree`, `NavigationTreeHorizontal`   | Vertical and horizontal nested navigation                                 |
-| `CallToAction`                                 | Headline plus actions; doubles as a hero                                  |
-| `Hero`                                         | Opening section: copy centered or beside an image or video                |
-| `Content`                                      | Text and image side by side with an action                                |
-| `ItemsContent`                                 | Headline above an items grid                                              |
-| `ItemsGrid`, `Item`                            | 1–4 column grid of items, optionally selectable                           |
-| `ItemsTimeline`, `ItemsTimelineHorizontal`     | Vertical and horizontal timelines                                         |
-| `ContentCarousel`                              | Carousel with autoplay, drag, indicators and loop                         |
-| `Tabs`                                         | Horizontal or vertical tabbed panels                                      |
-| `Configurator`                                 | Product configurator with shareable URL state                             |
-| `CollectionList`                               | Grid or list of collection entries with a pager                           |
-| `Pager`                                        | Labelled previous / next links                                            |
-| `Toc`                                          | Table of contents from the page's headings, sticky and scroll-tracked     |
-| `PostCard`, `CaseStudyCard`, `EventCard`       | One card per collection preset; the title is the card's link              |
-| `PostLayout`, `CaseStudyLayout`, `EventLayout` | Entry page body: meta line, Markdown in `prose`, tags, map or Register    |
+| Block                                                          | Purpose                                                                                                              |
+| :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `Header`                                                       | Sticky or floating header with logo, navigation, buttons and theme toggle                                            |
+| `Footer`                                                       | Logo, disclaimer, social and secondary links, language toggle                                                        |
+| `NavigationTree`, `NavigationTreeHorizontal`                   | Vertical and horizontal nested navigation                                                                            |
+| `CallToAction`                                                 | Headline plus actions; doubles as a hero                                                                             |
+| `Hero`                                                         | Opening section: copy centered or beside an image or video                                                           |
+| `Content`                                                      | Text and image side by side with an action                                                                           |
+| `ItemsContent`                                                 | Headline above an items grid                                                                                         |
+| `ItemsGrid`, `Item`                                            | 1–4 column grid of items, optionally selectable                                                                      |
+| `ItemsTimeline`, `ItemsTimelineHorizontal`                     | Vertical and horizontal timelines                                                                                    |
+| `ContentCarousel`                                              | Carousel with autoplay, drag, indicators and loop                                                                    |
+| `Tabs`                                                         | Horizontal or vertical tabbed panels                                                                                 |
+| `Configurator`                                                 | Product configurator with shareable URL state                                                                        |
+| `CollectionList`                                               | Grid or list of collection entries with a pager                                                                      |
+| `Pager`                                                        | Labelled previous / next links                                                                                       |
+| `Toc`                                                          | Table of contents from the page's headings, sticky and scroll-tracked                                                |
+| `PostCard`, `CaseStudyCard`, `EventCard`                       | One card per collection preset; the title is the card's link                                                         |
+| `PostLayout`, `CaseStudyLayout`, `EventLayout`, `SeriesLayout` | Entry page body: meta line, Markdown in `prose`, tags, map or Register; series facts, Start, Toc and part navigation |
 
 ### Meta
 

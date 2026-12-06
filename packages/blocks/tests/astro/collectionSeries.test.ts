@@ -23,6 +23,7 @@ const render = async (component: Component, options: RenderOptions = {}) => {
     part: attr(html, 'part'),
     index: attr(html, 'index'),
     neighbours: attr(html, 'neighbours'),
+    layout: attr(html, 'layout'),
   };
 };
 
@@ -89,6 +90,64 @@ describe('series pages', () => {
     { lang: 'fr', series: 'seo' },
   ])('answers 404 on demand for %o', async (params) => {
     expect(await status(OnDemandSeries, params)).toBe(404);
+  });
+});
+
+const section = (html: string, hook: string, tag: string) =>
+  html.match(new RegExp(`<${tag}[^>]*${hook}[\\s\\S]*?</${tag}>`))?.[0] ?? '';
+const factPairs = (html: string) =>
+  [
+    ...section(html, 'data-series-facts', 'dl').matchAll(
+      /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g
+    ),
+  ].map((m) => [m[1].trim(), m[2].trim()]);
+const startHref = (html: string) =>
+  html.match(/<div[^>]*data-series-start[\s\S]*?href="([^"]*)"/)?.[1];
+
+describe('series layout', () => {
+  const seoEn = () =>
+    render(StaticSeries, {
+      props: { langCode: 'en', collection: 'courses', key: 'seo' },
+      path: '/courses/seo',
+    });
+  const seoEs = () =>
+    render(StaticSeries, {
+      props: { langCode: 'es', collection: 'courses', key: 'seo' },
+      path: '/es/courses/posicionamiento',
+    });
+
+  it('returns layout props for a series', async () => {
+    const { layout } = await seoEn();
+    expect(layout.headline).toEqual({ title: 'SEO', subtitle: 'SEO course' });
+    expect(layout.langCode).toBe('en');
+    expect(layout.index.partCount).toBe(3);
+    expect(layout.headings.map((h: { text: string }) => h.text)).toContain('Overview');
+  });
+
+  it('renders the series page with facts, Start and Toc', async () => {
+    const { html } = await seoEn();
+    expect(factPairs(html)).toEqual([
+      ['Parts', '3'],
+      ['Duration', '17 min'],
+    ]);
+    expect(startHref(html)).toBe('/courses/seo/basics/intro');
+    expect(section(html, 'data-entry-layout-toc', 'aside')).toContain('href="#overview"');
+    expect(html).toContain('data-series-navigation');
+  });
+
+  it('labels a Spanish series page in Spanish', async () => {
+    const { html, layout } = await seoEs();
+    expect(factPairs(html)[0]).toEqual(['Partes', '2']);
+    expect(section(html, 'data-entry-layout-toc', 'aside')).toContain('href="#resumen"');
+    expect(startHref(html)).toBe(layout.index.chapters[0].parts[0].href);
+  });
+
+  it('gives the same layout on demand', async () => {
+    const onDemand = await render(OnDemandSeries, {
+      params: { lang: 'es', series: 'posicionamiento' },
+      path: '/es/courses/posicionamiento',
+    });
+    expect(onDemand.layout).toEqual((await seoEs()).layout);
   });
 });
 

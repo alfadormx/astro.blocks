@@ -205,27 +205,18 @@ src/content/lessons/en/seo/
 export const seriesPage = `---
 import Layout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';
+import SeriesLayout from '@alfadormx/blocks/composite/SeriesLayout.astro';
 import { renderSeries, seriesPaths } from '@alfadormx/blocks/collections';
 
 export const getStaticPaths = () => seriesPaths('courses');
-const { entry, Content, langCode, metadata, index } = await renderSeries(Astro, 'courses');
+const { Content, langCode, metadata, layout } = await renderSeries(Astro, 'courses');
 ---
 
 <Layout langCode={langCode} metadata={metadata}>
   <Container>
-    <h1>{entry.data.title}</h1>
-    <p>{index.partCount} lessons, {Math.round(index.duration / 60)} min</p>
-    <Content />
-    {index.chapters.map((chapter) => (
-      <section>
-        {chapter.title && <h2>{chapter.title}</h2>}
-        <ol>
-          {chapter.parts.map((part) => (
-            <li><a href={part.href}>{part.position}. {part.title}</a></li>
-          ))}
-        </ol>
-      </section>
-    ))}
+    <SeriesLayout {...layout}>
+      <Content />
+    </SeriesLayout>
   </Container>
 </Layout>`;
 

@@ -1,0 +1,72 @@
+---
+import SeriesLayout from '@alfadormx/blocks/composite/SeriesLayout.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 3,
+  duration: 1980,
+  chapters: [
+    {
+      key: 'basics',
+      title: 'Basics',
+      duration: 900,
+      parts: [
+        {
+          key: 'intro',
+          href: '#intro',
+          title: 'Introduction',
+          duration: 240,
+          position: 1,
+          current: false,
+        },
+        {
+          key: 'setup',
+          href: '#setup',
+          title: 'Setup',
+          duration: 660,
+          position: 2,
+          current: false,
+        },
+      ],
+    },
+    {
+      key: 'advanced',
+      title: 'Advanced',
+      duration: 1080,
+      parts: [
+        {
+          key: 'links',
+          href: '#links',
+          title: 'Link building',
+          duration: 1080,
+          position: 3,
+          current: false,
+        },
+      ],
+    },
+  ],
+};
+
+const headings = [
+  { depth: 2, slug: 'series-what-you-learn', text: 'What you learn' },
+  { depth: 2, slug: 'series-who-it-is-for', text: 'Who it is for' },
+];
+---
+
+<SeriesLayout
+  headline={{ title: 'SEO fundamentals', subtitle: 'Rank better in six weeks', htmlTag: 'h2' }}
+  image={{
+    src: '~/assets/images/content/code-on-laptop.jpg',
+    alt: 'Code on a laptop screen',
+  }}
+  badge={{ text: 'Free', intent: 'success' }}
+  index={index}
+  headings={headings}
+  facts={[{ label: 'Level', value: 'Beginner' }]}
+>
+  <p>A short course on how search engines read a site, and what to change first.</p>
+  <h2 id="series-what-you-learn">What you learn</h2>
+  <p>How pages are crawled and ranked, and how links carry weight between them.</p>
+  <h2 id="series-who-it-is-for">Who it is for</h2>
+  <p>Anyone who runs a small site and wants more people to find it.</p>
+</SeriesLayout>

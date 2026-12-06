@@ -18,6 +18,9 @@ const en = {
   durationHours: (h: number, mm: string) => `${h} h ${mm}`,
   seriesContents: 'Contents',
   breadcrumb: 'Breadcrumb',
+  parts: 'Parts',
+  duration: 'Duration',
+  start: 'Start',
 };
 
 export type EntryStrings = typeof en;
@@ -44,6 +47,9 @@ const STRINGS: Record<string, EntryStrings> = {
     durationHours: (h: number, mm: string) => `${h} h ${mm}`,
     seriesContents: 'Contenido',
     breadcrumb: 'Ruta de navegación',
+    parts: 'Partes',
+    duration: 'Duración',
+    start: 'Empezar',
   },
 };
 

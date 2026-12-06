@@ -1,0 +1,40 @@
+---
+import SeriesLayout from '@alfadormx/blocks/composite/SeriesLayout.astro';
+import type { SeriesIndex } from '@alfadormx/blocks/types/series';
+
+const index: SeriesIndex = {
+  partCount: 2,
+  duration: 900,
+  chapters: [
+    {
+      duration: 900,
+      parts: [
+        {
+          key: 'intro',
+          href: '#intro',
+          title: 'Introduction',
+          duration: 240,
+          position: 1,
+          current: false,
+        },
+        {
+          key: 'setup',
+          href: '#setup',
+          title: 'Setup',
+          duration: 660,
+          position: 2,
+          current: false,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<SeriesLayout
+  headline={{ title: 'Quick tips', htmlTag: 'h2' }}
+  index={index}
+  startButton={{ label: 'Begin the course', variant: 'outline' }}
+>
+  <p>The link still points at the first part.</p>
+</SeriesLayout>

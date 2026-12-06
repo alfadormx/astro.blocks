@@ -122,6 +122,8 @@ A series lives at `/{lang}/{route}/{series}` and a part at `/{lang}/{route}/{ser
 
 <CodeBlock code={seriesPage} lang="astro" title="src/pages/[...lang]/courses/[series].astro" />
 
+`renderSeries` returns `layout`, the [SeriesLayout](/documentation/composite/SeriesLayout) props, together with `index`. Site fields go in through `facts`, `badge` or the default slot.
+
 `renderPart` returns the part's place in its series (`part.position`, `part.chapter`, `part.series`), the series `index`, and `neighbours`, the previous and next part across chapters, ready for `Pager`. This page prerenders only the free parts:
 
 <CodeBlock

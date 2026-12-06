@@ -12,6 +12,7 @@ import type { MetaData } from '#types/metadata.types';
 import type { CaseStudyLayoutProps } from '#types/casestudylayout.types';
 import type { EventLayoutProps } from '#types/eventlayout.types';
 import type { PostLayoutProps } from '#types/postlayout.types';
+import type { SeriesLayoutProps } from '#types/serieslayout.types';
 import type { TocHeading } from '#types/toc.types';
 import type { CollectionSettings, PresetName } from '../utils/configBuilder';
 import {
@@ -475,6 +476,22 @@ function toLayout(
   }
 }
 
+function toSeriesLayout(
+  l: LinkedEntry<StoredEntry>,
+  index: SeriesIndex,
+  headings: TocHeading[]
+): SeriesLayoutProps {
+  const data = l.entry.data;
+  return {
+    headline: { title: data.title, subtitle: data.description },
+    image: imageOf(data.cover),
+    tags: data.tags,
+    langCode: l.langCode,
+    index,
+    headings,
+  };
+}
+
 function metadataOf(preset: PresetName, data: StoredEntry['data']): Partial<MetaData> {
   const image = data.ogImage ?? data.cover;
   const post = preset === 'post' ? (data as PresetData['post']) : undefined;
@@ -598,7 +615,7 @@ export async function findSeries(
   return found && { langCode: found.langCode, collection: name, key: found.key };
 }
 
-/** The current series (from `seriesPaths` props, or `found` from `findSeries`), its rendered body, metadata and index; also fills the alternates. The index comes from the first part collection in config.yaml that names this series. */
+/** The current series (from `seriesPaths` props, or `found` from `findSeries`), its rendered body, metadata, index and `layout` (the `SeriesLayout` props); also fills the alternates. The index comes from the first part collection in config.yaml that names this series. */
 export async function renderSeries<N extends CollectionName>(
   astro: AstroGlobal,
   _name?: N,
@@ -622,15 +639,17 @@ export async function renderSeries<N extends CollectionName>(
     langsWithList
   );
   const partCollection = partCollectionOf(collection);
+  const index = partCollection
+    ? await seriesIndex(partCollection as CollectionName, key, langCode)
+    : EMPTY_INDEX;
   return {
     entry: current.entry as unknown as BlocksEntry<N>,
     Content: body.Content,
     headings: body.headings,
     langCode,
     metadata: metadataOf('series', current.entry.data),
-    index: partCollection
-      ? await seriesIndex(partCollection as CollectionName, key, langCode)
-      : EMPTY_INDEX,
+    index,
+    layout: toSeriesLayout(current, index, body.headings),
   };
 }
 

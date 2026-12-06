@@ -1,0 +1,97 @@
+---
+import EntryLayoutBase from '#components/blocks/composite/EntryLayoutBase.astro';
+import FactList from '#components/blocks/composite/FactList.astro';
+import SeriesNavigation from '#components/blocks/composite/SeriesNavigation.astro';
+import Toc from '#components/blocks/composite/Toc.astro';
+import Button from '#components/blocks/primitives/Button.astro';
+import type { ButtonProps } from '#types/button.types';
+import type { Fact } from '#types/factlist.types';
+import type { SeriesLayoutProps } from '#types/serieslayout.types';
+import type { SeriesNavigationProps } from '#types/seriesnavigation.types';
+import type { TocProps } from '#types/toc.types';
+import { formatDuration } from '#utils/entryFormat';
+import { entryStrings } from '#utils/entryStrings';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { nestHeadings } from '#utils/toc';
+
+type Props = SeriesLayoutProps;
+
+const {
+  index,
+  facts = [],
+  factList,
+  partsLabel,
+  durationLabel,
+  startButton,
+  headings = [],
+  toc,
+  seriesNavigation,
+  ...layout
+} = Astro.props;
+
+const strings = entryStrings(layout.langCode);
+const totalDuration = formatDuration(index.duration, layout.langCode);
+const computedFacts: Fact[] = [
+  ...(index.partCount > 0 ? [{ label: partsLabel ?? strings.parts, value: index.partCount }] : []),
+  ...(totalDuration ? [{ label: durationLabel ?? strings.duration, value: totalDuration }] : []),
+];
+const allFacts = factList === false ? [] : [...computedFacts, ...facts];
+
+const firstPart = index.chapters[0]?.parts[0];
+const mergedStartButton =
+  firstPart && startButton !== false
+    ? {
+        ...mergeConfigs<ButtonProps>(
+          {},
+          { label: strings.start, intent: 'primary', variant: 'solid' },
+          startButton
+        ),
+        href: firstPart.href,
+      }
+    : undefined;
+
+const mergedToc =
+  toc === false
+    ? undefined
+    : mergeConfigs<Omit<TocProps, 'headings' | 'langCode'>>(
+        {},
+        { sticky: true, headline: { title: strings.onThisPage } },
+        toc
+      );
+const showToc =
+  mergedToc !== undefined &&
+  nestHeadings(headings, mergedToc.minDepth ?? 2, mergedToc.maxDepth ?? 3).length > 0;
+
+const mergedSeriesNavigation =
+  index.partCount > 0 && seriesNavigation !== false
+    ? mergeConfigs<Omit<SeriesNavigationProps, 'index' | 'langCode'>>(
+        {},
+        { sticky: true },
+        seriesNavigation
+      )
+    : undefined;
+---
+
+<EntryLayoutBase {...layout}>
+  {allFacts.length > 0 && (
+    <Fragment slot="before">
+      <FactList {...(factList || {})} facts={allFacts} data-series-facts="" />
+    </Fragment>
+  )}
+  {mergedStartButton && (
+    <div slot="before" data-series-start>
+      <Button {...mergedStartButton} />
+    </div>
+  )}
+  {mergedSeriesNavigation && (
+    <Fragment slot="nav">
+      <SeriesNavigation {...mergedSeriesNavigation} index={index} langCode={layout.langCode} />
+    </Fragment>
+  )}
+  {showToc && (
+    <Fragment slot="toc">
+      <Toc {...mergedToc} headings={headings} langCode={layout.langCode} />
+    </Fragment>
+  )}
+  <slot />
+</EntryLayoutBase>

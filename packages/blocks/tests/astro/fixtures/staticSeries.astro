@@ -1,14 +1,18 @@
 ---
+import SeriesLayout from '~/components/blocks/composite/SeriesLayout.astro';
 import { renderSeries } from '~/integration/collections/pages';
 
-const { Content, metadata, index } = await renderSeries(Astro, 'courses');
+const { Content, metadata, index, layout } = await renderSeries(Astro, 'courses');
 ---
 
-<article
+<div
   data-props={JSON.stringify(Astro.props)}
   data-metadata={JSON.stringify(metadata)}
   data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
   data-index={JSON.stringify(index)}
+  data-layout={JSON.stringify(layout)}
 >
-  <Content />
-</article>
+  <SeriesLayout {...layout}>
+    <Content />
+  </SeriesLayout>
+</div>

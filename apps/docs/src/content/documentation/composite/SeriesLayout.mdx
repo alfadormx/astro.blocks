@@ -1,0 +1,81 @@
+---
+title: SeriesLayout
+description: The page of one series, with its cover, computed parts and duration, a Start link to the first part, the body, a Toc and the series navigation.
+section: composite
+order: 28
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/composite/SeriesLayout/basic.astro';
+import basicSource from '~/examples/composite/SeriesLayout/basic.astro?raw';
+import NoSidebars from '~/examples/composite/SeriesLayout/no-sidebars.astro';
+import noSidebarsSource from '~/examples/composite/SeriesLayout/no-sidebars.astro?raw';
+import SiteFacts from '~/examples/composite/SeriesLayout/site-facts.astro';
+import siteFactsSource from '~/examples/composite/SeriesLayout/site-facts.astro?raw';
+import StartButton from '~/examples/composite/SeriesLayout/start-button.astro';
+import startButtonSource from '~/examples/composite/SeriesLayout/start-button.astro?raw';
+
+## Basic
+
+`index` is the `index` that `renderSeries` returns, here a literal in the same shape. The layout renders the cover with its badge, the title as an `h1` and the description as its subtitle. Below them come the facts, the Start link and the body, then the tags. The series navigation sits in a column at the start side and the Toc in a column at the end side.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Site facts
+
+The layout computes two facts from `index`: the number of parts and the total duration, in the language of `langCode`. The `facts` you pass, such as a level or a language, follow them. `factList` sets the list's `layout` and classes; `factList={false}` hides the whole list, site facts included. `partsLabel` and `durationLabel` rename the computed facts.
+
+<Example name="site-facts" source={siteFactsSource}>
+  <SiteFacts />
+</Example>
+
+## Start button
+
+The Start link goes to the first part of the first chapter. `startButton` restyles it or changes its label, but not its `href`. `startButton={false}` hides it, and a series with no parts has none.
+
+<Example name="start-button" source={startButtonSource}>
+  <StartButton />
+</Example>
+
+## Sidebars
+
+The Toc lists the `headings` between its `minDepth` and `maxDepth` (2 and 3 by default), and is absent when none is in range. It is hidden below `lg`. SeriesNavigation sits on the start side and, below `lg`, stacks above the body as its toggle bar. Both are sticky by default; `toc={false}` or `seriesNavigation={false}` drops that column, and with both off the layout is one column.
+
+<Example name="no-sidebars" source={noSidebarsSource}>
+  <NoSidebars />
+</Example>
+
+## On a series page
+
+`renderSeries` returns `layout`, ready to spread. Site fields, such as a `level` added to the collection with `extend`, are mapped by the page into `facts`, `badge` or the default slot:
+
+```astro
+---
+const { Content, langCode, metadata, layout, entry } = await renderSeries(Astro, 'courses');
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <SeriesLayout
+    {...layout}
+    facts={[{ label: 'Level', value: entry.data.level }]}
+    badge={entry.data.free ? { text: 'Free' } : undefined}
+  >
+    <Content />
+  </SeriesLayout>
+</Layout>
+```
+
+## A series with no parts
+
+When no part collection names the series, or it has no parts in the page's language, `index` is empty. The page then shows no computed facts, no Start link and no navigation.
+
+<ApiReferenceTable component="SeriesLayout" category="composite" />
+
+## Accessibility
+
+- The facts are a `<dl>`; name it through `factList['aria-label']`.
+- Start is a link, not a button.
+- The Toc and the series navigation are `<nav>` landmarks, each with its own label.
