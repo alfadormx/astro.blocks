@@ -12,6 +12,9 @@ import featuredSource from '~/examples/guides/Collections/featured.astro?raw';
 import {
   configExample,
   stubExample,
+  extendExample,
+  extendEntryPage,
+  extendCardPage,
   folderExample,
   frontMatterExample,
   listPage,
@@ -47,6 +50,28 @@ Every preset has `title`, `description` (the card excerpt and meta description),
 A `location` is a name (`Online`) or an object with `name`, `address`, `lat`, `lon` and `zoom`. With coordinates, the entry page shows a map. The site's `src/content.config.ts` is one line, and `getCollection('posts')` is typed from the preset:
 
 <CodeBlock code={stubExample} lang="ts" title="src/content.config.ts" />
+
+## Adding fields to a preset
+
+A collection can carry fields of its own on top of its preset's. Pass a Zod object per collection to `extend` in `src/content.config.ts`. The fields are validated with the preset's fields, and they are typed in `getCollection`, `collectionIndex`, `renderEntry` and the `card` mapper.
+
+<CodeBlock code={extendExample} lang="ts" title="src/content.config.ts" />
+
+Three rules, each checked when the collections load:
+
+- An extension can't redefine a preset field (`title`, `date`, …). The error names the field.
+- Every key in `extend` must be a collection in `config.yaml`.
+- Refine each field (`z.string().refine(…)`), not the whole object: an object-level `.refine` would be dropped, so it is rejected.
+
+Unknown frontmatter keys are still dropped.
+
+On an entry page, read the extra fields from `entry.data`. Map them onto the layout's own props, such as `badge`, `tags` or `image`, or render them in its content:
+
+<CodeBlock code={extendEntryPage} lang="astro" title="src/pages/[...lang]/courses/[slug].astro" />
+
+Cards show only their own props. On a list page or a featured section, pass a `card` mapper that turns an entry's data into card props. Its values win over the defaults, and an `undefined` value keeps the default. `href` and `langCode` always come from the route. Name the collection so the mapper's argument is typed:
+
+<CodeBlock code={extendCardPage} lang="ts" title="src/pages/[...lang]/courses/[...page].astro" />
 
 ## Writing content
 

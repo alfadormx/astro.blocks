@@ -5,6 +5,7 @@
       "~/*": ["./src/*"]
     }
   },
+  "files": ["tests/fixture/.astro/types.d.ts"],
   "include": ["src/**/*", "tests/**/*"],
   "exclude": ["tests/fixture/.astro", "dist"]
 }

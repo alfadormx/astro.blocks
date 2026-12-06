@@ -8,6 +8,46 @@ export const stubExample = `import { defineBlocksCollections } from '@alfadormx/
 
 export const collections = defineBlocksCollections();`;
 
+export const extendExample = `import { z } from 'astro/zod';
+import { defineBlocksCollections } from '@alfadormx/blocks/content';
+
+export const collections = defineBlocksCollections({
+  extend: {
+    courses: z.object({
+      level: z.enum(['beginner', 'advanced']).optional(),
+      isFree: z.boolean().default(false),
+    }),
+  },
+});`;
+
+export const extendEntryPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import PostLayout from '@alfadormx/blocks/composite/PostLayout.astro';
+import { collectionEntries, renderEntry } from '@alfadormx/blocks/collections';
+
+export const getStaticPaths = () => collectionEntries('courses');
+const { entry, Content, langCode, layout, metadata } = await renderEntry(Astro, 'courses');
+const badge = entry.data.isFree ? { text: 'Free' } : undefined;
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <PostLayout {...layout} badge={badge}>
+      <p>Level: {entry.data.level ?? 'all'}</p>
+      <Content />
+    </PostLayout>
+  </Container>
+</Layout>`;
+
+export const extendCardPage = `const { langCode, entries, page } = await renderList(Astro, 'courses', {
+  card: (data) => ({ badge: data.isFree ? { text: 'Free' } : undefined }),
+});
+
+const featured = await getFeatured('courses', 3, langCode, {
+  card: (data) => ({ badge: data.isFree ? { text: 'Free' } : undefined }),
+});`;
+
 export const folderExample = `src/content/posts/
   en/hello-world.md
   es/hello-world.md     ← same file name: the Spanish translation

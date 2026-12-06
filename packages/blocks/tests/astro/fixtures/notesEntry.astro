@@ -1,0 +1,9 @@
+---
+import { renderEntry } from '~/integration/collections/pages';
+
+const { Content, entry, layout } = await renderEntry(Astro, 'notes');
+---
+
+<article data-layout={JSON.stringify(layout)} data-entry={JSON.stringify(entry.data)}>
+  <Content />
+</article>

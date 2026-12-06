@@ -2,14 +2,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineCollection, type CollectionConfig } from 'astro/content/config';
 import { glob } from 'astro/loaders';
+import type { z } from 'astro/zod';
 import { loadConfigSync } from '../utils/loadConfig';
-import { getCollections, getI18N, type Config } from '../utils/configBuilder';
+import {
+  getCollections,
+  getI18N,
+  type CollectionsConfig,
+  type Config,
+  type PresetName,
+} from '../utils/configBuilder';
 import { presetSchemas, type PresetSchemas } from './presets';
 
 type Registry = AstroBlocks.CollectionRegistry;
+type Name = keyof Registry;
+type PresetSchemaOf<N extends Name> = PresetSchemas[Registry[N] & PresetName];
+type PresetShape<N extends Name> = PresetSchemaOf<N>['shape'];
 
-export type BlocksCollections = {
-  [K in keyof Registry]: CollectionConfig<PresetSchemas[Registry[K]]>;
+/** Extra frontmatter fields per collection, merged into its preset's schema. */
+export type ExtendMap = { [N in Name]?: z.ZodObject };
+
+// Undeclared names and base-field keys map to never, so the editor flags the offending key.
+type ExtendGuard<E> = {
+  [N in keyof E]: N extends Name
+    ? E[N] extends z.ZodObject<infer S>
+      ? z.ZodObject<{ [K in keyof S]: K extends keyof PresetShape<N> ? never : S[K] }>
+      : never
+    : never;
+};
+
+export type BlocksCollections<E extends ExtendMap = Record<never, never>> = {
+  [N in Name]: CollectionConfig<
+    N extends keyof E
+      ? E[N] extends z.ZodObject<infer S>
+        ? z.ZodObject<z.core.util.Extend<PresetShape<N>, S>>
+        : PresetSchemaOf<N>
+      : PresetSchemaOf<N>
+  >;
 };
 
 export type LanguageLayout = 'multi' | 'single';
@@ -35,26 +63,60 @@ export function entryId(file: string): string {
   return file.replace(/\.mdx?$/, '');
 }
 
-export function defineBlocksCollections({
+type Extension = z.ZodObject;
+
+function checkExtensions(
+  extend: Record<string, Extension | undefined>,
+  entries: CollectionsConfig['entries']
+): void {
+  for (const [name, ext] of Object.entries(extend)) {
+    if (!ext) continue;
+    const settings = entries[name];
+    if (!settings) throw new Error(`Collection "${name}" in extend is not declared in config.yaml`);
+    if (ext._zod.def.checks?.length) {
+      throw new Error(
+        `Collection "${name}" extend has object-level refinements, which extend would drop; refine each field instead`
+      );
+    }
+    const base = presetSchemas[settings.preset].shape;
+    const field = Object.keys(ext.shape).find((key) => Object.hasOwn(base, key));
+    if (field) {
+      throw new Error(
+        `Collection "${name}" extend redefines base field "${field}" of preset "${settings.preset}"`
+      );
+    }
+  }
+}
+
+export function defineBlocksCollections<E extends ExtendMap = Record<never, never>>({
   config = 'src/config.yaml',
   root = process.cwd(),
-}: { config?: string; root?: string } = {}): BlocksCollections {
+  extend: extension,
+}: {
+  config?: string;
+  root?: string;
+  extend?: E & ExtendGuard<E>;
+} = {}): BlocksCollections<E> {
+  const extend = (extension ?? {}) as Record<string, Extension | undefined>;
   const raw = loadConfigSync(path.resolve(root, config)) as Config;
   const { entries } = getCollections(raw);
   const languageCodes = getI18N(raw).languages.map((l) => l.code);
+  checkExtensions(extend, entries);
 
   const collections: Record<string, unknown> = {};
   for (const [name, settings] of Object.entries(entries)) {
     const dir = path.resolve(root, settings.path);
     languageLayout(name, dir, languageCodes);
+    const preset = presetSchemas[settings.preset] as z.ZodObject;
+    const ext = extend[name];
     collections[name] = defineCollection({
       loader: glob({
         base: dir,
         pattern: '**/*.{md,mdx}',
         generateId: ({ entry }) => entryId(entry),
       }),
-      schema: presetSchemas[settings.preset],
+      schema: ext ? preset.extend(ext.shape) : preset,
     });
   }
-  return collections as BlocksCollections;
+  return collections as BlocksCollections<E>;
 }

@@ -47,3 +47,6 @@ collections:
   posts:
     preset: post
     route: /blog
+  notes:
+    preset: post
+    route: /notes

@@ -2,38 +2,11 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { collectionEntries, findEntry } from '~/integration/collections/pages';
 import OnDemandEntry from './fixtures/onDemandEntry.astro';
+import { attr, renderPage, type Component, type RenderOptions } from './fixtures/render';
 import StaticEntry from './fixtures/staticEntry.astro';
 
-type Component = Parameters<AstroContainer['renderToString']>[0];
-
-const decode = (s: string) =>
-  s
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-
-const attr = (html: string, name: string) => {
-  const raw = html.match(new RegExp(`data-${name}="([^"]*)"`))?.[1];
-  return raw === undefined ? undefined : JSON.parse(decode(raw));
-};
-
-const render = async (
-  component: Component,
-  {
-    props = {},
-    params = {},
-    path = '/',
-  }: { props?: object; params?: Record<string, string | undefined>; path?: string } = {}
-) => {
-  const container = await AstroContainer.create();
-  const html = await container.renderToString(component, {
-    props: props as Record<string, unknown>,
-    params,
-    locals: {},
-    request: new Request(`http://localhost${path}`),
-  });
+const render = async (component: Component, options: RenderOptions = {}) => {
+  const html = await renderPage(component, options);
   return {
     html,
     layout: attr(html, 'layout'),

@@ -1,0 +1,15 @@
+---
+import CollectionList from '~/components/blocks/composite/CollectionList.astro';
+import { renderList } from '~/integration/collections/pages';
+
+const { langCode, entries, page } = await renderList(Astro, 'notes', {
+  card: (data) => ({
+    badge: data.isFree ? { text: 'Free' } : undefined,
+    description: data.series ? undefined : 'No series',
+  }),
+});
+---
+
+<div data-entries={JSON.stringify(entries)}>
+  <CollectionList entries={entries} page={page} langCode={langCode} />
+</div>

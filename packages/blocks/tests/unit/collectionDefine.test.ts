@@ -1,8 +1,14 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
-import { entryId, languageLayout } from '../../src/integration/collections/define';
+import {
+  defineBlocksCollections,
+  entryId,
+  languageLayout,
+} from '../../src/integration/collections/define';
+import { presetSchemas } from '../../src/integration/collections/presets';
 
 function folder(files: string[]): string {
   const dir = mkdtempSync(join(tmpdir(), 'collection-'));
@@ -51,5 +57,107 @@ describe('entryId', () => {
 
   it('strips only the final extension', () => {
     expect(entryId('en/x.mdx.md')).toBe('en/x.mdx');
+  });
+});
+
+const I18N_YAML = `i18n:
+  default: 'en'
+  languages:
+    - { code: 'en', locale: 'en-US', basePath: '/', direction: 'ltr', label: 'English' }
+    - { code: 'es', locale: 'es-ES', basePath: '/es', direction: 'ltr', label: 'Español' }
+`;
+
+function site(collections: string): string {
+  const root = mkdtempSync(join(tmpdir(), 'site-'));
+  mkdirSync(join(root, 'src'));
+  writeFileSync(join(root, 'src/config.yaml'), `${I18N_YAML}collections:\n${collections}`);
+  return root;
+}
+
+const POSTS_AND_NOTES = '  posts:\n    preset: post\n  notes:\n    preset: post\n';
+const schemaOf = (c: unknown) => (c as { schema: z.ZodObject }).schema;
+const post = { title: 'T', description: 'D', date: '2026-01-01' };
+
+function notesSchema(ext: z.ZodObject) {
+  const cols = defineBlocksCollections({
+    root: site(POSTS_AND_NOTES),
+    extend: { notes: ext } as never,
+  }) as Record<string, unknown>;
+  return schemaOf(cols.notes);
+}
+
+describe('defineBlocksCollections extend', () => {
+  it('keeps the preset schema object for a collection without extend', () => {
+    const cols = defineBlocksCollections({
+      root: site(POSTS_AND_NOTES),
+      extend: { notes: z.object({ series: z.string() }) } as never,
+    }) as Record<string, unknown>;
+    expect(schemaOf(cols.posts)).toBe(presetSchemas.post);
+  });
+
+  it("parses an extended collection's extra field with every base field", () => {
+    const out = notesSchema(z.object({ series: z.string().optional() })).parse({
+      ...post,
+      series: 's',
+    });
+    expect(out).toMatchObject({ series: 's', title: 'T', tags: [], draft: false });
+    expect(out.date).toBeInstanceOf(Date);
+  });
+
+  it("applies an extra field's default", () => {
+    const out = notesSchema(z.object({ isFree: z.boolean().default(false) })).parse(post);
+    expect(out.isFree).toBe(false);
+  });
+
+  it('still rejects a missing base field in an extended collection', () => {
+    expect(notesSchema(z.object({ series: z.string() })).safeParse({ series: 's' }).success).toBe(
+      false
+    );
+  });
+
+  it('strips unknown keys from an extended collection', () => {
+    const out = notesSchema(z.object({ series: z.string().optional() })).parse({
+      ...post,
+      bogus: 1,
+    });
+    expect(out).not.toHaveProperty('bogus');
+  });
+
+  it('keeps a field-level refinement and transform in an extension', () => {
+    const schema = notesSchema(
+      z.object({
+        level: z.string().refine((s) => s !== 'x'),
+        code: z.string().transform((s) => s.toUpperCase()),
+      })
+    );
+    expect(schema.safeParse({ ...post, level: 'x', code: 'a' }).success).toBe(false);
+    expect(schema.parse({ ...post, level: 'y', code: 'a' }).code).toBe('A');
+  });
+
+  it('rejects an extend key that config.yaml does not declare', () => {
+    expect(() =>
+      defineBlocksCollections({
+        root: site(POSTS_AND_NOTES),
+        extend: { notez: z.object({ x: z.string() }) } as never,
+      })
+    ).toThrow('Collection "notez" in extend is not declared in config.yaml');
+  });
+
+  it('rejects an extension with object-level refinements', () => {
+    expect(() => notesSchema(z.object({ a: z.string() }).refine(() => true))).toThrow(
+      'Collection "notes" extend has object-level refinements, which extend would drop; refine each field instead'
+    );
+  });
+
+  it('rejects an extension that redefines a base field, naming it', () => {
+    expect(() => notesSchema(z.object({ title: z.number() }))).toThrow(
+      'Collection "notes" extend redefines base field "title" of preset "post"'
+    );
+  });
+
+  it('rejects redefining a preset-specific field', () => {
+    expect(() => notesSchema(z.object({ date: z.string() }))).toThrow(
+      'Collection "notes" extend redefines base field "date" of preset "post"'
+    );
   });
 });
