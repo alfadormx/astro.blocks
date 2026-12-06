@@ -1,20 +1,26 @@
 ---
-import Pager from '~/components/blocks/composite/Pager.astro';
+import PartLayout from '~/components/blocks/composite/PartLayout.astro';
 import { findPart, renderPart } from '~/integration/collections/pages';
 
 const found = await findPart('lessons', Astro.params);
 if (!found) return new Response(null, { status: 404 });
-const { Content, metadata, part, index, neighbours } = await renderPart(Astro, 'lessons', found);
+const { Content, metadata, part, index, neighbours, layout } = await renderPart(
+  Astro,
+  'lessons',
+  found
+);
 ---
 
-<article
+<div
   data-props={JSON.stringify(found)}
   data-metadata={JSON.stringify(metadata)}
   data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
   data-part={JSON.stringify(part)}
   data-index={JSON.stringify(index)}
   data-neighbours={JSON.stringify(neighbours)}
+  data-layout={JSON.stringify(layout)}
 >
-  <Content />
-  <Pager {...neighbours} />
-</article>
+  <PartLayout {...layout}>
+    <Content />
+  </PartLayout>
+</div>

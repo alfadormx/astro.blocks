@@ -7,4 +7,7 @@ declare namespace AstroBlocks {
     lessons: 'part';
     guides: 'doc';
   }
+  interface SeriesRegistry {
+    lessons: 'courses';
+  }
 }

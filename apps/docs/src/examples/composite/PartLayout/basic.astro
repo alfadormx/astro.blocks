@@ -1,0 +1,28 @@
+---
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { courseIndex } from './courseIndex';
+
+const headings = [
+  { depth: 2, slug: 'part-tools', text: 'Tools' },
+  { depth: 2, slug: 'part-first-check', text: 'First check' },
+];
+---
+
+<PartLayout
+  headline={{ title: 'Setup', subtitle: 'Get your site ready to measure', htmlTag: 'h2' }}
+  image={{
+    src: '~/assets/images/content/code-on-laptop.jpg',
+    alt: 'Code on a laptop screen',
+  }}
+  badge={{ text: 'Free', intent: 'success' }}
+  tags={['seo', 'analytics']}
+  series={{ label: 'SEO fundamentals', href: '#series' }}
+  index={courseIndex(Astro.url.pathname)}
+  headings={headings}
+>
+  <p>Before changing anything, set up the tools that tell you whether a change helped.</p>
+  <h2 id="part-tools">Tools</h2>
+  <p>Add the site to a search console and connect an analytics property.</p>
+  <h2 id="part-first-check">First check</h2>
+  <p>Look up which pages already get traffic, and note them as your baseline.</p>
+</PartLayout>

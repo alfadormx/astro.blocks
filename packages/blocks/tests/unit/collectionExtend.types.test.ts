@@ -6,10 +6,15 @@ import type {
   BlocksEntry,
   getFeatured,
   IndexEntry,
+  PartInfo,
+  partPaths,
   renderList,
+  renderPart,
 } from '~/integration/collections/pages';
+import type { seriesSchema } from '~/integration/collections/presets';
 
 declare const define: typeof defineBlocksCollections;
+declare const paths: typeof partPaths;
 declare const list: typeof renderList;
 declare const featured: typeof getFeatured;
 
@@ -83,5 +88,24 @@ describe('extended collection types', () => {
     // @ts-expect-error href is owned by routing
     const bad = () => featured('notes', 3, 'en', { card: () => ({ href: '/x' }) });
     expectTypeOf(bad).toBeFunction();
+  });
+
+  it("types a part's series with the series collection's extra fields", () => {
+    expectTypeOf<PartInfo<'lessons'>['series']['data']['free']>().toEqualTypeOf<boolean>();
+    const ok = () => paths('lessons', { filter: (p) => p.series.data.free });
+    expectTypeOf(ok).toBeFunction();
+  });
+
+  it("types renderPart's series data with the series collection's extra fields", () => {
+    type Rendered = Awaited<ReturnType<typeof renderPart<'lessons'>>>;
+    expectTypeOf<Rendered['part']['series']['data']['free']>().toEqualTypeOf<boolean>();
+  });
+
+  it('falls back to the bare series preset for a collection with no series', () => {
+    expectTypeOf<PartInfo<'notes'>['series']['data']>().toEqualTypeOf<
+      z.output<typeof seriesSchema>
+    >();
+    // @ts-expect-error notes names no series collection
+    expectTypeOf<PartInfo<'notes'>['series']['data']['free']>();
   });
 });

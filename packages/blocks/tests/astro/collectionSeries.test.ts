@@ -302,3 +302,67 @@ describe('series index and neighbours', () => {
     expect(page.index.duration).toBe(60);
   });
 });
+
+describe('part layout', () => {
+  const setup = (langCode: 'en' | 'es') =>
+    render(StaticPart, {
+      props: { langCode, collection: 'lessons', key: 'seo/basics/setup' },
+      path:
+        langCode === 'en'
+          ? '/courses/seo/basics/setup'
+          : '/es/courses/posicionamiento/basics/configuracion',
+    });
+  const quickOne = () =>
+    render(StaticPart, {
+      props: { langCode: 'en', collection: 'lessons', key: 'quick/one' },
+      path: '/courses/quick/one',
+    });
+
+  it('returns layout props for a part', async () => {
+    const page = await setup('en');
+    expect(page.layout.headline).toEqual({ title: 'Setup', subtitle: 'Setup lesson' });
+    expect(page.layout.langCode).toBe('en');
+    expect(page.layout.series).toEqual({ label: 'SEO', href: '/courses/seo' });
+    expect(page.layout.index).toEqual(page.index);
+    expect(
+      page.layout.index.chapters.flatMap((c: { parts: { current: boolean; key: string }[] }) =>
+        c.parts.filter((p) => p.current).map((p) => p.key)
+      )
+    ).toEqual(['seo/basics/setup']);
+    expect(page.layout.headings.map((h: { text: string }) => h.text)).toEqual(['Tools']);
+    expect(page.layout).not.toHaveProperty('video');
+  });
+
+  it("puts the part's video on its layout", async () => {
+    expect((await quickOne()).layout.video).toEqual({
+      source: {
+        provider: 'html5',
+        sources: [{ src: '/videos/one.mp4', type: 'video/mp4' }],
+        tracks: [{ kind: 'captions', label: 'English', srcLang: 'en', src: '/videos/one.en.vtt' }],
+      },
+    });
+  });
+
+  it('renders the part page with the video, two pagers and the current part marked', async () => {
+    const { html } = await quickOne();
+    expect(html).toContain('data-video-provider="html5"');
+    expect(html.match(/<track/g) ?? []).toHaveLength(1);
+    const pagers = html.match(/<nav[^>]*data-pager[\s\S]*?<\/nav>/g) ?? [];
+    expect(pagers).toHaveLength(2);
+    for (const pager of pagers) {
+      expect(pagerHref(pager, 'prev')).toBeUndefined();
+      expect(pagerHref(pager, 'next')).toBe('/courses/quick/two');
+    }
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")(?=[^>]*href="\/courses\/quick\/one")/);
+  });
+
+  it('gives the same layout on demand', async () => {
+    const onDemand = await render(OnDemandPart, {
+      params: { lang: 'es', path: 'posicionamiento/basics/configuracion' },
+      path: '/es/courses/posicionamiento/basics/configuracion',
+    });
+    const fromProps = await setup('es');
+    expect(onDemand.layout).toEqual(fromProps.layout);
+    expect(onDemand.layout.series.href).toBe('/es/courses/posicionamiento');
+  });
+});

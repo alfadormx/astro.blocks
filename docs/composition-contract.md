@@ -5,7 +5,7 @@ How a block exposes its children, layers their defaults, names its props and kee
 Two files sit beside it:
 
 - [`composition-contract/registries.md`](composition-contract/registries.md): the named lists (class-hook exceptions, public `data-*` hooks, `show*` flags, package exports). Read it when adding to one of them.
-- [`composition-contract/decisions.md`](composition-contract/decisions.md): decisions for one block family (intent and focus, form fields, Header layout, entry cards, Configurator categories, per-language copy). Read it when changing a block in that family.
+- [`composition-contract/decisions.md`](composition-contract/decisions.md): decisions for one block family (intent and focus, form fields, Header layout, entry cards, entry layouts, Configurator categories, per-language copy). Read it when changing a block in that family.
 
 `packages/blocks/tests/unit/compositionContract.test.ts` and `packages/blocks/tests/unit/classHooks.test.ts` enforce the mechanical rules (naming, layer types, `Partial`, `show*`, spacing words, imports, hooks, `!important`, semantic colour tokens, `focusRingClass` colours, inline internal `Props`). History lives in `thoughts/shared/tasks/EPIC-Block-Composition-Standardization/`; this file is the current state.
 
@@ -96,7 +96,7 @@ Otherwise it uses an instance field (rule 1).
 
 - **Render on presence.** An optional child renders when its field is present.
   - A block may collapse an optional region by slot presence (ContactForm `aside` renders one column when `Astro.slots.has('aside')` is false), and may render nothing when all its optional children are absent (Pager).
-  - **Site slots.** Where a block must hold markup the library can't type (third-party or site components with their own scripts), it takes a named slot in a skeleton region instead of a field. The slot renders bare beside the typed children, at a fixed position the block documents; an empty slot emits no markup. It adds nothing to `XProps`; the block's docs page lists it under "## Slots" (Header `left` / `right`).
+  - **Site slots.** Where a block must hold markup the library can't type (third-party or site components with their own scripts), it takes a named slot in a skeleton region instead of a field. The slot renders bare beside the typed children, at a fixed position the block documents; an empty slot emits no markup. It adds nothing to `XProps`; the block's docs page lists it under "## Slots" (Header `left` / `right`). A site slot may also replace a documented region: when it is filled, the typed children and the default slot of that region are not rendered at all, so their content never reaches the HTML. The block decides nothing else from it (PartLayout `locked` replaces the Video and the body, and drops the Toc built from that body).
   - **Prose body.** A block whose body is prose takes it in the default slot; a `content: RichText` field is the data equivalent, and the slot replaces it when both are set. With neither, the body wrapper is not emitted (Callout).
   - A default-on child is typed `XProps | false`; `false` hides it (`closeButton?: ButtonProps | false`). A layer `false` applies only when the instance leaves the field unset.
   - **Restyle, never remove:** a media control the block's script owns is default-on without `| false`, because it is the only way to stop motion or leave a mode (Background and ContentCarousel `pauseButton` / `playButton`, Video `pipButton`). The script owns its `hidden` (rule 7).

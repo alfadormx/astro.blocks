@@ -1,0 +1,21 @@
+---
+import PartLayout from '~/components/blocks/composite/PartLayout.astro';
+
+const { canRead } = Astro.props;
+const index = {
+  partCount: 1,
+  duration: 0,
+  chapters: [
+    { duration: 0, parts: [{ key: 'a', href: '/a', title: 'A', position: 1, current: true }] },
+  ],
+};
+---
+
+<PartLayout headline={{ title: 'Gate' }} index={index} seriesNavigation={false}>
+  {canRead && <p>Readable body</p>}
+  {!canRead && (
+    <div slot="locked" data-paywall>
+      Paywall
+    </div>
+  )}
+</PartLayout>

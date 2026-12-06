@@ -36,6 +36,8 @@ declare namespace AstroBlocks {
   interface CollectionRegistry {}
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface CopyRegistry {}
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface SeriesRegistry {}
 }
 
 declare namespace App {

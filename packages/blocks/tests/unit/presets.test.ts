@@ -100,4 +100,41 @@ describe('partSchema', () => {
   it.each([-1, 1.5])('rejects duration %s', (duration) => {
     expect(partSchema.safeParse({ title: 't', description: 'd', duration }).success).toBe(false);
   });
+
+  const base = { title: 't', description: 'd' };
+  const track = { kind: 'captions', label: 'English', srcLang: 'en', src: '/v.en.vtt' };
+  const html5 = {
+    provider: 'html5',
+    sources: [{ src: '/v.mp4', type: 'video/mp4' }],
+    poster: '/p.jpg',
+    tracks: [{ ...track, default: true }],
+  };
+
+  it('accepts an html5 video with tracks', () => {
+    expect(partSchema.parse({ ...base, video: html5 }).video).toEqual(html5);
+  });
+
+  it.each(['youtube', 'vimeo'])('accepts a %s video', (provider) => {
+    const video = { provider, id: 'abc' };
+    expect(partSchema.parse({ ...base, video }).video).toEqual(video);
+  });
+
+  it('leaves video optional', () => {
+    expect(partSchema.parse(base).video).toBeUndefined();
+  });
+
+  it('rejects tracks on an embedded video', () => {
+    const video = { provider: 'youtube', id: 'abc', tracks: [track] };
+    expect(partSchema.safeParse({ ...base, video }).success).toBe(false);
+  });
+
+  it('rejects an unknown provider', () => {
+    const video = { provider: 'dailymotion', id: 'x' };
+    expect(partSchema.safeParse({ ...base, video }).success).toBe(false);
+  });
+
+  it('rejects a track of an unknown kind', () => {
+    const video = { ...html5, tracks: [{ ...track, kind: 'karaoke' }] };
+    expect(partSchema.safeParse({ ...base, video }).success).toBe(false);
+  });
 });

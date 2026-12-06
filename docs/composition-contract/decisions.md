@@ -39,6 +39,15 @@ PostCard, CaseStudyCard, EventCard and SeriesCard, through the internal EntryCar
 - SeriesCard's eyebrow is its facts, `partCount` and `duration` (`3 parts · 1 h 05`): raw values the card formats, each hidden by `0` or `false`. Aggregates reach the card through the projection, with one series tree load per list, never through the mapper's argument.
 - `renderList` and `getFeatured` take `sort: (a, b) => number` over entry data, a stable sort after the config sort and before pagination or `n`; `getFeatured` also takes `filter`. Paginated lists take no filter, because page counts would drift from `collectionPages`.
 
+## Entry layouts
+
+PostLayout, CaseStudyLayout, EventLayout, SeriesLayout and PartLayout, through the internal EntryLayoutBase.
+
+- **Rows and cells.** The base renders its `header` slot (the meta row, `data-entry-meta`) and its internal `nav` (start) and `toc` (end) slots before deciding on their wrappers, so a conditional child that renders nothing leaves no empty row or cell. The grid is added only when `nav` or `toc` renders.
+- **Sidebars.** SeriesLayout and PartLayout put SeriesNavigation in `nav` and Toc in `toc`, both sticky by default and `| false`. The Toc cell is hidden below `lg`, and the Toc renders only when `nestHeadings` finds a heading within its depths.
+- **Gated region.** PartLayout's `locked` slot is the gate: filled, it renders bare where the Video and body would be, the base skips the body wrapper (`omitBody`, internal), and the Toc is dropped because its headings come from the gated body. There is no `locked` prop; the page chooses between `<Content />` and the slot, so the library never decides access. The gate closes only when the slot renders something, because a conditional `slot="locked"` still counts for `slots.has`. Pages write the body and the slot as two expressions: a ternary puts both branches in `locked`. Headline, meta row, pagers and navigation still render.
+- **Neighbours.** PartLayout derives both pagers and the navigation from one `index`, keyed on the part flagged `current`. Every neighbour is linked; a gated target page gates itself.
+
 ## Configurator categories
 
 A category holds identity (`name`, `heading`, `camera`, `triggerButton`), content (`options`, `value`, `fieldLabel`) and selection semantics (`mode`, `min`, `max`). Appearance goes in `toggleGroup` / `itemsGrid` / `textArea`, so the three `default…Config` layers stay symmetric.

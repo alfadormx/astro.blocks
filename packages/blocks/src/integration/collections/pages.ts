@@ -11,6 +11,7 @@ import type { SeriesCardProps } from '#types/seriescard.types';
 import type { MetaData } from '#types/metadata.types';
 import type { CaseStudyLayoutProps } from '#types/casestudylayout.types';
 import type { EventLayoutProps } from '#types/eventlayout.types';
+import type { PartLayoutProps } from '#types/partlayout.types';
 import type { PostLayoutProps } from '#types/postlayout.types';
 import type { SeriesLayoutProps } from '#types/serieslayout.types';
 import type { TocHeading } from '#types/toc.types';
@@ -66,6 +67,15 @@ type PresetData = { [P in PresetName]: z.output<PresetSchemas[P]> };
 export type EntryData<N extends CollectionName> = N extends CollectionKey
   ? CollectionEntry<N>['data']
   : PresetData[PresetOf<N>];
+
+type SeriesOf<N extends CollectionName> = N extends keyof AstroBlocks.SeriesRegistry
+  ? AstroBlocks.SeriesRegistry[N] & CollectionName
+  : never;
+
+/** Data of a part's series: the series collection's preset and `extend` fields, or the bare series preset when the part collection is not in the registry. */
+type SeriesData<N extends CollectionName> = [SeriesOf<N>] extends [never]
+  ? PresetData['series']
+  : EntryData<SeriesOf<N>>;
 
 // Projections read only base and preset fields.
 interface StoredEntry {
@@ -492,6 +502,25 @@ function toSeriesLayout(
   };
 }
 
+function toPartLayout(
+  located: LocatedPart<StoredEntry, StoredEntry>,
+  index: SeriesIndex,
+  headings: TocHeading[],
+  series: { label: string; href: string }
+): PartLayoutProps {
+  const data = located.part.entry.data as PresetData['part'];
+  return {
+    headline: { title: data.title, subtitle: data.description },
+    image: imageOf(data.cover),
+    tags: data.tags,
+    langCode: located.part.langCode,
+    series,
+    index,
+    headings,
+    ...(data.video ? { video: { source: data.video } } : {}),
+  };
+}
+
 function metadataOf(preset: PresetName, data: StoredEntry['data']): Partial<MetaData> {
   const image = data.ogImage ?? data.cover;
   const post = preset === 'post' ? (data as PresetData['post']) : undefined;
@@ -662,7 +691,7 @@ export interface PartInfo<N extends CollectionName = CollectionName> {
   data: EntryData<N>;
   position: number;
   chapter: { key?: string; title?: string };
-  series: { key: string; slug: string; data: PresetData['series'] };
+  series: { key: string; slug: string; data: SeriesData<N> };
 }
 
 /** Part URL base: the part collection's own `route`, else its series collection's, else `/<series>`. */
@@ -729,7 +758,7 @@ const partInfo = <N extends CollectionName>({
   series: {
     key: series.key,
     slug: series.series.slug,
-    data: series.series.entry.data as PresetData['series'],
+    data: series.series.entry.data as SeriesData<N>,
   },
 });
 
@@ -763,7 +792,7 @@ export async function findPart(
   return found && { langCode: found.part.langCode, collection: name, key: found.part.key };
 }
 
-/** The current part (from `partPaths` props, or `found` from `findPart`), its rendered body, metadata and place in its series; also fills the alternates. */
+/** The current part (from `partPaths` props, or `found` from `findPart`), its rendered body, metadata, place in its series and `layout`, the PartLayout props; also fills the alternates. */
 export async function renderPart<N extends CollectionName>(
   astro: AstroGlobal,
   _name?: N,
@@ -812,7 +841,11 @@ export async function renderPart<N extends CollectionName>(
       series: { ...info.series, href: seriesHref },
     },
     index,
-    neighbours: partNeighbours(index, key),
+    neighbours: partNeighbours(index),
+    layout: toPartLayout(located, index, body.headings, {
+      label: info.series.data.title,
+      href: seriesHref,
+    }),
   };
 }
 

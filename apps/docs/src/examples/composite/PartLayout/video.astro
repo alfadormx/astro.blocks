@@ -1,0 +1,29 @@
+---
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { courseIndex } from './courseIndex';
+---
+
+<PartLayout
+  headline={{ title: 'Setup', htmlTag: 'h2' }}
+  series={{ label: 'SEO fundamentals', href: '#series' }}
+  index={courseIndex(Astro.url.pathname)}
+  seriesNavigation={false}
+  video={{
+    source: {
+      provider: 'html5',
+      sources: [{ src: '/videos/flower.mp4', type: 'video/mp4' }],
+      tracks: [
+        {
+          kind: 'captions',
+          label: 'English',
+          srcLang: 'en',
+          src: '/videos/flower.en.vtt',
+          default: true,
+        },
+      ],
+    },
+    isFloating: true,
+  }}
+>
+  <p>Watch the video, then follow the steps below it.</p>
+</PartLayout>

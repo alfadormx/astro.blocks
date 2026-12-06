@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import CaseStudyLayout from '~/components/blocks/composite/CaseStudyLayout.astro';
 import EventLayout from '~/components/blocks/composite/EventLayout.astro';
 import PostLayout from '~/components/blocks/composite/PostLayout.astro';
+import SeriesLayout from '~/components/blocks/composite/SeriesLayout.astro';
+import type { SeriesIndex } from '~/types/series.types';
 
 type Component = Parameters<AstroContainer['renderToString']>[0];
 
@@ -14,7 +16,41 @@ const shared = {
   class: 'guard-root',
 };
 
-const stable = (html: string) => html.replace(/\/@fs\/[^"&\s]*/g, '/@fs/<path>');
+const guardPart = (key: string, title: string, duration: number, position: number) => ({
+  key: `seo/${key}`,
+  href: `/courses/seo/${key}`,
+  title,
+  duration,
+  position,
+  current: false,
+});
+
+const guardIndex: SeriesIndex = {
+  partCount: 3,
+  duration: 1020,
+  chapters: [
+    {
+      key: 'basics',
+      title: 'Basics',
+      duration: 420,
+      parts: [
+        guardPart('basics/intro', 'Intro', 120, 1),
+        guardPart('basics/setup', 'Setup', 300, 2),
+      ],
+    },
+    {
+      key: 'advanced',
+      title: 'Advanced',
+      duration: 600,
+      parts: [guardPart('advanced/links', 'Links', 600, 3)],
+    },
+  ],
+};
+
+const stable = (html: string) =>
+  html
+    .replace(/\/@fs\/[^"&\s]*/g, '/@fs/<path>')
+    .replace(/series-navigation-panel-\d+/g, 'series-navigation-panel-N');
 
 const render = async (component: Component, props: Record<string, unknown>) => {
   const container = await AstroContainer.create();
@@ -53,5 +89,15 @@ describe('entry layouts keep their markup when the base has no sidebars', () => 
         location: { name: 'Online' },
       })
     ).toMatchFileSnapshot('__snapshots__/eventLayout.html.snap');
+  });
+
+  it('SeriesLayout', async () => {
+    await expect(
+      await render(SeriesLayout, {
+        index: guardIndex,
+        headings: [{ depth: 2, slug: 'overview', text: 'Overview' }],
+        facts: [{ label: 'Level', value: 'Beginner' }],
+      })
+    ).toMatchFileSnapshot('__snapshots__/seriesLayout.html.snap');
   });
 });

@@ -60,9 +60,30 @@ export const seriesSchema = baseEntrySchema.extend({
   chapters: z.array(z.object({ folder: z.string(), title: z.string() })).default([]),
 });
 
+const videoTrackSchema = z.strictObject({
+  kind: z.enum(['captions', 'subtitles', 'descriptions', 'chapters', 'metadata']),
+  label: z.string(),
+  srcLang: z.string().optional(),
+  src: z.string(),
+  default: z.boolean().optional(),
+});
+
+// Strict objects: `tracks` on an embed would otherwise be stripped silently.
+export const videoSourceSchema = z.discriminatedUnion('provider', [
+  z.strictObject({
+    provider: z.literal('html5'),
+    sources: z.array(z.strictObject({ src: z.string(), type: z.string().optional() })).min(1),
+    poster: z.string().optional(),
+    tracks: z.array(videoTrackSchema).optional(),
+  }),
+  z.strictObject({ provider: z.literal('youtube'), id: z.string() }),
+  z.strictObject({ provider: z.literal('vimeo'), id: z.string() }),
+]);
+
 export const partSchema = baseEntrySchema.extend({
   duration: z.number().int().nonnegative().optional(),
   order: z.number().optional(),
+  video: videoSourceSchema.optional(),
 });
 
 export const presetSchemas = {

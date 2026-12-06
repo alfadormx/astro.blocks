@@ -2,10 +2,10 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import EntryLayoutBase from '~/components/blocks/composite/EntryLayoutBase.astro';
 
-const render = async (slots: Record<string, string> = {}) => {
+const render = async (slots: Record<string, string> = {}, props: Record<string, unknown> = {}) => {
   const container = await AstroContainer.create();
   return container.renderToString(EntryLayoutBase, {
-    props: { headline: { title: 'Base' } },
+    props: { headline: { title: 'Base' }, ...props },
     slots: { default: '<p>Body</p>', ...slots },
   });
 };
@@ -50,5 +50,33 @@ describe('EntryLayoutBase sidebar regions', () => {
     expect(await cols({ nav: 'N', toc: 'T' })).toBe('lg:grid-cols-[16rem_minmax(0,1fr)_14rem]');
     expect(await cols({ nav: 'N' })).toBe('lg:grid-cols-[16rem_minmax(0,1fr)]');
     expect(await cols({ toc: 'T' })).toBe('lg:grid-cols-[minmax(0,1fr)_14rem]');
+  });
+});
+
+describe('EntryLayoutBase meta row', () => {
+  it('renders no meta row when the header slot renders nothing', async () => {
+    expect(await render({ header: '  ' })).not.toContain('data-entry-meta');
+  });
+
+  it('renders the header slot inside the meta row', async () => {
+    expect(await render({ header: '<span>META</span>' })).toMatch(
+      /data-entry-meta[^>]*>\s*<span>META<\/span>/
+    );
+  });
+});
+
+describe('EntryLayoutBase omitBody', () => {
+  it('skips the body wrapper and the default slot when omitBody is set', async () => {
+    const html = await render({}, { omitBody: true });
+    expect(html).not.toContain('data-entry-body');
+    expect(html).not.toContain('Body');
+    expect(html).not.toContain('class="prose');
+  });
+
+  it('keeps the before and after slots when omitBody is set', async () => {
+    const html = await render({ before: '<p>B</p>', after: '<p>A</p>' }, { omitBody: true });
+    expect(html).toContain('<p>B</p>');
+    expect(html).toContain('<p>A</p>');
+    expect(html.indexOf('<p>B</p>')).toBeLessThan(html.indexOf('<p>A</p>'));
   });
 });

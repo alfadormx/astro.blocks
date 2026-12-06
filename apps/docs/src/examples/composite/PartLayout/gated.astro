@@ -1,0 +1,30 @@
+---
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { courseIndex } from './courseIndex';
+
+const canRead = false;
+const headings = [{ depth: 2, slug: 'gated-tools', text: 'Tools' }];
+---
+
+<PartLayout
+  headline={{ title: 'Setup', subtitle: 'Get your site ready to measure', htmlTag: 'h2' }}
+  series={{ label: 'SEO fundamentals', href: '#series' }}
+  index={courseIndex(Astro.url.pathname)}
+  headings={headings}
+  video={{
+    source: { provider: 'html5', sources: [{ src: '/videos/flower.mp4', type: 'video/mp4' }] },
+  }}
+>
+  {canRead && (
+    <>
+      <h2 id="gated-tools">Tools</h2>
+      <p>Add the site to a search console and connect an analytics property.</p>
+    </>
+  )}
+  {!canRead && (
+    <div slot="locked" data-paywall>
+      <Callout intent="primary" title="Members only" content="Subscribe to watch this lesson." />
+    </div>
+  )}
+</PartLayout>

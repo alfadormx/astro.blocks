@@ -1,0 +1,125 @@
+---
+import EntryLayoutBase from '#components/blocks/composite/EntryLayoutBase.astro';
+import Pager from '#components/blocks/composite/Pager.astro';
+import SeriesNavigation from '#components/blocks/composite/SeriesNavigation.astro';
+import Toc from '#components/blocks/composite/Toc.astro';
+import Button from '#components/blocks/primitives/Button.astro';
+import Video from '#components/blocks/primitives/Video.astro';
+import type { ButtonProps } from '#types/button.types';
+import type { PartLayoutProps } from '#types/partlayout.types';
+import type { SeriesNavigationProps } from '#types/seriesnavigation.types';
+import type { TocProps } from '#types/toc.types';
+import { formatDuration } from '#utils/entryFormat';
+import { entryStrings } from '#utils/entryStrings';
+import { mergeConfigs } from '#utils/mergeConfigs';
+import { partNeighbours } from '#utils/partNeighbours';
+import { nestHeadings } from '#utils/toc';
+
+type Props = PartLayoutProps;
+
+const {
+  index,
+  series,
+  seriesButton,
+  video,
+  topPager,
+  bottomPager,
+  headings = [],
+  toc,
+  seriesNavigation,
+  ...layout
+} = Astro.props;
+
+// A conditional `slot="locked"` still counts for `slots.has`, so the gate closes only when the slot renders something.
+const lockedHtml = Astro.slots.has('locked') ? (await Astro.slots.render('locked')).trim() : '';
+const isLocked = lockedHtml !== '';
+
+const current = index.chapters.flatMap((c) => c.parts).find((p) => p.current);
+const duration = formatDuration(current?.duration, layout.langCode);
+
+const mergedSeriesButton =
+  series && seriesButton !== false
+    ? {
+        ...mergeConfigs<ButtonProps>(
+          {},
+          {
+            label: series.label,
+            variant: 'link',
+            icon: { name: 'heroicons:arrow-left' },
+            iconClass: 'rtl:-scale-x-100',
+          },
+          seriesButton
+        ),
+        href: series.href,
+      }
+    : undefined;
+
+const neighbours = partNeighbours(index);
+const pager = (instance: PartLayoutProps['topPager']) =>
+  instance === false ? undefined : { ...instance, ...neighbours, langCode: layout.langCode };
+const top = pager(topPager);
+const bottom = pager(bottomPager);
+
+const strings = entryStrings(layout.langCode);
+const mergedToc =
+  toc === false
+    ? undefined
+    : mergeConfigs<Omit<TocProps, 'headings' | 'langCode'>>(
+        {},
+        { sticky: true, headline: { title: strings.onThisPage } },
+        toc
+      );
+const showToc =
+  !isLocked &&
+  mergedToc !== undefined &&
+  nestHeadings(headings, mergedToc.minDepth ?? 2, mergedToc.maxDepth ?? 3).length > 0;
+
+const mergedSeriesNavigation =
+  index.partCount > 0 && seriesNavigation !== false
+    ? mergeConfigs<Omit<SeriesNavigationProps, 'index' | 'langCode'>>(
+        {},
+        { sticky: true, series },
+        seriesNavigation
+      )
+    : undefined;
+---
+
+<EntryLayoutBase {...layout} omitBody={isLocked}>
+  {(mergedSeriesButton || duration) && (
+    <Fragment slot="header">
+      {mergedSeriesButton && <Button {...mergedSeriesButton} data-part-series="" />}
+      {duration && <span data-part-duration>{duration}</span>}
+    </Fragment>
+  )}
+  {top && (
+    <Fragment slot="before">
+      <Pager {...top} />
+    </Fragment>
+  )}
+  {video && !isLocked && (
+    <Fragment slot="before">
+      <Video {...video} />
+    </Fragment>
+  )}
+  {isLocked && (
+    <Fragment slot="before">
+      <Fragment set:html={lockedHtml} />
+    </Fragment>
+  )}
+  {mergedSeriesNavigation && (
+    <Fragment slot="nav">
+      <SeriesNavigation {...mergedSeriesNavigation} index={index} langCode={layout.langCode} />
+    </Fragment>
+  )}
+  {showToc && (
+    <Fragment slot="toc">
+      <Toc {...mergedToc} headings={headings} langCode={layout.langCode} />
+    </Fragment>
+  )}
+  {!isLocked && <slot />}
+  {bottom && (
+    <Fragment slot="after">
+      <Pager {...bottom} />
+    </Fragment>
+  )}
+</EntryLayoutBase>

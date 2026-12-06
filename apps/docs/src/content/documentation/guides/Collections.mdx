@@ -56,7 +56,7 @@ Every preset has `title`, `description` (the card excerpt and meta description),
 - `event`: `start`, `end`, `timezone`, `location`, `registrationUrl`.
 - `doc`: `section`, `order`.
 - `series`: `chapters`, a list of `folder` and `title`; its order is the chapter order.
-- `part`: `duration` (whole seconds), `order`.
+- `part`: `duration` (whole seconds), `order`, `video` (the [Video](/documentation/primitives/Video) `source` shape: `provider: html5` with `sources`, `poster` and `tracks`, or `provider: youtube` or `vimeo` with `id`).
 
 A `location` is a name (`Online`) or an object with `name`, `address`, `lat`, `lon` and `zoom`. With coordinates, the entry page shows a map. The site's `src/content.config.ts` is one line, and `getCollection('posts')` is typed from the preset:
 
@@ -124,7 +124,7 @@ A series lives at `/{lang}/{route}/{series}` and a part at `/{lang}/{route}/{ser
 
 `renderSeries` returns `layout`, the [SeriesLayout](/documentation/composite/SeriesLayout) props, together with `index`. Site fields go in through `facts`, `badge` or the default slot.
 
-`renderPart` returns the part's place in its series (`part.position`, `part.chapter`, `part.series`), the series `index`, and `neighbours`, the previous and next part across chapters, ready for `Pager`. This page prerenders only the free parts:
+`renderPart` returns `layout`, the [PartLayout](/documentation/composite/PartLayout) props. For custom pages it also returns the part's place in its series (`part.position`, `part.chapter`, `part.series`), the series `index`, and `neighbours`, the previous and next part across chapters, ready for `Pager`. This page prerenders only the free parts:
 
 <CodeBlock
   code={partPage}
@@ -140,10 +140,13 @@ The rest render per request from an on-demand sibling. `findPart(name, Astro.par
   title="src/pages/[...lang]/courses/[...path].astro"
 />
 
+A visitor who can't read the part still gets its headline, navigation and pagers, with your paywall in the `locked` slot. `<Content />` is never passed, so the body is never rendered. Don't build a Toc from `headings` on a gated page: they come from the gated body.
+
 - **Route priority.** A prerendered route wins over an on-demand one for the paths it built; every other path falls through to the on-demand file. So the free parts are static and the rest render per request, with the same props, metadata and language toggle.
 - **Mixed series.** If some series list chapters and some don't, their parts have different depths. Either serve them all from `[...path].astro`, or add `[series]/[part].astro` with `filter: (p) => !p.chapter.key` (and `p.chapter.key` in the chaptered file).
 - **`seriesIndex(partCollection, seriesKey, langCode, currentKey?)`** returns `{ chapters, partCount, duration }` for any page, such as a card or a sidebar. `duration` is in seconds; a part without one counts 0. Positions count only the parts written in that language.
-- **Series sidebar.** Pass `index` to [SeriesNavigation](/documentation/composite/SeriesNavigation), with `part.series.data.title` and `part.series.href` (the series page URL in the part's language) as its `series`.
+- **Series data.** `p.series.data` in a `partPaths` filter, and `part.series.data` from `renderPart`, carry the series collection's `extend` fields, so `filter: (p) => p.series.data.free` keeps every part of a free course.
+- **Series sidebar.** PartLayout shows it for you. On a custom page, pass `index` to [SeriesNavigation](/documentation/composite/SeriesNavigation), with `part.series.data.title` and `part.series.href` (the series page URL in the part's language) as its `series`.
 - The language toggle on a part links its translation, else that language's series page, else its series list, else its home.
 
 ### Series list pages

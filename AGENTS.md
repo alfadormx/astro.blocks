@@ -10,7 +10,7 @@ Astro component library: blocks in `packages/blocks/src/components/blocks/{primi
 
 ## Composition contract
 
-Read `docs/composition-contract.md` before designing or changing a block's props, types, child merging, wrappers or script/CSS hooks. It is the single source of truth; when a design bends a rule, update the contract in the same commit and say why. Its two companions under `docs/composition-contract/` hold the named lists (`registries.md`) and the decisions for one block family (`decisions.md`: intent and focus, form fields, Header layout, entry cards, Configurator, per-language copy).
+Read `docs/composition-contract.md` before designing or changing a block's props, types, child merging, wrappers or script/CSS hooks. It is the single source of truth; when a design bends a rule, update the contract in the same commit and say why. Its two companions under `docs/composition-contract/` hold the named lists (`registries.md`) and the decisions for one block family (`decisions.md`: intent and focus, form fields, Header layout, entry cards, entry layouts, Configurator, per-language copy).
 
 The rules most often missed:
 

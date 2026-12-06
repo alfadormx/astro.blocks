@@ -1,0 +1,103 @@
+---
+title: PartLayout
+description: 'The page of one part: series link and duration, a pager above and below, an optional video, the body, Toc and series navigation, and a gated region.'
+section: composite
+order: 28
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/composite/PartLayout/basic.astro';
+import basicSource from '~/examples/composite/PartLayout/basic.astro?raw';
+import Gated from '~/examples/composite/PartLayout/gated.astro';
+import gatedSource from '~/examples/composite/PartLayout/gated.astro?raw';
+import NoTopPager from '~/examples/composite/PartLayout/no-top-pager.astro';
+import noTopPagerSource from '~/examples/composite/PartLayout/no-top-pager.astro?raw';
+import PagerLabels from '~/examples/composite/PartLayout/pager-labels.astro';
+import pagerLabelsSource from '~/examples/composite/PartLayout/pager-labels.astro?raw';
+import Video from '~/examples/composite/PartLayout/video.astro';
+import videoSource from '~/examples/composite/PartLayout/video.astro?raw';
+
+## Basic
+
+`index` is the `index` that `renderPart` returns, with the current part flagged; here it is a literal in the same shape. The layout renders the cover with its badge and the title as an `h1`, with the description as its subtitle. Under them, the meta row holds a link to the series and the current part's duration. Then come a pager, the body, a second pager and the tags. The series navigation sits in a column at the start side and the Toc in a column at the end side.
+
+`series` is the series page, as a label and an `href`. It feeds the meta row's link and the navigation's breadcrumb. `seriesButton` restyles the link or changes its label, but not its `href`; `seriesButton={false}` hides it.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Video
+
+`video` renders a [Video](/documentation/primitives/Video) between the top pager and the body. On a part page it comes from the part's `video` frontmatter, as `layout.video`. To change the player's options, spread it and add yours: `video={{ ...layout.video, isFloating: true }}`.
+
+<Example name="video" source={videoSource}>
+  <Video />
+</Example>
+
+## Pagers
+
+Both pagers link the part before and the part after the current one in `index`, across chapters. Every neighbour is linked, gated or not. `topPager` and `bottomPager` take the [Pager](/documentation/composite/Pager) props other than its links, so `defaultButtonConfig` restyles both links; `false` drops that pager. A series with a single part has no pager.
+
+Both pagers are named "Pagination" by default. Give each its own `ariaLabel` so screen reader users can tell the two landmarks apart:
+
+<Example name="pager-labels" source={pagerLabelsSource}>
+  <PagerLabels />
+</Example>
+
+<Example name="no-top-pager" source={noTopPagerSource}>
+  <NoTopPager />
+</Example>
+
+## Sidebars
+
+As on [SeriesLayout](/documentation/composite/SeriesLayout): the Toc lists the `headings` between its `minDepth` and `maxDepth`, is hidden below `lg` and is absent when no heading is in range. SeriesNavigation sits on the start side and, below `lg`, stacks above the body as its toggle bar. Both are sticky by default; `toc={false}` or `seriesNavigation={false}` drops that column. The navigation's breadcrumb shows `series`; `seriesNavigation.series` overrides it.
+
+## Gated parts
+
+Fill the `locked` slot to gate a part. The slot renders where the video and the body would be. The video, the body and the Toc are not rendered, so their content never reaches the HTML. The headline, the meta row, both pagers and the navigation stay.
+
+The layout never decides who can read a part: the page does, and passes either the body or the `locked` slot. Write each in its own expression, `{allowed && <Content />}` and `{!allowed && <Paywall slot="locked" />}`. In a single ternary, Astro sends both branches to the `locked` slot, so a reader would get the body without its typography, video or Toc.
+
+<Example name="gated" source={gatedSource}>
+  <Gated />
+</Example>
+
+<Callout
+  intent="warning"
+  title="Headings come from the body"
+  content="`renderPart` returns the headings of the gated body too. A gated page that builds its own Toc must not use them."
+/>
+
+## On a part page
+
+`renderPart` returns `layout`, ready to spread:
+
+```astro
+---
+const { Content, langCode, metadata, layout } = await renderPart(Astro, 'lessons');
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <PartLayout {...layout}>
+    <Content />
+  </PartLayout>
+</Layout>
+```
+
+## Slots
+
+| Slot     | Position                                                                              |
+| -------- | ------------------------------------------------------------------------------------- |
+| default  | The body, inside `prose`                                                              |
+| `locked` | Replaces the video and the body, between the pagers (see [Gated parts](#gated-parts)) |
+
+<ApiReferenceTable component="PartLayout" category="composite" />
+
+## Accessibility
+
+- The pagers are `<nav>` landmarks; name them apart with `ariaLabel`.
+- The series link is a link, not a button.
+- The navigation marks the current part with `aria-current="page"`.

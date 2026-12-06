@@ -1,6 +1,8 @@
 import type { SeriesIndex, SeriesIndexChapter, SeriesIndexPart } from '#types/series.types';
 import type { CollectionSort } from '../utils/configBuilder';
 
+export { partNeighbours, type PartNeighbours } from '#utils/partNeighbours';
+
 export type { SeriesIndex, SeriesIndexChapter, SeriesIndexPart };
 
 export interface RawEntryData {
@@ -429,11 +431,6 @@ export function resolvePart<E extends RawEntry, S extends RawEntry>(
   );
 }
 
-export interface PartNeighbours {
-  prevButton?: { href: string; subtitle: string };
-  nextButton?: { href: string; subtitle: string };
-}
-
 export const EMPTY_INDEX: SeriesIndex = { chapters: [], partCount: 0, duration: 0 };
 
 export function seriesIndexOf(
@@ -462,18 +459,6 @@ export function seriesIndexOf(
     chapters,
     partCount: chapters.reduce((n, c) => n + c.parts.length, 0),
     duration: chapters.reduce((s, c) => s + c.duration, 0),
-  };
-}
-
-/** Previous and next part across chapter boundaries, as Pager buttons; none when `currentKey` isn't in the index. */
-export function partNeighbours(index: SeriesIndex, currentKey: string): PartNeighbours {
-  const flat = index.chapters.flatMap((c) => c.parts);
-  const i = flat.findIndex((p) => p.key === currentKey);
-  if (i < 0) return {};
-  const button = (p: SeriesIndexPart) => ({ href: p.href, subtitle: p.title });
-  return {
-    ...(i > 0 ? { prevButton: button(flat[i - 1]) } : {}),
-    ...(i < flat.length - 1 ? { nextButton: button(flat[i + 1]) } : {}),
   };
 }
 

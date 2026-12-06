@@ -143,6 +143,29 @@ describe('API reference defaults', () => {
     );
   });
 
+  it('documents PartLayout props', () => {
+    const names = getPropRows('PartLayout', 'composite').rows.map((r) => r.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'headline',
+        'image',
+        'badge',
+        'tags',
+        'langCode',
+        'index',
+        'series',
+        'seriesButton',
+        'video',
+        'topPager',
+        'bottomPager',
+        'headings',
+        'toc',
+        'seriesNavigation',
+      ])
+    );
+    expect(names).not.toContain('omitBody');
+  });
+
   it('documents SeriesCard props with the shared entry card fields', () => {
     const names = getPropRows('SeriesCard', 'composite').rows.map((r) => r.name);
     expect(names).toEqual(

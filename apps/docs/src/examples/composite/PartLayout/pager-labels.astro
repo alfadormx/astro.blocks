@@ -1,0 +1,14 @@
+---
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { courseIndex } from './courseIndex';
+---
+
+<PartLayout
+  headline={{ title: 'Setup', htmlTag: 'h2' }}
+  index={courseIndex(Astro.url.pathname)}
+  seriesNavigation={false}
+  topPager={{ ariaLabel: 'Lesson pages, top' }}
+  bottomPager={{ ariaLabel: 'Lesson pages, bottom' }}
+>
+  <p>Each pager is its own navigation landmark, named for screen readers.</p>
+</PartLayout>

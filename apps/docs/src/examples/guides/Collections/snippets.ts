@@ -223,42 +223,42 @@ const { Content, langCode, metadata, layout } = await renderSeries(Astro, 'cours
 export const partPage = `---
 import Layout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';
-import Pager from '@alfadormx/blocks/composite/Pager.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
 import { partPaths, renderPart } from '@alfadormx/blocks/collections';
 
 export const getStaticPaths = () => partPaths('lessons', { filter: (p) => p.data.free });
-const { entry, Content, langCode, metadata, part, neighbours } = await renderPart(Astro, 'lessons');
+const { Content, langCode, metadata, layout } = await renderPart(Astro, 'lessons');
 ---
 
 <Layout langCode={langCode} metadata={metadata}>
   <Container>
-    <p>{part.series.data.title} · {part.chapter.title} · {part.position}</p>
-    <h1>{entry.data.title}</h1>
-    <Content />
-    <Pager {...neighbours} langCode={langCode} />
+    <PartLayout {...layout}>
+      <Content />
+    </PartLayout>
   </Container>
 </Layout>`;
 
 export const onDemandPartPage = `---
 import Layout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';
-import Pager from '@alfadormx/blocks/composite/Pager.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
 import { findPart, renderPart } from '@alfadormx/blocks/collections';
 import { canRead } from '../../../lib/access'; // your own per-request check
+import Paywall from '../../../components/Paywall.astro'; // your own
 
 export const prerender = false;
 
 const found = await findPart('lessons', Astro.params);
-if (!found || !(await canRead(Astro, found.key))) {
-  return new Response(null, { status: 404 });
-}
-const { entry, Content, langCode, metadata, neighbours } = await renderPart(Astro, 'lessons', found);
+if (!found) return new Response(null, { status: 404 });
+const allowed = await canRead(Astro, found.key);
+const { Content, langCode, metadata, layout } = await renderPart(Astro, 'lessons', found);
 ---
 
 <Layout langCode={langCode} metadata={metadata}>
   <Container>
-    <h1>{entry.data.title}</h1>
-    <Content />
-    <Pager {...neighbours} langCode={langCode} />
+    <PartLayout {...layout}>
+      {allowed && <Content />}
+      {!allowed && <Paywall slot="locked" />}
+    </PartLayout>
   </Container>
 </Layout>`;

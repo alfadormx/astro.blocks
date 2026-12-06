@@ -1,5 +1,5 @@
 ---
-// Internal to PostLayout, CaseStudyLayout, EventLayout, SeriesLayout: cover, title, body typography and tags in one place.
+// Internal to PostLayout, CaseStudyLayout, EventLayout, SeriesLayout, PartLayout: cover, title, body typography and tags in one place.
 import Badge from '#components/blocks/primitives/Badge.astro';
 import Headline from '#components/blocks/primitives/Headline.astro';
 import Image from '#components/blocks/primitives/Image.astro';
@@ -11,8 +11,10 @@ import { entryStrings } from '#utils/entryStrings';
 import { mergeConfigs } from '#utils/mergeConfigs';
 import { cn } from '#utils/styles';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface Props extends EntryLayoutProps {}
+interface Props extends EntryLayoutProps {
+  /** Skips the body wrapper and the default slot; PartLayout sets it when its `locked` slot replaces the body. */
+  omitBody?: boolean;
+}
 
 const {
   headline,
@@ -24,6 +26,7 @@ const {
   metaClass,
   bodyClass,
   tagsClass,
+  omitBody = false,
 } = Astro.props;
 
 const internalHeadline: HeadlineProps = { htmlTag: 'h1', class: 'mt-0 mb-4' };
@@ -41,7 +44,8 @@ const internalBadge: Partial<BadgeProps> = {
   class: mergedImage ? 'absolute top-3 start-3' : 'self-start',
 };
 const mergedBadge = badge && mergeConfigs<BadgeProps>({}, internalBadge, badge);
-// A conditional `<Fragment slot="…">` still counts for `slots.has`, so a cell exists only when its slot renders something.
+// A conditional `<Fragment slot="…">` still counts for `slots.has`, so the meta row and each cell exist only when their slot renders something.
+const headerHtml = Astro.slots.has('header') ? (await Astro.slots.render('header')).trim() : '';
 const navHtml = Astro.slots.has('nav') ? (await Astro.slots.render('nav')).trim() : '';
 const tocHtml = Astro.slots.has('toc') ? (await Astro.slots.render('toc')).trim() : '';
 const hasNav = navHtml !== '';
@@ -77,19 +81,21 @@ const wrapperAttrs =
     <header class="flex flex-col gap-2">
       {mergedBadge && !mergedImage && <Badge {...mergedBadge} data-entry-layout-badge="" />}
       <Headline {...mergedHeadline} />
-      {Astro.slots.has('header') && (
+      {headerHtml !== '' && (
         <div
           class={cn('flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emphasis', metaClass)}
           data-entry-meta
         >
-          <slot name="header" />
+          <Fragment set:html={headerHtml} />
         </div>
       )}
     </header>
     <slot name="before" />
-    <div class={cn('prose', bodyClass)} data-entry-body>
-      <slot />
-    </div>
+    {!omitBody && (
+      <div class={cn('prose', bodyClass)} data-entry-body>
+        <slot />
+      </div>
+    )}
     <slot name="after" />
     {tags.length > 0 && (
       <ul

@@ -7,7 +7,6 @@ import {
   linkEntries,
   linkParts,
   partAlternates,
-  partNeighbours,
   partSegments,
   partUrl,
   pathOfParams,
@@ -283,35 +282,5 @@ describe('seriesIndexOf', () => {
 
   it('gives an empty index for a missing series', () => {
     expect(seriesIndexOf(undefined, () => '')).toEqual({ chapters: [], partCount: 0, duration: 0 });
-  });
-});
-
-describe('partNeighbours', () => {
-  const seo = seriesIndexOf(
-    tree().find((s) => s.key === 'seo' && s.langCode === 'en'),
-    (p) => `/${p.segments.join('/')}`
-  );
-
-  it('gives the first part only a next button, titled by the next part', () => {
-    expect(partNeighbours(seo, 'seo/basics/intro')).toEqual({
-      nextButton: { href: '/seo/basics/setup', subtitle: 'Setup' },
-    });
-  });
-
-  it('gives the last part only a previous button', () => {
-    expect(partNeighbours(seo, 'seo/advanced/links')).toEqual({
-      prevButton: { href: '/seo/basics/setup', subtitle: 'Setup' },
-    });
-  });
-
-  it('crosses chapter boundaries', () => {
-    expect(partNeighbours(seo, 'seo/basics/setup').nextButton).toEqual({
-      href: '/seo/advanced/links',
-      subtitle: 'Links',
-    });
-  });
-
-  it('gives nothing for an unknown part', () => {
-    expect(partNeighbours(seo, 'nope')).toEqual({});
   });
 });
