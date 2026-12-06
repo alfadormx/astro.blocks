@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { VideoSource } from '~/types/video.types';
+import type { VideoSource, VideoTrack } from '~/types/video.types';
 import {
   inferVideoType,
   resolveVideoSources,
@@ -54,6 +54,83 @@ describe('validateVideoSource', () => {
     { provider: 'vimeo', id: '76979871' },
   ])('accepts %j', (input) => {
     expect(() => validateVideoSource(input)).not.toThrow();
+  });
+});
+
+describe('validateVideoSource tracks', () => {
+  const withTracks = (tracks: VideoTrack[]): VideoSource => ({ ...html5, tracks });
+  const en = { label: 'English', srcLang: 'en', src: '/v/en.vtt' };
+  const fr = { label: 'Français', srcLang: 'fr', src: '/v/fr.vtt' };
+
+  it.each<{ name: string; tracks: VideoTrack[]; expected: RegExp }>([
+    {
+      name: 'two default captions',
+      tracks: [
+        { kind: 'captions', ...en, default: true },
+        { kind: 'captions', ...fr, default: true },
+      ],
+      expected: /tracks\[1\] is a second default captions or subtitles track/,
+    },
+    {
+      name: 'a default caption and a default subtitle',
+      tracks: [
+        { kind: 'captions', ...en, default: true },
+        { kind: 'subtitles', ...fr, default: true },
+      ],
+      expected: /tracks\[1\] is a second default captions or subtitles track/,
+    },
+    {
+      name: 'two default chapters',
+      tracks: [
+        { kind: 'chapters', ...en, default: true },
+        { kind: 'chapters', ...fr, default: true },
+      ],
+      expected: /tracks\[1\] is a second default chapters track/,
+    },
+    {
+      name: 'a blank track src',
+      tracks: [{ kind: 'captions', ...en, src: ' ' }],
+      expected: /tracks\[0\] needs a non-empty src/,
+    },
+    {
+      name: 'a blank track label',
+      tracks: [{ kind: 'captions', ...en, label: '' }],
+      expected: /tracks\[0\] needs a non-empty label/,
+    },
+    {
+      name: 'subtitles without srcLang',
+      tracks: [{ kind: 'subtitles', label: 'English', src: '/v/en.vtt' }],
+      expected: /tracks\[0\] is subtitles and needs a srcLang/,
+    },
+    {
+      name: 'an unknown kind',
+      tracks: [{ kind: 'karaoke', ...en } as unknown as VideoTrack],
+      expected: /tracks\[0\] has unknown kind "karaoke"/,
+    },
+  ])('throws on $name', ({ tracks, expected }) => {
+    expect(() => validateVideoSource(withTracks(tracks))).toThrow(expected);
+  });
+
+  it.each<{ name: string; tracks: VideoTrack[] }>([
+    { name: 'no tracks', tracks: [] },
+    {
+      name: 'one default per kind group',
+      tracks: [
+        { kind: 'captions', ...en, default: true },
+        { kind: 'subtitles', ...fr },
+        { kind: 'descriptions', ...en, default: true },
+        { kind: 'chapters', ...en, default: true },
+      ],
+    },
+    {
+      name: 'several default metadata tracks',
+      tracks: [
+        { kind: 'metadata', ...en, default: true },
+        { kind: 'metadata', ...fr, default: true },
+      ],
+    },
+  ])('accepts $name', ({ tracks }) => {
+    expect(() => validateVideoSource(withTracks(tracks))).not.toThrow();
   });
 });
 

@@ -9,6 +9,8 @@ import Example from '@alfadormx/blocks/composite/Example.astro';
 import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
 import Html5 from '~/examples/primitives/Video/html5.astro';
 import html5Source from '~/examples/primitives/Video/html5.astro?raw';
+import Captions from '~/examples/primitives/Video/captions.astro';
+import captionsSource from '~/examples/primitives/Video/captions.astro?raw';
 import Youtube from '~/examples/primitives/Video/youtube.astro';
 import youtubeSource from '~/examples/primitives/Video/youtube.astro?raw';
 import Vimeo from '~/examples/primitives/Video/vimeo.astro';
@@ -34,6 +36,14 @@ Standard video player with 16:9 aspect ratio. Supports all modern video formats 
 
 <Example name="html5" source={html5Source}>
   <Html5 />
+</Example>
+
+## Captions and subtitles
+
+A self-hosted source takes `tracks`, WebVTT files rendered as `<track>` elements. `kind` is `captions`, `subtitles`, `descriptions`, `chapters` or `metadata`, and `subtitles` needs a `srcLang`. Mark at most one track as `default` per kind, with captions and subtitles counted together; more throws at build time. Track URLs are fetched with the video's `crossorigin` setting, so a track on another origin needs CORS headers that allow it. YouTube and Vimeo sources show the provider's own captions.
+
+<Example name="captions" source={captionsSource}>
+  <Captions />
 </Example>
 
 ## YouTube embed

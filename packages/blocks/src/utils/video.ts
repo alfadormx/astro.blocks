@@ -1,4 +1,4 @@
-import type { VideoFileSource, VideoSource } from '#types/video.types';
+import type { VideoFileSource, VideoSource, VideoTrack } from '#types/video.types';
 
 const PROVIDERS = new Set(['html5', 'youtube', 'vimeo']);
 
@@ -17,6 +17,34 @@ function fail(message: string): never {
 
 const blank = (value: unknown) => typeof value !== 'string' || !value.trim();
 
+// The HTML spec allows one default track per group, counting captions and subtitles as one group
+// and leaving metadata unlimited.
+const DEFAULT_GROUPS: Record<VideoTrack['kind'], string | undefined> = {
+  captions: 'captions or subtitles',
+  subtitles: 'captions or subtitles',
+  descriptions: 'descriptions',
+  chapters: 'chapters',
+  metadata: undefined,
+};
+
+function validateTracks(tracks: VideoTrack[]): void {
+  const defaults = new Set<string>();
+  tracks.forEach((track, i) => {
+    if (!Object.hasOwn(DEFAULT_GROUPS, track?.kind)) {
+      fail(`tracks[${i}] has unknown kind ${JSON.stringify(track?.kind)}`);
+    }
+    if (blank(track.src)) fail(`tracks[${i}] needs a non-empty src`);
+    if (blank(track.label)) fail(`tracks[${i}] needs a non-empty label`);
+    if (track.kind === 'subtitles' && blank(track.srcLang)) {
+      fail(`tracks[${i}] is subtitles and needs a srcLang`);
+    }
+    const group = DEFAULT_GROUPS[track.kind];
+    if (!track.default || !group) return;
+    if (defaults.has(group)) fail(`tracks[${i}] is a second default ${group} track`);
+    defaults.add(group);
+  });
+}
+
 export function validateVideoSource(source: VideoSource): void {
   if (!source || !PROVIDERS.has(source.provider)) {
     fail(`unknown provider ${JSON.stringify(source?.provider)}; expected html5, youtube or vimeo`);
@@ -28,6 +56,7 @@ export function validateVideoSource(source: VideoSource): void {
     source.sources.forEach((file, i) => {
       if (blank(file?.src)) fail(`sources[${i}] needs a non-empty src`);
     });
+    validateTracks(source.tracks ?? []);
     return;
   }
   if (blank(source.id)) fail(`${source.provider} source needs a non-empty id`);

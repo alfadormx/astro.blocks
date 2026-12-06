@@ -1,0 +1,23 @@
+---
+import Video from '@alfadormx/blocks/primitives/Video.astro';
+---
+
+<Video
+  source={{
+    provider: 'html5',
+    sources: [
+      { src: '/videos/flower.webm', type: 'video/webm' },
+      { src: '/videos/flower.mp4', type: 'video/mp4' },
+    ],
+    tracks: [
+      {
+        kind: 'captions',
+        label: 'English',
+        srcLang: 'en',
+        src: '/videos/flower.en.vtt',
+        default: true,
+      },
+      { kind: 'subtitles', label: 'Français', srcLang: 'fr', src: '/videos/flower.fr.vtt' },
+    ],
+  }}
+/>

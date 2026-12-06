@@ -104,6 +104,15 @@ const mergedVideoGroupClass = cn(
               {source.sources.map((file) => (
                 <source src={file.src} type={file.type} />
               ))}
+              {source.tracks?.map((track) => (
+                <track
+                  kind={track.kind}
+                  label={track.label}
+                  srclang={track.srcLang}
+                  src={track.src}
+                  default={track.default}
+                />
+              ))}
             </video>
           ) : source.provider === 'youtube' ? (
             <youtube-video

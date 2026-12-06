@@ -10,13 +10,27 @@ export interface VideoFileSource {
   type?: string;
 }
 
+/** A WebVTT text track on a self-hosted video, rendered as a `<track>` element. */
+export interface VideoTrack {
+  /** What the track carries. */
+  kind: 'captions' | 'subtitles' | 'descriptions' | 'chapters' | 'metadata';
+  /** Name shown in the player's track menu. */
+  label: string;
+  /** Language of the track text, e.g. 'en'; required for `subtitles`. */
+  srcLang?: string;
+  /** URL of the `.vtt` file; a cross-origin URL needs CORS headers matching `crossorigin`. */
+  src: string;
+  /** Turns the track on by default; at most one per kind, with captions and subtitles counted together. */
+  default?: boolean;
+}
+
 export type VideoSource =
-  | { provider: 'html5'; sources: VideoFileSource[]; poster?: string }
+  | { provider: 'html5'; sources: VideoFileSource[]; poster?: string; tracks?: VideoTrack[] }
   | { provider: 'youtube'; id: string }
   | { provider: 'vimeo'; id: string };
 
 export interface VideoProps {
-  /** What to play: self-hosted files (`html5`) or a YouTube or Vimeo video id. */
+  /** What to play: self-hosted files (`html5`, with optional `poster` and caption `tracks`) or a YouTube or Vimeo video id. */
   source: VideoSource;
   /** Aspect ratio of the video box (default: 'video'). */
   aspectRatio?: AspectRatio;
