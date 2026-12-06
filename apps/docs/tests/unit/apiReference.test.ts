@@ -121,6 +121,20 @@ describe('API reference defaults', () => {
     expect(rows.find((r) => r.name === 'breakpoint')?.default).toBe("'lg'");
   });
 
+  it('documents SeriesCard props with the shared entry card fields', () => {
+    const names = getPropRows('SeriesCard', 'composite').rows.map((r) => r.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'headline',
+        'href',
+        'badge',
+        'partCount',
+        'duration',
+        'readMoreLabel',
+      ])
+    );
+  });
+
   it('shows the @default tag of the Modal id instead of its initializer', () => {
     const row = getPropRows('Modal', 'layout').rows.find((r) => r.name === 'id');
 

@@ -53,6 +53,10 @@ collections:
   courses:
     preset: series
     route: /courses
+    pageSize: 1
   lessons:
     preset: part
     series: courses
+  guides:
+    preset: doc
+    route: /guides

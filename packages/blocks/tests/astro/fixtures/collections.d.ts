@@ -5,5 +5,6 @@ declare namespace AstroBlocks {
     notes: 'post';
     courses: 'series';
     lessons: 'part';
+    guides: 'doc';
   }
 }

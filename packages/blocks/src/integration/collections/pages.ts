@@ -7,6 +7,7 @@ import type { CaseStudyCardProps } from '#types/casestudycard.types';
 import type { CollectionListEntry, CollectionListPage } from '#types/collectionlist.types';
 import type { EventCardProps } from '#types/eventcard.types';
 import type { PostCardProps } from '#types/postcard.types';
+import type { SeriesCardProps } from '#types/seriescard.types';
 import type { MetaData } from '#types/metadata.types';
 import type { CaseStudyLayoutProps } from '#types/casestudylayout.types';
 import type { EventLayoutProps } from '#types/eventlayout.types';
@@ -120,13 +121,18 @@ function settingsOf(name: string): CollectionSettings & { route: string } {
   return { ...settings, route: settings.route ?? `/${name}` };
 }
 
-function refusePreset(name: string, preset: 'series' | 'part', helper: string): never {
+function refusePreset(name: string, preset: PresetName, helper: string): never {
   throw new Error(`Collection "${name}" uses the ${preset} preset, which ${helper} does not serve`);
 }
 
 function assertFlatPreset(name: string, helper: string): void {
   const { preset } = settingsOf(name);
   if (preset === 'series' || preset === 'part') refusePreset(name, preset, helper);
+}
+
+function assertCardPreset(name: string, helper: string, refused: readonly PresetName[]): void {
+  const { preset } = settingsOf(name);
+  if (refused.includes(preset)) refusePreset(name, preset, helper);
 }
 
 function assertPreset(name: string, preset: 'series' | 'part', helper: string): void {
@@ -226,7 +232,7 @@ export async function collectionIndex<N extends CollectionName>(
 
 /** `getStaticPaths` for `[...page].astro`: one path per language per list page. */
 export async function collectionPages(name: CollectionName) {
-  assertFlatPreset(name, 'collectionPages');
+  assertCardPreset(name, 'collectionPages', ['part']);
   const all = await linked(name);
   return I18N.languages.flatMap((lang: Lang) =>
     pagesFor(name, all, lang).map(({ param, page }) => ({
@@ -264,7 +270,11 @@ function imageOf(cover: { src: string; alt: string } | undefined) {
   return cover ? { src: cover.src, alt: cover.alt } : undefined;
 }
 
-function toCardEntry(name: string, l: LinkedEntry<StoredEntry>): CollectionListEntry {
+function toCardEntry(
+  name: string,
+  l: LinkedEntry<StoredEntry>,
+  facts?: SeriesFacts
+): CollectionListEntry {
   const { preset, route } = settingsOf(name);
   const data = l.entry.data;
   const base = {
@@ -304,6 +314,7 @@ function toCardEntry(name: string, l: LinkedEntry<StoredEntry>): CollectionListE
     case 'doc':
       throw new Error(`Collection "${name}" uses the doc preset, which has no card or list page`);
     case 'series':
+      return { preset, ...base, partCount: facts?.partCount ?? 0, duration: facts?.duration ?? 0 };
     case 'part':
       return refusePreset(name, preset, 'a card');
   }
@@ -313,9 +324,10 @@ interface CardPropsByPreset {
   post: PostCardProps;
   caseStudy: CaseStudyCardProps;
   event: EventCardProps;
+  series: SeriesCardProps;
 }
 
-type CardlessPreset = 'doc' | 'series' | 'part';
+type CardlessPreset = 'doc' | 'part';
 
 /** Maps an entry's data to card props merged over the projected card; an `undefined` value keeps the projection. */
 export type CardMapper<N extends CollectionName> = [PresetOf<N>] extends [CardlessPreset]
@@ -332,12 +344,30 @@ export interface CardOptions<N extends CollectionName> {
   card?: CardMapper<N>;
 }
 
+/** Orders two entries of collection `N`; applied after the config.yaml sort, which it keeps for ties. */
+export type EntrySort<N extends CollectionName> = (a: EntryData<N>, b: EntryData<N>) => number;
+
+export interface RenderListOptions<N extends CollectionName> extends CardOptions<N> {
+  sort?: EntrySort<N>;
+}
+
+function applySort<N extends CollectionName, E extends LinkedEntry<StoredEntry>>(
+  entries: E[],
+  sort: EntrySort<N> | undefined
+): E[] {
+  if (!sort) return entries;
+  return [...entries].sort((a, b) =>
+    sort(a.entry.data as EntryData<N>, b.entry.data as EntryData<N>)
+  );
+}
+
 function toMappedCard<N extends CollectionName>(
   name: string,
   l: LinkedEntry<StoredEntry>,
-  card: CardMapper<N> | undefined
+  card: CardMapper<N> | undefined,
+  facts?: SeriesFacts
 ): CollectionListEntry {
-  const projected = toCardEntry(name, l);
+  const projected = toCardEntry(name, l, facts);
   if (!card) return projected;
   const { href, langCode, preset } = projected;
   return mergeConfigs<CollectionListEntry>({}, projected, card(l.entry.data as EntryData<N>), {
@@ -347,17 +377,19 @@ function toMappedCard<N extends CollectionName>(
   } as Partial<CollectionListEntry>);
 }
 
-/** Entries and pager for the current list page; also fills the language toggle's alternates. Name the collection to type the `card` mapper's argument. */
+/** Entries and pager for the current list page; also fills the language toggle's alternates. `sort` reorders entries before pagination, keeping page counts. Name the collection to type the `card` mapper's and `sort` comparator's arguments. */
 export async function renderList<N extends CollectionName = CollectionName>(
   astro: AstroGlobal,
   _name?: N,
-  { card }: CardOptions<N> = {}
+  { card, sort }: RenderListOptions<N> = {}
 ): Promise<{ langCode: string; entries: CollectionListEntry[]; page: CollectionListPage }> {
   const { langCode, collection, pageNumber } = astro.props as ListProps;
-  assertFlatPreset(collection, 'renderList');
+  assertCardPreset(collection, 'renderList', ['part']);
   const all = await linked(collection);
+  const facts =
+    settingsOf(collection).preset === 'series' ? await seriesFactsOf(collection) : undefined;
   const lang = I18N.languages.find((l: Lang) => l.code === langCode)!;
-  const pages = pagesFor(collection, all, lang);
+  const pages = pagesFor(collection, applySort(all, sort), lang);
   const current = pages[pageNumber - 1];
 
   const lastPageByLang = Object.fromEntries(
@@ -373,7 +405,7 @@ export async function renderList<N extends CollectionName = CollectionName>(
 
   return {
     langCode,
-    entries: current.items.map((l) => toMappedCard(collection, l, card)),
+    entries: current.items.map((l) => toMappedCard(collection, l, card, facts?.(l))),
     page: {
       currentPage: current.page.currentPage,
       lastPage: current.page.lastPage,
@@ -514,18 +546,28 @@ export async function renderEntry<N extends CollectionName>(
   };
 }
 
-/** Up to `n` featured entries in `langCode`, as list entries for CollectionList, each merged with the `card` mapper's output. */
+export interface FeaturedOptions<N extends CollectionName> extends RenderListOptions<N> {
+  /** Keeps an entry when true; applied with `featured`, before `n`. */
+  filter?: (data: EntryData<N>) => boolean;
+}
+
+/** Up to `n` featured entries in `langCode`, as list entries for CollectionList: `filter` and `sort` apply before `n`, then the `card` mapper merges over each. */
 export async function getFeatured<N extends CollectionName>(
   name: N,
   n: number,
   langCode: string,
-  { card }: CardOptions<N> = {}
+  { card, sort, filter }: FeaturedOptions<N> = {}
 ): Promise<CollectionListEntry[]> {
+  assertCardPreset(name, 'getFeatured', ['part', 'doc']);
   const all = await linked(name);
-  return inLang(all, langCode)
-    .filter((l) => l.entry.data.featured)
-    .slice(0, n)
-    .map((l) => toMappedCard(name, l, card));
+  const picked = applySort(
+    inLang(all, langCode).filter(
+      (l) => l.entry.data.featured && (!filter || filter(l.entry.data as EntryData<N>))
+    ),
+    sort
+  ).slice(0, n);
+  const facts = settingsOf(name).preset === 'series' ? await seriesFactsOf(name) : undefined;
+  return picked.map((l) => toMappedCard(name, l, card, facts?.(l)));
 }
 
 export type SeriesProps = EntryProps;
@@ -579,9 +621,7 @@ export async function renderSeries<N extends CollectionName>(
     trailingSlash(),
     langsWithList
   );
-  const partCollection = Object.entries(
-    COLLECTIONS.entries as Record<string, CollectionSettings>
-  ).find(([, s]) => s.preset === 'part' && s.series === collection)?.[0];
+  const partCollection = partCollectionOf(collection);
   return {
     entry: current.entry as unknown as BlocksEntry<N>,
     Content: body.Content,
@@ -631,6 +671,30 @@ const loadTree = memoByKey(
   },
   import.meta.env.PROD
 );
+
+function partCollectionOf(seriesName: string): string | undefined {
+  return Object.entries(COLLECTIONS.entries as Record<string, CollectionSettings>).find(
+    ([, s]) => s.preset === 'part' && s.series === seriesName
+  )?.[0];
+}
+
+type SeriesFacts = Pick<SeriesIndex, 'partCount' | 'duration'>;
+
+// One tree load per list; the (key, language) lookup is seriesIndex's, so cards and series pages agree.
+async function seriesFactsOf(
+  seriesName: string
+): Promise<(l: LinkedEntry<StoredEntry>) => SeriesFacts> {
+  const partCollection = partCollectionOf(seriesName);
+  if (!partCollection) return () => EMPTY_INDEX;
+  const tree = await loadTree(partCollection);
+  return (l) => {
+    const { partCount, duration } = seriesIndexOf(
+      tree.find((s) => s.key === l.key && s.langCode === l.langCode),
+      partHref(partCollection)
+    );
+    return { partCount, duration };
+  };
+}
 
 const partInfo = <N extends CollectionName>({
   series,

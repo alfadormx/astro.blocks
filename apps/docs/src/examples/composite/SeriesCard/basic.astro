@@ -1,0 +1,18 @@
+---
+import SeriesCard from '@alfadormx/blocks/composite/SeriesCard.astro';
+---
+
+<div class="max-w-sm">
+  <SeriesCard
+    headline={{ title: 'SEO from scratch' }}
+    href="/courses/seo"
+    description="Three short lessons on titles, links and structured data."
+    partCount={3}
+    duration={3900}
+    badge={{ text: 'Free', intent: 'success' }}
+    image={{
+      src: '~/assets/images/content/code-on-laptop.jpg',
+      alt: 'Code on a laptop screen',
+    }}
+  />
+</div>

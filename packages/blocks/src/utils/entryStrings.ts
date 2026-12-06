@@ -1,6 +1,7 @@
 const en = {
   readMore: 'Read more',
   minRead: (n: number) => `${n} min read`,
+  partCount: (n: number) => (n === 1 ? '1 part' : `${n} parts`),
   updated: 'Updated',
   by: 'By',
   register: 'Register',
@@ -26,6 +27,7 @@ const STRINGS: Record<string, EntryStrings> = {
   es: {
     readMore: 'Leer más',
     minRead: (n: number) => `${n} min de lectura`,
+    partCount: (n: number) => (n === 1 ? '1 parte' : `${n} partes`),
     updated: 'Actualizado',
     by: 'Por',
     register: 'Inscribirse',

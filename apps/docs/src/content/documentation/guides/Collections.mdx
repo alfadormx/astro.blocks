@@ -26,6 +26,8 @@ import {
   seriesConfigExample,
   seriesFolderExample,
   seriesPage,
+  seriesListPage,
+  featuredSeries,
   partPage,
   onDemandPartPage,
 } from '~/examples/guides/Collections/snippets';
@@ -81,6 +83,8 @@ On an entry page, read the extra fields from `entry.data`. Map them onto the lay
 Cards show only their own props. On a list page or a featured section, pass a `card` mapper that turns an entry's data into card props. Its values win over the defaults, and an `undefined` value keeps the default. `href` and `langCode` always come from the route. Name the collection so the mapper's argument is typed:
 
 <CodeBlock code={extendCardPage} lang="ts" title="src/pages/[...lang]/courses/[...page].astro" />
+
+`renderList` also takes `sort: (a, b) => number` over entry data, such as free entries last. It runs after the `config.yaml` sort, which it keeps for ties, and before pagination, so page counts don't change. A paginated list takes no `filter`: a filter would change the page count, and `collectionPages` would need the same callback to build the right paths.
 
 ## Writing content
 
@@ -140,7 +144,15 @@ The rest render per request from an on-demand sibling. `findPart(name, Astro.par
 - **Series sidebar.** Pass `index` to [SeriesNavigation](/documentation/composite/SeriesNavigation), with `part.series.data.title` and `part.series.href` (the series page URL in the part's language) as its `series`.
 - The language toggle on a part links its translation, else that language's series page, else its series list, else its home.
 
-`collectionPages`, `collectionEntries`, `collectionIndex`, `findEntry`, `renderList`, `renderEntry` and `getFeatured` still throw on these presets, naming the collection. Series list pages come later.
+### Series list pages
+
+`collectionPages`, `renderList` and `getFeatured` serve series collections, and `CollectionList` renders each series as a [SeriesCard](/documentation/composite/SeriesCard) with its part count and total duration. These come from the first part collection in `config.yaml` that names the series, in the card's language. A `card` mapper returning `partCount: false` or `duration: false` hides one.
+
+<CodeBlock code={seriesListPage} lang="astro" title="src/pages/[...lang]/courses/[...page].astro" />
+
+To order series without code, extend the series collection with an `order` or `date` field and set `sort: order-asc` or `sort: date-desc` on it in `config.yaml`.
+
+`collectionEntries`, `collectionIndex`, `findEntry` and `renderEntry` still throw on series collections, and every list helper throws on part collections, naming the collection.
 
 ## The two pages
 
@@ -169,6 +181,12 @@ Answer a miss with a 404 response. A site with a `404.astro` page can `return As
 <Example name="featured" source={featuredSource}>
   <Featured />
 </Example>
+
+`getFeatured` takes the same `card` mapper and `sort` as `renderList`, and a `filter` over entry data. `filter` and `sort` apply before `n`, so `n` counts only the entries kept:
+
+<CodeBlock code={featuredSeries} lang="ts" />
+
+`getFeatured` throws on `part` and `doc` collections, which have no cards.
 
 ## Localising a static page
 

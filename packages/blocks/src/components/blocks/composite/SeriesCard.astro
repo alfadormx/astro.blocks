@@ -1,0 +1,20 @@
+---
+import EntryCardBase from '#components/blocks/composite/EntryCardBase.astro';
+import type { SeriesCardProps } from '#types/seriescard.types';
+import { formatDuration } from '#utils/entryFormat';
+import { entryStrings } from '#utils/entryStrings';
+
+type Props = SeriesCardProps;
+
+const { partCount, duration, readMoreLabel, langCode, ...card } = Astro.props;
+
+const strings = entryStrings(langCode);
+const eyebrow = [
+  partCount ? strings.partCount(partCount) : undefined,
+  duration ? formatDuration(duration, langCode) : undefined,
+]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<EntryCardBase {...card} eyebrow={eyebrow} readMoreLabel={readMoreLabel ?? strings.readMore} />

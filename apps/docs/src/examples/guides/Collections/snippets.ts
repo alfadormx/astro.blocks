@@ -161,6 +161,38 @@ export const seriesConfigExample = `collections:
   courses: { preset: series, route: /courses }
   lessons: { preset: part, series: courses }   # chapterSegment: false drops the chapter from part URLs`;
 
+export const seriesListPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Header from '@alfadormx/blocks/composite/Header.astro';
+import Footer from '@alfadormx/blocks/composite/Footer.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import CollectionList from '@alfadormx/blocks/composite/CollectionList.astro';
+import { collectionPages, renderList } from '@alfadormx/blocks/collections';
+
+export const getStaticPaths = () => collectionPages('courses');
+const { langCode, entries, page } = await renderList(Astro, 'courses', {
+  card: (data) => ({ badge: data.free ? { text: 'Free' } : undefined }),
+  sort: (a, b) => Number(a.free) - Number(b.free),
+});
+---
+
+<Layout langCode={langCode} metadata={{ title: { default: 'Courses' } }}>
+  <Header themeToggle={{}} />
+  <Container>
+    <CollectionList
+      entries={entries}
+      page={page}
+      langCode={langCode}
+      defaultSeriesCardConfig={{ readMoreLabel: 'View course' }}
+    />
+  </Container>
+  <Footer languageToggle={{}} />
+</Layout>`;
+
+export const featuredSeries = `const featured = await getFeatured('courses', 3, langCode, {
+  filter: (data) => !data.free,
+});`;
+
 export const seriesFolderExample = `src/content/courses/en/seo.md   ← chapters: [{ folder: 01-basics, title: Basics }, { folder: 02-keywords, title: Keywords }]
 src/content/lessons/en/seo/
   01-basics/

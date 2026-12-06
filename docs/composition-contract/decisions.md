@@ -31,11 +31,13 @@ Input, Select, Checkbox, CheckboxGroup, TextArea.
 
 ## Entry cards
 
-PostCard, CaseStudyCard and EventCard, through the internal EntryCardBase.
+PostCard, CaseStudyCard, EventCard and SeriesCard, through the internal EntryCardBase.
 
 - The eyebrow row (the derived eyebrow and the badge) and the footer row (the lead and the tags) are skeleton wrappers. Each holds several derived parts, not one child, list or slot, so neither takes a `<role>Class`. Restyle the parts through `eyebrowClass` and `tagsClass`.
 - `badge` is a Badge instance on every card and entry layout. EventCard's past badge is an internal layer (`neutral`, `pastLabel` or the per-language string) that the instance merges over and wins. On a layout the badge sits over the cover's top-start corner, or above the title without a cover; the cover wrapper (`data-entry-cover`) is emitted only with a badge.
 - Site data reaches a card only through the `card` mapper on `renderList` and `getFeatured`: `(data) => Partial<card props>`, merged over the projected card, with `undefined` keeping the projected value, and `href`, `langCode` and `preset` always the projection's. Card and layout props stay closed, with no `data`, `key` or index signature, because CollectionList and the cards would ignore those fields. On entry pages, extra fields go through existing props (`badge`, `tags`, `image`) or the default slot.
+- SeriesCard's eyebrow is its facts, `partCount` and `duration` (`3 parts · 1 h 05`): raw values the card formats, each hidden by `0` or `false`. Aggregates reach the card through the projection, with one series tree load per list, never through the mapper's argument.
+- `renderList` and `getFeatured` take `sort: (a, b) => number` over entry data, a stable sort after the config sort and before pagination or `n`; `getFeatured` also takes `filter`. Paginated lists take no filter, because page counts would drift from `collectionPages`.
 
 ## Configurator categories
 

@@ -50,6 +50,35 @@ describe('extended collection types', () => {
     expectTypeOf(ok).toBeFunction();
   });
 
+  it('types the card mapper on a series collection', () => {
+    const ok = () =>
+      list({} as never, 'courses', {
+        card: (d) => ({ badge: d.free ? { text: 'Free' } : undefined, partCount: false }),
+      });
+    expectTypeOf(ok).toBeFunction();
+  });
+
+  it('rejects a series card mapper that sets href', () => {
+    // @ts-expect-error href is owned by routing
+    const bad = () => list({} as never, 'courses', { card: () => ({ href: '/x' }) });
+    expectTypeOf(bad).toBeFunction();
+  });
+
+  it('types the sort comparator with extra fields', () => {
+    const ok = () =>
+      list({} as never, 'courses', { sort: (a, b) => Number(a.free) - Number(b.free) });
+    expectTypeOf(ok).toBeFunction();
+  });
+
+  it('types getFeatured filter and sort with extra fields', () => {
+    const ok = () =>
+      featured('courses', 3, 'en', {
+        filter: (d) => !d.free,
+        sort: (a, b) => Number(a.free) - Number(b.free),
+      });
+    expectTypeOf(ok).toBeFunction();
+  });
+
   it('rejects a card mapper that sets href', () => {
     // @ts-expect-error href is owned by routing
     const bad = () => featured('notes', 3, 'en', { card: () => ({ href: '/x' }) });

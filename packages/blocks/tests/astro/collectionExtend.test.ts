@@ -103,6 +103,20 @@ describe('card mapper', () => {
     expect(Object.keys(posts[0]).sort()).toEqual(POSTS_CARD_KEYS);
   });
 
+  it('sorts a post list with the comparator', async () => {
+    const render = (extra: object = {}) =>
+      renderPage(NotesList, {
+        props: { langCode: 'en', collection: 'notes', pageNumber: 1, ...extra },
+      });
+    const sorted = await render({ titleDesc: true });
+    const plain = await render();
+    expect((attr(sorted, 'entries') as Card[]).map((e) => (e.headline as Card).title)).toEqual([
+      'Paid note',
+      'Free note',
+    ]);
+    expect(attr(sorted, 'page').lastPage).toBe(attr(plain, 'page').lastPage);
+  });
+
   it('merges the mapper over featured entries', async () => {
     const featured = await getFeatured('notes', 3, 'en', {
       card: (data) => ({ badge: data.isFree ? { text: 'Free' } : undefined }),

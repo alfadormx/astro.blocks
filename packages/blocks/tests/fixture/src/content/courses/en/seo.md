@@ -1,6 +1,7 @@
 ---
 title: SEO
 description: SEO course
+featured: true
 chapters:
   - folder: 01-basics
     title: Basics

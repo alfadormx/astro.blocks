@@ -1,0 +1,23 @@
+---
+import CollectionList from '~/components/blocks/composite/CollectionList.astro';
+import { renderList } from '~/integration/collections/pages';
+
+const { freeLast } = Astro.props;
+const { langCode, entries, page } = await renderList(Astro, 'courses', {
+  card: (data) => ({ badge: data.free ? { text: 'Free' } : undefined }),
+  sort: freeLast ? (a, b) => Number(a.free) - Number(b.free) : undefined,
+});
+---
+
+<div
+  data-entries={JSON.stringify(entries)}
+  data-page={JSON.stringify(page)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+>
+  <CollectionList
+    entries={entries}
+    page={page}
+    langCode={langCode}
+    defaultSeriesCardConfig={{ readMoreLabel: 'View course' }}
+  />
+</div>

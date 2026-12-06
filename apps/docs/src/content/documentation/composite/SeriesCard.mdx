@@ -1,0 +1,49 @@
+---
+title: SeriesCard
+description: 'A series card: part count and total duration above the title, which is the one link.'
+section: composite
+order: 28
+---
+
+import Example from '@alfadormx/blocks/composite/Example.astro';
+import CodeBlock from '@alfadormx/blocks/primitives/CodeBlock.astro';
+import ApiReferenceTable from '~/pages/documentation/_api/ApiReferenceTable.astro';
+import Basic from '~/examples/composite/SeriesCard/basic.astro';
+import basicSource from '~/examples/composite/SeriesCard/basic.astro?raw';
+import HiddenFacts from '~/examples/composite/SeriesCard/hidden-facts.astro';
+import hiddenFactsSource from '~/examples/composite/SeriesCard/hidden-facts.astro?raw';
+import Language from '~/examples/composite/SeriesCard/language.astro';
+import languageSource from '~/examples/composite/SeriesCard/language.astro?raw';
+import { seriesListPage } from '~/examples/guides/Collections/snippets';
+
+## Basic
+
+The part count and total duration sit above the title, and `badge` sits beside them. On a series list page, `CollectionList` builds these props from each series, so you rarely write them by hand. The title is the one link.
+
+<Example name="basic" source={basicSource}>
+  <Basic />
+</Example>
+
+## Hiding a value
+
+`partCount: false` hides the part count and `duration: false` hides the duration; `0` hides either too. Leave out `image` for a text-only card.
+
+<Example name="hidden-facts" source={hiddenFactsSource}>
+  <HiddenFacts />
+</Example>
+
+## Language
+
+`langCode` picks the UI strings, so one part reads `1 parte` in Spanish. Spanish ships with the library; other languages fall back to English, and `readMoreLabel` overrides the read-more text.
+
+<Example name="language" source={languageSource}>
+  <Language />
+</Example>
+
+## On a series list page
+
+`renderList` on a `series` collection gives each card its part count and total duration, taken from the first part collection in `config.yaml` that names the series, in the card's language. A `card` mapper returning `partCount: false` or `duration: false` hides one. See [Collections](/documentation/guides/Collections) for the routes.
+
+<CodeBlock code={seriesListPage} lang="astro" title="src/pages/[...lang]/courses/[...page].astro" />
+
+<ApiReferenceTable component="SeriesCard" category="composite" />
