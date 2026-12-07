@@ -34,7 +34,7 @@ inside:
     lead: 'Structural containers'
 demos:
   title: 'See the blocks in a site'
-  subtitle: 'A product landing page, an agency portfolio, a local café and a jewellery store with a 3D configurator, in English and Spanish.'
+  subtitle: 'A product landing page, an agency portfolio, a local café, a jewellery store with a 3D configurator and an online academy, in English and Spanish.'
   saas:
     title: 'SaaS landing'
     content: 'A one-page product site with pricing, testimonials, FAQ and a blog.'
@@ -51,6 +51,10 @@ demos:
     title: 'Jewellery store'
     content: 'A fine-jewellery shop with collections, a 3D ring configurator with shareable designs, and a store map.'
     link: 'Open the shop'
+  academy:
+    title: 'Online academy'
+    content: 'Chaptered courses with a course list, lesson sidebar, free lessons and a members-only lesson rendered on demand.'
+    link: 'Open the academy'
 getStarted:
   title: 'Ready to build?'
   subtitle: 'Explore the full component reference with live usage examples.'

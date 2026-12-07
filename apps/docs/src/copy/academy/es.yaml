@@ -1,0 +1,81 @@
+brand: 'Crumb School'
+nav:
+  courses: 'Todos los cursos'
+  about: 'Sobre mí'
+  join: 'Únete hoy'
+  menuLabel: 'Abrir menú'
+  menuName: 'Menú'
+footer:
+  about: 'Cursos cortos de repostería y panadería online para cocinas de casa, paso a paso.'
+  instagram: 'Instagram'
+  youtube: 'YouTube'
+  footnote: 'Una escuela ficticia. Fotos de [Pexels](https://www.pexels.com). Hecho con ❤️ por **alFador** con [astro.blocks](https://github.com/alfadormx/astro.blocks).'
+home:
+  pageTitle: 'Crumb School: aprende a hornear pan, galletas y tartas en casa'
+  description: 'Cursos cortos de horneado online, con las primeras lecciones gratis.'
+  hero:
+    title: 'Hornea pan, galletas y tartas en casa.'
+    subtitle: 'Cursos cortos en vídeo para hornos de casa, paso a paso. Las primeras lecciones de cada curso son gratis.'
+    primary: 'Empieza gratis'
+    secondary: 'Ver cursos'
+    imageAlt: 'Unas manos enharinadas amasando una bola de masa'
+  about:
+    title: 'Hornear se aprende'
+    lead: 'Pasé diez años en un obrador antes de empezar a enseñar. Casi todo lo que hace que un pan salga bien cabe en unos pocos hábitos.'
+    body: 'Cada curso empieza por esos hábitos, en lecciones cortas que puedes seguir con las manos en la masa. Sin amasadora, sin horno especial y sin nada que comprar antes.'
+    action: 'Ver los cursos'
+    imageAlt: 'Un panadero amasando sobre una mesa de madera'
+  popular:
+    title: 'Cursos populares'
+    subtitle: 'Cada curso son unos pocos capítulos cortos. Empieza por las lecciones gratis y sigue cuando quieras.'
+    all: 'Ver todos los cursos'
+    badge: 'Popular'
+    readMore: 'Ver curso'
+  features:
+    steps:
+      title: 'Pasos pequeños y claros'
+      content: 'Cada lección hace una sola cosa, así siempre sabes qué estás practicando.'
+    kitchen:
+      title: 'Pensado para el horno de casa'
+      content: 'Temperaturas y tiempos probados en una cocina normal, no en un obrador.'
+    video:
+      title: 'Mira y hornea'
+      content: 'Vídeos cortos que muestran la textura y el gesto que las palabras no explican.'
+  reviews:
+    title: 'Lo que dicen los alumnos de los cursos'
+    items:
+      ana:
+        quote: 'Mi primer pan salió plano. La lección de formado lo arregló ese mismo fin de semana.'
+        name: 'Ana Ruiz'
+      tom:
+        quote: 'El capítulo de glaseado por fin me explicó por qué se me corrían los contornos.'
+        name: 'Tom Becker'
+      lea:
+        quote: 'Lo bastante corto para verlo mientras reposa la masa. Horneo todos los domingos desde entonces.'
+        name: 'Léa Martin'
+      sam:
+        quote: 'Claro, tranquilo y sin aparatos. La base de la tarta quedó crujiente por primera vez.'
+        name: 'Sam Okafor'
+  cta:
+    tagline: 'Cursos'
+    title: '¿Listo para hornear tu primera hogaza?'
+    action: 'Empieza gratis'
+  newsletter:
+    tagline: 'Mantente al día'
+    title: 'Una receta nueva cada mes'
+    email: 'Correo electrónico'
+    submit: 'Suscribirme'
+    mailtoMessage: 'Tu aplicación de correo debería abrirse con el mensaje listo para enviar.'
+    follow: 'Síguenos'
+courses:
+  title: 'Todos los cursos'
+  subtitle: 'Cada curso se divide en capítulos y lecciones cortas, y las primeras lecciones son gratis.'
+course:
+  popular: 'Popular'
+  accessLabel: 'Acceso'
+  accessValue: 'Primeras lecciones gratis'
+lesson:
+  locked:
+    title: 'Solo para miembros'
+    content: 'Esta lección forma parte del curso completo.'
+    preview: 'Ver como miembro'

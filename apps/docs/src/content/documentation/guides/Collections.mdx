@@ -13,6 +13,7 @@ import {
   configExample,
   stubExample,
   extendExample,
+  lessonsExtendExample,
   extendEntryPage,
   extendCardPage,
   folderExample,
@@ -116,6 +117,10 @@ Each series has a folder of parts, named after the series file. When the series 
 - A draft series hides all its parts in that language. A draft part hides only itself.
 - The build stops, naming the file, on a part in a chapter folder its series doesn't list, a part whose series doesn't exist, a part directly in a series that lists chapters (or in a chapter folder of one that lists none), two parts that clean to the same key, and translations that list different folders. A listed folder that no language has is a warning.
 
+A part filter such as `free` is a site field, declared with `extend` on the part collection:
+
+<CodeBlock code={lessonsExtendExample} lang="ts" title="src/content.config.ts" />
+
 ### Series and part pages
 
 A series lives at `/{lang}/{route}/{series}` and a part at `/{lang}/{route}/{series}/{chapter}/{part}`. The chapter segment is the folder name without its number, the same in every language; `chapterSegment: false` drops it. The series and part segments use each language's `slug`. A part collection without a `route` uses its series'. A series that lists no chapters has no chapter segment in its part URLs.
@@ -140,7 +145,7 @@ The rest render per request from an on-demand sibling. `findPart(name, Astro.par
   title="src/pages/[...lang]/courses/[...path].astro"
 />
 
-A visitor who can't read the part still gets its headline, navigation and pagers, with your paywall in the `locked` slot. `<Content />` is never passed, so the body is never rendered. Don't build a Toc from `headings` on a gated page: they come from the gated body.
+A visitor who can't read the part still gets its headline, navigation and pagers, with your paywall in the `locked` slot. `<Content />` is never passed, so the body is never rendered. Don't build a Toc from `headings` on a gated page: they come from the gated body. The academy demo's [flash lesson](/demos/academy/courses/bread-basics/oven/scoring) is gated this way.
 
 - **Route priority.** A prerendered route wins over an on-demand one for the paths it built; every other path falls through to the on-demand file. So the free parts are static and the rest render per request, with the same props, metadata and language toggle.
 - **Mixed series.** If some series list chapters and some don't, their parts have different depths. Either serve them all from `[...path].astro`, or add `[series]/[part].astro` with `filter: (p) => !p.chapter.key` (and `p.chapter.key` in the chaptered file).
@@ -157,7 +162,7 @@ A visitor who can't read the part still gets its headline, navigation and pagers
 
 To order series without code, extend the series collection with an `order` or `date` field and set `sort: order-asc` or `sort: date-desc` on it in `config.yaml`.
 
-`collectionEntries`, `collectionIndex`, `findEntry` and `renderEntry` still throw on series collections, and every list helper throws on part collections, naming the collection.
+`collectionEntries`, `collectionIndex`, `findEntry` and `renderEntry` still throw on series collections, and every list helper throws on part collections, naming the collection. The [academy demo](/demos/academy) is a working series site: courses, chapters, free lessons and a gated one.
 
 ## The two pages
 
@@ -167,7 +172,7 @@ The pages stay yours: use your own layout, header and footer. The helpers handle
 
 <CodeBlock code={entryPage} lang="astro" title="src/pages/[...lang]/blog/[slug].astro" />
 
-Use `CaseStudyLayout` or `EventLayout` for the other presets. To link to a list from anywhere, `collectionUrl('posts', langCode)` returns its URL in that language. See the [blog](/demos/saas/blog), [case study](/demos/portfolio/work) and [event](/demos/local/events) demos. After a build, a warning names any collection whose `route` has no entry page, static or on-demand.
+Use `CaseStudyLayout` or `EventLayout` for the other presets. To link to a list from anywhere, `collectionUrl('posts', langCode)` returns its URL in that language. See the [blog](/demos/saas/blog), [case study](/demos/portfolio/work), [event](/demos/local/events) and [course](/demos/academy/courses) demos. After a build, a warning names any collection whose `route` has no entry page, static or on-demand.
 
 A `doc` collection has no list page and no card. This site's `documentation` collection is single-language, and its keys are `<section>/<Block>` (`primitives/Button`), so its entry page is `src/pages/documentation/[...slug].astro`. That route has no `lang` param, so its `getStaticPaths` keeps only `slug` from `collectionEntries('documentation')`. `collectionIndex('documentation', langCode)` returns the entries in sort order, each with its URL, and feeds the docs sidebar and previous/next links. An entry's `section` must match its folder, and a `slug` is rejected: a docs URL is its file path. Guides live in `guides/` like any other section; the old `/documentation/Composing` and `/documentation/Collections` URLs redirect there.
 

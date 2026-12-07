@@ -198,6 +198,7 @@ test.describe('demo links', () => {
         `${prefix}/demos/preview/portfolio`,
         `${prefix}/demos/preview/local`,
         `${prefix}/demos/preview/jewellery`,
+        `${prefix}/demos/preview/academy`,
       ]);
       for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
     });

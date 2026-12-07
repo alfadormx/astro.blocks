@@ -36,6 +36,12 @@ const collectionPages = [
   '/demos/local/events',
   '/demos/local/events/launch-meetup',
   '/es/demos/local/events/encuentro-de-lanzamiento',
+  '/demos/academy/courses',
+  '/es/demos/academy/courses',
+  '/demos/academy/courses/bread-basics',
+  '/es/demos/academy/courses/pan-casero',
+  '/demos/academy/courses/bread-basics/dough/flour',
+  '/es/demos/academy/courses/pan-casero/dough/harina',
 ];
 
 for (const href of [...localePaths, ...demoPages, ...collectionPages, ...docsPages]) {

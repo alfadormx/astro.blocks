@@ -1,0 +1,81 @@
+brand: 'Crumb School'
+nav:
+  courses: 'All courses'
+  about: 'About'
+  join: 'Join today'
+  menuLabel: 'Open menu'
+  menuName: 'Menu'
+footer:
+  about: 'Short online baking courses for home kitchens, taught one step at a time.'
+  instagram: 'Instagram'
+  youtube: 'YouTube'
+  footnote: 'A fictional school. Photos from [Pexels](https://www.pexels.com). Made with ❤️ by **alFador** with [astro.blocks](https://github.com/alfadormx/astro.blocks).'
+home:
+  pageTitle: 'Crumb School: learn to bake bread, cookies and tarts at home'
+  description: 'Short online baking courses with free first lessons.'
+  hero:
+    title: 'Bake bread, cookies and tarts at home.'
+    subtitle: 'Short video courses for home ovens, one step at a time. The first lessons of every course are free.'
+    primary: 'Start for free'
+    secondary: 'View courses'
+    imageAlt: 'Floury hands kneading a ball of dough'
+  about:
+    title: 'Baking is a skill, not a gift'
+    lead: 'I spent ten years in a bakery before I started teaching. Most of what makes bread work fits in a few habits.'
+    body: 'Every course here starts with those habits, in short lessons you can follow with flour on your hands. No stand mixer, no special oven, nothing you need to buy first.'
+    action: 'See the courses'
+    imageAlt: 'A baker kneading dough on a wooden table'
+  popular:
+    title: 'Popular courses'
+    subtitle: 'Each course is a few short chapters. Start with the free lessons and keep going when you are ready.'
+    all: 'View all courses'
+    badge: 'Popular'
+    readMore: 'View course'
+  features:
+    steps:
+      title: 'Small, clear steps'
+      content: 'Every lesson does one thing, so you always know what you are practising.'
+    kitchen:
+      title: 'Made for home ovens'
+      content: 'Temperatures and timings are tested in an ordinary kitchen, not a bakery.'
+    video:
+      title: 'Watch, then bake'
+      content: 'Short videos show the texture and the movement that words can’t.'
+  reviews:
+    title: 'What students say about the courses'
+    items:
+      ana:
+        quote: 'My first loaf came out flat. The shaping lesson fixed it the same weekend.'
+        name: 'Ana Ruiz'
+      tom:
+        quote: 'The icing chapter finally explained why my outlines kept bleeding.'
+        name: 'Tom Becker'
+      lea:
+        quote: 'Short enough to watch while the dough rests. I have baked every Sunday since.'
+        name: 'Léa Martin'
+      sam:
+        quote: 'Clear, calm and no gadgets. The tart base was crisp for the first time.'
+        name: 'Sam Okafor'
+  cta:
+    tagline: 'Courses'
+    title: 'Ready to bake your first loaf?'
+    action: 'Start for free'
+  newsletter:
+    tagline: 'Stay in the know'
+    title: 'One new recipe every month'
+    email: 'Email address'
+    submit: 'Subscribe'
+    mailtoMessage: 'Your mail app should open with the message ready to send.'
+    follow: 'Follow us'
+courses:
+  title: 'All courses'
+  subtitle: 'Every course is split into chapters and short lessons, and the first lessons are free.'
+course:
+  popular: 'Popular'
+  accessLabel: 'Access'
+  accessValue: 'First lessons free'
+lesson:
+  locked:
+    title: 'Members only'
+    content: 'This lesson is part of the full course.'
+    preview: 'Preview as member'

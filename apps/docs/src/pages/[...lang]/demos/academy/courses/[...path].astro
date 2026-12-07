@@ -1,0 +1,32 @@
+---
+import AcademyLayout from '../_layouts/Layout.astro';
+import LockedLesson from '../_components/LockedLesson.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { findPart, renderPart } from '@alfadormx/blocks/collections';
+import { ENTRY, SHEET } from '../_site';
+
+export const prerender = false;
+
+const found = await findPart('lessons', Astro.params);
+if (!found) return new Response(null, { status: 404 });
+const unlocked = Astro.url.searchParams.get('access') === 'demo';
+const { Content, langCode, layout, metadata } = await renderPart(Astro, 'lessons', found);
+---
+
+<AcademyLayout langCode={langCode} metadata={metadata}>
+  <Container class="bg-surface">
+    <div class={SHEET}>
+      <PartLayout {...layout} {...ENTRY} topPager={false}>
+        {unlocked && <Content />}
+        {!unlocked && (
+          <LockedLesson
+            slot="locked"
+            langCode={langCode}
+            href={`${Astro.url.pathname}?access=demo`}
+          />
+        )}
+      </PartLayout>
+    </div>
+  </Container>
+</AcademyLayout>

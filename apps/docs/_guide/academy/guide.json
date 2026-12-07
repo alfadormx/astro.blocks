@@ -1,0 +1,55 @@
+{
+  "site": "Crumb School (online academy demo)",
+  "audience": {
+    "profile": "showcase",
+    "who": "People learning the blocks library who want to see how a course site, with chaptered courses, free lessons and a members-only lesson rendered on demand, is assembled from its blocks and two Markdown collections."
+  },
+  "language": "en",
+  "markdown": "SITE-GUIDE.md",
+  "images": "../../src/assets/guides/academy",
+  "theme": {
+    "colors": {
+      "background": "#FFFFFF",
+      "surface": "#FBF5F1",
+      "ink": "#331D0D",
+      "muted": "#663E22",
+      "primary": "#663E22",
+      "accent": "#FFC943",
+      "highlight": "#FFFFFF",
+      "line": "#E1D6CF",
+      "faint": "#B39781"
+    },
+    "fonts": {
+      "title": "Fraunces, Georgia, serif",
+      "body": "Montserrat, 'Helvetica Neue', Arial, sans-serif"
+    },
+    "googleFonts": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Montserrat:wght@400..700&display=swap"
+  },
+  "pdf": {
+    "file": "academy-site-guide.pdf",
+    "cover": {
+      "kicker": "Astro Blocks · Demo sites",
+      "title": "How the baking school<br>is <em>put together</em>",
+      "footLeft": "For people learning the library",
+      "footRight": "Crumb School, a fictional baking school"
+    },
+    "kickers": {
+      "The big picture": "Start here",
+      "The home page, from top to bottom": "Home page",
+      "The course pages": "Courses",
+      "Blocks this site could add": "Ideas"
+    },
+    "pagePerSection": ["The home page, from top to bottom", "The course pages"],
+    "cards": ["Blocks this site could add"],
+    "flow": ["Blocks this site could add"]
+  },
+  "mdx": {
+    "file": "../../src/content/documentation/demos/Academy.mdx",
+    "importPrefix": "~/assets/guides/academy/",
+    "frontmatter": {
+      "description": "How the Crumb School demo turns two Markdown collections into a course site with free and gated lessons, section by section.",
+      "section": "demos",
+      "order": 5
+    }
+  }
+}

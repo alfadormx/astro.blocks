@@ -1,0 +1,28 @@
+---
+import AcademyLayout from '../_layouts/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import SeriesLayout from '@alfadormx/blocks/composite/SeriesLayout.astro';
+import { renderSeries, seriesPaths } from '@alfadormx/blocks/collections';
+import { useCopy } from '@alfadormx/blocks/copy';
+import { ENTRY, HONEY, SHEET } from '../_site';
+
+export const getStaticPaths = () => seriesPaths('courses');
+const { entry, Content, langCode, layout, metadata } = await renderSeries(Astro, 'courses');
+const { copy } = useCopy(Astro, 'academy');
+---
+
+<AcademyLayout langCode={langCode} metadata={metadata}>
+  <Container class="bg-surface">
+    <div class={SHEET}>
+      <SeriesLayout
+        {...layout}
+        {...ENTRY}
+        badge={entry.data.popular ? { text: copy.course.popular, intent: 'primary' } : undefined}
+        facts={[{ label: copy.course.accessLabel, value: copy.course.accessValue }]}
+        startButton={{ ...HONEY, width: 'full' }}
+      >
+        <Content />
+      </SeriesLayout>
+    </div>
+  </Container>
+</AcademyLayout>

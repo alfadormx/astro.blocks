@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Montserrat:wght@400..700&display=swap');
+
+/* Crumb School: white page with cream bands, white hairline cards on the cream, warm brown type
+   and a honey primary for the one main action per section. Surface is the cream band; tertiary
+   is the dark brown of the demo preview bar and stays dark in both themes. */
+[data-demo='academy'] {
+  --font-title: 'Fraunces', Georgia, serif;
+  --font-subtitle: 'Montserrat', sans-serif;
+  --font-body: 'Montserrat', sans-serif;
+
+  --color-background: white;
+  --color-surface: color-mix(in oklch, var(--color-yellow-50) 18%, white);
+  --color-normal: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--color-peach-950) 50%, var(--color-stone-900)) 60%,
+    black
+  );
+  --color-muted: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--color-peach-950) 50%, var(--color-stone-900)) 95%,
+    black
+  );
+  --color-emphasis: var(--color-normal);
+  --color-border: color-mix(in oklch, var(--color-yellow-50) 30%, var(--color-stone-200));
+  --color-border-emphasis: color-mix(in oklch, var(--color-peach-950) 30%, var(--color-stone-400));
+
+  --color-primary: color-mix(in oklch, var(--color-amber-300) 70%, var(--color-orange-300));
+  --color-primary-hover: color-mix(in oklch, var(--color-amber-400) 70%, var(--color-orange-400));
+  --color-secondary: var(--color-normal);
+  --color-secondary-hover: var(--color-muted);
+  --color-tertiary: var(--color-normal);
+  --color-tertiary-hover: var(--color-muted);
+  --color-accent: var(--color-primary);
+  --color-accent-hover: var(--color-primary-hover);
+  --color-interactive: var(--color-normal);
+  --color-interactive-hover: var(--color-muted);
+  --color-link: var(--color-normal);
+  --color-link-hover: var(--color-muted);
+
+  --radius-md: 0.25rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+[data-demo='academy'][data-theme='dark'] {
+  --color-background: color-mix(in oklch, var(--color-peach-950) 25%, black);
+  --color-surface: color-mix(in oklch, var(--color-peach-950) 32%, black);
+  --color-normal: color-mix(in oklch, var(--color-yellow-50) 15%, white);
+  --color-muted: color-mix(in oklch, var(--color-yellow-50) 40%, var(--color-stone-400));
+  --color-border: color-mix(in oklch, var(--color-peach-950) 45%, black);
+  --color-border-emphasis: color-mix(in oklch, var(--color-peach-950) 70%, black);
+  --color-tertiary: color-mix(in oklch, var(--color-peach-950) 12%, black);
+  --color-tertiary-hover: color-mix(in oklch, var(--color-peach-950) 20%, black);
+}
+
+[data-demo='academy'] ::selection {
+  background-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
+  color: var(--color-normal);
+}

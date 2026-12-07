@@ -5,7 +5,7 @@ const MODES = ['light', 'dark'] as const;
 type Mode = (typeof MODES)[number];
 const AA = 4.5;
 
-const DEMOS = ['saas', 'portfolio', 'local', 'jewellery'];
+const DEMOS = ['saas', 'portfolio', 'local', 'jewellery', 'academy'];
 
 /** Pages with full-width tertiary bands outside the footer, and how many each has. */
 const BAND_PAGES: Record<string, number> = {

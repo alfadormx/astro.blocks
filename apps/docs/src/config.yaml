@@ -85,3 +85,5 @@ collections:
   cases: { preset: caseStudy, route: /demos/portfolio/work }
   events: { preset: event, route: /demos/local/events }
   documentation: { preset: doc, route: /documentation }
+  courses: { preset: series, route: /demos/academy/courses }
+  lessons: { preset: part, series: courses }

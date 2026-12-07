@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 967 640" width="967" height="640" role="img" aria-label="The reviews, pulled apart into their layers">
+<title>The reviews, pulled apart into their layers</title>
+<defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+<linearGradient id="kitchen" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#C9B8A6"/><stop offset="1" stop-color="#6B4A33"/>
+</linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#A86A32"/><stop offset="1" stop-color="#4A2A14"/>
+</linearGradient>
+<linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#E7C9A3"/><stop offset="1" stop-color="#8C5E3A"/>
+</linearGradient>
+<linearGradient id="tart" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#F2DEC4"/><stop offset="1" stop-color="#C2905E"/>
+</linearGradient>
+<radialGradient id="dough" cx="0.4" cy="0.35" r="0.7">
+  <stop offset="0" stop-color="#FFF6E8"/><stop offset="1" stop-color="#D9B98F"/>
+</radialGradient>
+<linearGradient id="video" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#2D4A63"/><stop offset="1" stop-color="#0F1E2C"/>
+</linearGradient></defs>
+<rect width="967" height="640" fill="#FFFFFF"/>
+<polygon points="44.4,421.0 321.5,261.0 352.7,279.0 75.6,439.0" fill="#331D0D" opacity="0.16" filter="url(#soft)"/><polygon points="174.3,496.0 451.4,336.0 482.6,354.0 205.5,514.0" fill="#331D0D" opacity="0.08" filter="url(#soft)"/><polygon points="304.2,571.0 581.3,411.0 612.5,429.0 335.4,589.0" fill="#331D0D" opacity="0.08" filter="url(#soft)"/><g><polygon points="60.0,230.0 337.1,70.0 331.9,67.0 54.8,227.0" fill="#fcf0e8"/><polygon points="60.0,230.0 60.0,360.0 54.8,357.0 54.8,227.0" fill="#cbc1ba"/><g transform="matrix(0.8660254037844387 -0.5 0 1 60.0 230.0)"><rect width="320" height="130" fill="#FBF5F1" fill-opacity="1"/><text x="160" y="26" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13" fill="#331D0D" font-weight="600">What students say</text><rect width="320" height="130" fill="none" stroke="#E1D6CF" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g></g>
+<line x1="60.0" y1="230.0" x2="189.9" y2="305.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="337.1" y1="70.0" x2="467.0" y2="145.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="337.1" y1="200.0" x2="467.0" y2="275.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="60.0" y1="360.0" x2="189.9" y2="435.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/>
+<g><g transform="matrix(0.8660254037844387 -0.5 0 1 189.9 305.0)"><rect width="320" height="130" fill="#FFFFFF" fill-opacity="0.15"/><text x="36" y="52" text-anchor="start" font-family="Fraunces, Georgia, serif" font-size="22" fill="#E0A21A">“</text><text x="176" y="52" text-anchor="start" font-family="Fraunces, Georgia, serif" font-size="22" fill="#E0A21A">“</text><text x="36" y="92" text-anchor="start" font-family="Fraunces, Georgia, serif" font-size="22" fill="#E0A21A">“</text><text x="176" y="92" text-anchor="start" font-family="Fraunces, Georgia, serif" font-size="22" fill="#E0A21A">“</text><rect width="320" height="130" fill="none" stroke="#663E22" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-dasharray="6 5"/></g></g>
+<line x1="189.9" y1="305.0" x2="319.8" y2="380.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="467.0" y1="145.0" x2="596.9" y2="220.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="467.0" y1="275.0" x2="596.9" y2="350.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/><line x1="189.9" y1="435.0" x2="319.8" y2="510.0" stroke="#E1D6CF" stroke-width="1" stroke-dasharray="2 4"/>
+<g><g transform="matrix(0.8660254037844387 -0.5 0 1 319.8 380.0)"><rect width="320" height="130" fill="#FFFFFF" fill-opacity="0.15"/><rect x="36" y="60" width="110" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><rect x="36" y="66" width="80" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><text x="36" y="78" text-anchor="start" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="5.2" fill="#663E22" font-weight="500">Ana Ruiz</text><rect x="176" y="60" width="110" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><rect x="176" y="66" width="80" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><text x="176" y="78" text-anchor="start" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="5.2" fill="#663E22" font-weight="500">Tom Becker</text><rect x="36" y="100" width="110" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><rect x="36" y="106" width="80" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><text x="36" y="118" text-anchor="start" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="5.2" fill="#663E22" font-weight="500">Léa Martin</text><rect x="176" y="100" width="110" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><rect x="176" y="106" width="80" height="2.5" rx="1.25" fill="#331D0D" fill-opacity="0.7"/><text x="176" y="118" text-anchor="start" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="5.2" fill="#663E22" font-weight="500">Sam Okafor</text><rect width="320" height="130" fill="none" stroke="#663E22" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-dasharray="6 5"/></g></g><g>
+  <line x1="337.1" y1="86.0" x2="656.9" y2="86.0" stroke="#663E22" stroke-width="1"/>
+  <circle cx="337.1" cy="86.0" r="3" fill="#663E22"/>
+  <circle cx="670.9" cy="86.0" r="13" fill="#663E22"/>
+  <text x="670.9" y="91.0" text-anchor="middle" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">1</text>
+  <text x="692.9" y="86.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#331D0D">Centred heading</text>
+  <text x="692.9" y="104.0" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="12" letter-spacing="0.5" fill="#663E22">Testimonials headline</text>
+</g>
+<g>
+  <line x1="467.0" y1="161.0" x2="656.9" y2="161.0" stroke="#663E22" stroke-width="1"/>
+  <circle cx="467.0" cy="161.0" r="3" fill="#663E22"/>
+  <circle cx="670.9" cy="161.0" r="13" fill="#663E22"/>
+  <text x="670.9" y="166.0" text-anchor="middle" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">2</text>
+  <text x="692.9" y="161.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#331D0D">Quote marks</text>
+  <text x="692.9" y="179.0" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="12" letter-spacing="0.5" fill="#663E22">the block’s own, honey</text>
+</g>
+<g>
+  <line x1="596.9" y1="236.0" x2="656.9" y2="236.0" stroke="#663E22" stroke-width="1"/>
+  <circle cx="596.9" cy="236.0" r="3" fill="#663E22"/>
+  <circle cx="670.9" cy="236.0" r="13" fill="#663E22"/>
+  <text x="670.9" y="241.0" text-anchor="middle" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">3</text>
+  <text x="692.9" y="236.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#331D0D">Quotes, no cards</text>
+  <text x="692.9" y="254.0" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-size="12" letter-spacing="0.5" fill="#663E22">defaultTestimonialConfig</text>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+---
+import Callout from '@alfadormx/blocks/primitives/Callout.astro';
+import Button from '@alfadormx/blocks/primitives/Button.astro';
+import { useCopy } from '@alfadormx/blocks/copy';
+import { HONEY } from '../_site';
+
+interface Props {
+  langCode: string;
+  href: string;
+}
+
+const { href } = Astro.props;
+const { copy } = useCopy(Astro, 'academy');
+---
+
+<Callout
+  intent="primary"
+  title={copy.lesson.locked.title}
+  content={copy.lesson.locked.content}
+  class="mb-4"
+/>
+<Button {...HONEY} label={copy.lesson.locked.preview} href={href} align="left" />

@@ -34,7 +34,7 @@ inside:
     lead: 'Contenedores estructurales'
 demos:
   title: 'Los bloques en un sitio'
-  subtitle: 'Una landing de producto, el portfolio de una agencia, una cafetería de barrio y una joyería con un configurador 3D, en inglés y español.'
+  subtitle: 'Una landing de producto, el portfolio de una agencia, una cafetería de barrio, una joyería con un configurador 3D y una academia online, en inglés y español.'
   saas:
     title: 'Landing SaaS'
     content: 'Un sitio de producto en una página, con precios, opiniones, preguntas frecuentes y un blog.'
@@ -51,6 +51,10 @@ demos:
     title: 'Joyería'
     content: 'Una joyería con colecciones, un configurador 3D de anillos con diseños compartibles y un mapa de la tienda.'
     link: 'Abrir la tienda'
+  academy:
+    title: 'Academia online'
+    content: 'Cursos por capítulos con listado, barra lateral de lecciones, lecciones gratis y una lección para miembros renderizada bajo demanda.'
+    link: 'Abrir la academia'
 getStarted:
   title: '¿Listo para construir?'
   subtitle: 'Explora la referencia completa de componentes con ejemplos en vivo.'

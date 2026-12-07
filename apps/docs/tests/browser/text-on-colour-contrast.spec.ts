@@ -125,6 +125,10 @@ for (const mode of MODES) {
         const name = await cell.innerText();
         await expectLegible(cell, `${demo} bar size "${name}" ${mode}`);
       }
+      const logo = bar.getByRole('link').first();
+      await expectLegible(logo, `${demo} bar logo ${mode}`);
+      await logo.hover();
+      await expectLegible(logo, `${demo} bar logo hover ${mode}`);
       const exits = bar.locator('[data-preview-exit]');
       await expect(exits).toHaveCount(2);
       for (const button of await exits.all()) {
@@ -134,6 +138,17 @@ for (const mode of MODES) {
         await expectLegible(button, `${demo} bar button "${name}" hover ${mode}`);
       }
       await expectLegible(bar.getByRole('link').first(), `${demo} bar logo ${mode}`);
+    });
+
+    test(`the ${demo} header theme toggle reaches 4.5:1 in ${mode}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, `/demos/${demo}`, mode);
+      const toggles = page.locator('header [data-theme-toggle]:visible');
+      test.skip((await toggles.count()) === 0, `${demo} has no theme toggle`);
+      const toggle = toggles.first();
+      await expectLegible(toggle, `${demo} theme toggle ${mode}`);
+      await toggle.hover();
+      await expectLegible(toggle, `${demo} theme toggle hover ${mode}`);
     });
   }
 }

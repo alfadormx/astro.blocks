@@ -20,6 +20,13 @@ export const collections = defineBlocksCollections({
   },
 });`;
 
+export const lessonsExtendExample = `import { z } from 'astro/zod';
+import { defineBlocksCollections } from '@alfadormx/blocks/content';
+
+export const collections = defineBlocksCollections({
+  extend: { lessons: z.object({ free: z.boolean().default(false) }) },
+});`;
+
 export const extendEntryPage = `---
 import Layout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';

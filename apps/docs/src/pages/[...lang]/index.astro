@@ -93,8 +93,9 @@ const demoItems: ItemProps[] = [
   { key: 'portfolio', image: '~/assets/images/demos/portfolio/hero.jpg' },
   { key: 'local', image: '~/assets/images/demos/local/hero.jpg' },
   { key: 'jewellery', image: '~/assets/images/demos/jewellery/card.jpg' },
+  { key: 'academy', image: '~/assets/images/demos/academy/hero.jpg' },
 ].map(({ key, image }) => {
-  const item = copy.demos[key as 'saas' | 'portfolio' | 'local' | 'jewellery'];
+  const item = copy.demos[key as 'saas' | 'portfolio' | 'local' | 'jewellery' | 'academy'];
   return {
     title: item.title,
     content: item.content,

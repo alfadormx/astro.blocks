@@ -1,0 +1,174 @@
+---
+import AcademyLayout from './_layouts/Layout.astro';
+import Hero from '@alfadormx/blocks/composite/Hero.astro';
+import Content from '@alfadormx/blocks/composite/Content.astro';
+import CollectionList from '@alfadormx/blocks/composite/CollectionList.astro';
+import ItemsGrid from '@alfadormx/blocks/composite/ItemsGrid.astro';
+import Testimonials from '@alfadormx/blocks/composite/Testimonials.astro';
+import CallToAction from '@alfadormx/blocks/composite/CallToAction.astro';
+import ContactForm from '@alfadormx/blocks/composite/ContactForm.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import Button from '@alfadormx/blocks/primitives/Button.astro';
+import Headline from '@alfadormx/blocks/primitives/Headline.astro';
+import type { Testimonial } from '@alfadormx/blocks/types/testimonials';
+import { collectionUrl, getFeatured } from '@alfadormx/blocks/collections';
+import { localizedPaths, useCopy } from '@alfadormx/blocks/copy';
+import { COURSE_CARD, HONEY, OUTLINE, SECTION_HEADLINE, TEXT_LINK } from './_site';
+
+export const getStaticPaths = () => localizedPaths();
+
+type Props = { langCode: string; basePath: string };
+
+const { langCode, copy } = useCopy(Astro, 'academy');
+const { home: c } = copy;
+const coursesUrl = collectionUrl('courses', langCode);
+
+const popular = await getFeatured('courses', 3, langCode, {
+  card: (data) => ({
+    badge: data.popular ? { text: c.popular.badge, intent: 'primary' } : undefined,
+  }),
+});
+
+const features = Object.values(c.features).map(({ title, content }) => ({ title, content }));
+
+const testimonials: Testimonial[] = Object.values(c.reviews.items).map(({ quote, name }) => ({
+  quote,
+  author: { name },
+}));
+---
+
+<AcademyLayout
+  langCode={langCode}
+  metadata={{ title: { default: c.pageTitle }, description: c.description }}
+>
+  <Hero
+    layout="split"
+    container={{ class: 'bg-surface', spacing: { padding: 'py-16 md:py-24' } }}
+    image={{
+      src: '~/assets/images/demos/academy/hero.jpg',
+      alt: c.hero.imageAlt,
+      layout: 'responsive',
+      aspectRatio: 3 / 4,
+      widths: [480, 960],
+      sizes: '(min-width: 1024px) 40vw, 100vw',
+      class: 'w-full max-w-md ms-auto rounded-xl object-cover shadow-2xl shadow-normal/10',
+    }}
+    headline={{
+      title: c.hero.title,
+      subtitle: c.hero.subtitle,
+      align: 'left',
+      class:
+        'mb-10 space-y-8 before:block before:h-1 before:w-12 before:bg-primary before:content-[""]',
+      titleClass:
+        'font-title text-5xl md:text-7xl font-semibold tracking-tighter leading-[1.05] mb-0',
+      subtitleClass: 'mt-8 text-lg text-muted max-w-lg',
+    }}
+    actionsClass="flex-row flex-wrap items-center justify-start gap-6"
+    actions={[
+      { ...HONEY, label: c.hero.primary, href: coursesUrl },
+      { ...TEXT_LINK, label: c.hero.secondary, href: coursesUrl },
+    ]}
+  />
+
+  <Content
+    imagePosition="left"
+    image={{
+      src: '~/assets/images/demos/academy/about.jpg',
+      alt: c.about.imageAlt,
+      layout: 'responsive',
+      aspectRatio: 4 / 5,
+      widths: [480, 960],
+      sizes: '(min-width: 768px) 45vw, 100vw',
+      class: 'w-full max-w-md rounded-xl object-cover',
+    }}
+    twoColumnContainer={{ gap: 'loose', content: { class: 'items-center' } }}
+  >
+    <Headline {...SECTION_HEADLINE} title={c.about.title} anchorId="about" class="mt-0 mb-6" />
+    <p class="font-semibold text-normal leading-relaxed mb-4">{c.about.lead}</p>
+    <p class="text-muted leading-relaxed mb-8">{c.about.body}</p>
+    <Button {...OUTLINE} label={c.about.action} href={coursesUrl} align="left" />
+  </Content>
+
+  <Container class="bg-surface">
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-12">
+      <Headline {...SECTION_HEADLINE} title={c.popular.title} subtitle={c.popular.subtitle} />
+      <Button {...OUTLINE} label={c.popular.all} href={coursesUrl} />
+    </div>
+    <CollectionList
+      entries={popular}
+      langCode={langCode}
+      columns={3}
+      gap="normal"
+      defaultSeriesCardConfig={{ ...COURSE_CARD, readMoreLabel: c.popular.readMore }}
+    />
+    <ItemsGrid
+      columns={3}
+      gap="loose"
+      items={features}
+      class="mt-20 border-y border-border-emphasis py-12"
+      defaultItemConfig={{
+        orientation: 'vertical',
+        class: 'items-start text-left',
+        contentClass: 'items-start text-left',
+        titleClass: 'font-title text-xl font-semibold mb-3',
+        textClass: 'text-sm text-muted leading-relaxed mb-0',
+      }}
+    />
+    <Testimonials
+      container={{ content: { air: 'none' }, class: 'mt-20' }}
+      headline={{
+        title: c.reviews.title,
+        class: 'max-w-2xl mx-auto mb-12',
+        titleClass:
+          'font-title text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-0',
+      }}
+      testimonials={testimonials}
+      columns={2}
+      gap="loose"
+      defaultTestimonialConfig={{
+        class: 'bg-transparent border-0 shadow-none p-0 gap-4 max-w-md mx-auto',
+        quoteClass: 'not-italic font-semibold text-normal leading-relaxed',
+        authorClass: 'text-muted',
+      }}
+    />
+  </Container>
+
+  <CallToAction
+    surface="plain"
+    headline={{
+      tagline: c.cta.tagline,
+      title: c.cta.title,
+      align: 'center',
+      class: 'mx-auto mb-10 space-y-4',
+      taglineClass: 'font-title text-sm font-semibold text-normal normal-case tracking-normal',
+      titleClass: 'font-title text-4xl md:text-5xl font-semibold tracking-tight leading-tight',
+    }}
+    actions={[{ ...OUTLINE, label: c.cta.action, href: coursesUrl }]}
+  />
+
+  <ContactForm
+    container={{ class: 'border-t border-border' }}
+    headline={{
+      ...SECTION_HEADLINE,
+      tagline: c.newsletter.tagline,
+      title: c.newsletter.title,
+      taglineClass: 'font-title text-sm font-semibold text-normal normal-case tracking-normal',
+      class: 'mt-0 mb-8 space-y-3',
+      titleClass: 'font-title text-3xl font-semibold tracking-tight mb-0',
+    }}
+    action={{ type: 'mailto', address: 'hello@example.com' }}
+    fields={[
+      {
+        control: 'input',
+        name: 'email',
+        type: 'email',
+        label: c.newsletter.email,
+        required: true,
+        autocomplete: 'email',
+      },
+    ]}
+    formClass="max-w-xl"
+    submitButton={{ ...HONEY, label: c.newsletter.submit, class: `${HONEY.class} self-start` }}
+    mailtoMessage={c.newsletter.mailtoMessage}
+  />
+</AcademyLayout>

@@ -1,0 +1,37 @@
+---
+import AcademyLayout from '../_layouts/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import CollectionList from '@alfadormx/blocks/composite/CollectionList.astro';
+import Headline from '@alfadormx/blocks/primitives/Headline.astro';
+import { collectionPages, renderList } from '@alfadormx/blocks/collections';
+import { useCopy } from '@alfadormx/blocks/copy';
+import { COURSE_CARD, SECTION_HEADLINE } from '../_site';
+
+export const getStaticPaths = () => collectionPages('courses');
+const { copy } = useCopy(Astro, 'academy');
+const { langCode, entries, page } = await renderList(Astro, 'courses', {
+  card: (data) => ({
+    badge: data.popular ? { text: copy.home.popular.badge, intent: 'primary' } : undefined,
+  }),
+});
+---
+
+<AcademyLayout langCode={langCode} metadata={{ title: { default: copy.courses.title } }}>
+  <Container class="bg-surface min-h-[70vh]">
+    <Headline
+      {...SECTION_HEADLINE}
+      title={copy.courses.title}
+      subtitle={copy.courses.subtitle}
+      htmlTag="h1"
+      class="mt-0 mb-12 space-y-4"
+    />
+    <CollectionList
+      entries={entries}
+      page={page}
+      langCode={langCode}
+      columns={3}
+      gap="normal"
+      defaultSeriesCardConfig={{ ...COURSE_CARD, readMoreLabel: copy.home.popular.readMore }}
+    />
+  </Container>
+</AcademyLayout>

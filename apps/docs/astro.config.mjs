@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
 import blocks from '@alfadormx/blocks/integration';
 
 /**
@@ -23,6 +24,7 @@ import { injectSpeedInsights } from '@vercel/speed-insights'; injectSpeedInsight
 
 // https://astro.build/config
 export default defineConfig({
+  adapter: vercel(),
   redirects: {
     '/documentation/Composing': '/documentation/guides/Composing',
     '/documentation/Collections': '/documentation/guides/Collections',

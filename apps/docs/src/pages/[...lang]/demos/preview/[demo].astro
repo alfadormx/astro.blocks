@@ -3,6 +3,7 @@ import '../saas/_theme.css';
 import '../portfolio/_theme.css';
 import '../local/_theme.css';
 import '../jewellery/_theme.css';
+import '../academy/_theme.css';
 import BaseLayout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';
 import Button from '@alfadormx/blocks/primitives/Button.astro';
@@ -32,6 +33,8 @@ const demoName = home.demos[demo].title;
 
 /** Text on the demo's dark band: light in both themes, since the band stays dark. */
 const ON_BAR = 'text-background dark:text-normal';
+/** Hover keeps the bar's text colour: a link's own hover colour is for the page, not the band. */
+const ON_BAR_HOVER = 'hover:text-background dark:hover:text-normal';
 const barButton = {
   variant: 'ghost',
   intent: 'neutral',
@@ -60,7 +63,7 @@ const barButton = {
       href={prefix || '/'}
       icon={{ name: 'heroicons:cube' }}
       labelClass="hidden sm:inline text-lg font-bold"
-      class={ON_BAR}
+      class={`${ON_BAR} ${ON_BAR_HOVER}`}
     />
     <Select
       id="preview-demo"

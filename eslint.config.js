@@ -63,6 +63,7 @@ export default [
       '.claude',
       '**/types.generated.d.ts',
       '**/.astro',
+      '**/.vercel',
     ],
   },
 ];

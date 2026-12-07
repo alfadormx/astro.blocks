@@ -1,0 +1,84 @@
+---
+import '../_theme.css';
+import BaseLayout from '@alfadormx/blocks/Layout.astro';
+import Header from '@alfadormx/blocks/composite/Header.astro';
+import Footer from '@alfadormx/blocks/composite/Footer.astro';
+import NavigationTree from '@alfadormx/blocks/composite/NavigationTree.astro';
+import ModalBlock from '@alfadormx/blocks/layout/Modal.astro';
+import type { MetaData } from '@alfadormx/blocks/types/metadata';
+import { collectionUrl } from '@alfadormx/blocks/collections';
+import { useCopy } from '@alfadormx/blocks/copy';
+import { OUTLINE, academyHome, academyNav } from '../_site';
+
+interface Props {
+  langCode: string;
+  metadata?: Partial<MetaData>;
+}
+
+const { langCode, metadata } = Astro.props;
+const { copy } = useCopy(Astro, 'academy');
+const nav = academyNav(langCode, Astro.url.pathname, copy.nav);
+const logo = {
+  href: academyHome(langCode),
+  label: copy.brand,
+  labelClass: 'font-title text-2xl font-semibold tracking-tight text-normal',
+};
+---
+
+<BaseLayout langCode={langCode} metadata={metadata} demo="academy">
+  <Header
+    isSticky
+    container={{ background: { class: 'bg-surface/95 backdrop-blur' } }}
+    logo={{ ...logo, class: 'order-first me-6' }}
+    leftNavigationTreeHorizontal={{
+      items: nav,
+      class: 'hidden lg:flex',
+      defaultItemConfig: { class: 'text-sm font-medium text-muted hover:text-normal' },
+    }}
+    themeToggle={{ variant: 'ghost', intent: 'neutral' }}
+    rightButtons={[
+      {
+        ...OUTLINE,
+        label: copy.nav.join,
+        href: collectionUrl('courses', langCode),
+        class: `${OUTLINE.class} hidden sm:inline-flex`,
+      },
+      {
+        'data-modal-trigger': 'academy-menu',
+        'aria-label': copy.nav.menuLabel,
+        icon: { name: 'heroicons:bars-3' },
+        class: 'lg:hidden',
+      },
+    ]}
+  />
+  <ModalBlock
+    id="academy-menu"
+    aria-label={copy.nav.menuName}
+    position="right"
+    size="sm"
+    class="p-6 pt-16"
+  >
+    <NavigationTree items={nav} />
+  </ModalBlock>
+  <slot />
+  <Footer
+    container={{ class: 'border-t border-border' }}
+    logo={logo}
+    disclaimer={copy.footer.about}
+    disclaimerClass="text-sm leading-relaxed text-muted max-w-sm"
+    secondaryButtons={nav.map(({ label, href }) => ({ label, href }))}
+    defaultSecondaryButtonConfig={{
+      variant: 'link',
+      intent: 'neutral',
+      class: 'text-sm text-muted hover:text-normal',
+    }}
+    socialButtons={[
+      { icon: { name: 'tabler:brand-instagram' }, 'aria-label': copy.footer.instagram, href: '#' },
+      { icon: { name: 'tabler:brand-youtube' }, 'aria-label': copy.footer.youtube, href: '#' },
+    ]}
+    defaultSocialButtonConfig={{ variant: 'ghost', intent: 'neutral', class: 'text-muted' }}
+    languageToggle={{}}
+    footnote={copy.footer.footnote}
+    footnoteClass="text-sm text-muted"
+  />
+</BaseLayout>

@@ -1,0 +1,20 @@
+---
+import AcademyLayout from '../../../_layouts/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { partPaths, renderPart } from '@alfadormx/blocks/collections';
+import { ENTRY, SHEET } from '../../../_site';
+
+export const getStaticPaths = () => partPaths('lessons', { filter: (p) => p.data.free });
+const { Content, langCode, layout, metadata } = await renderPart(Astro, 'lessons');
+---
+
+<AcademyLayout langCode={langCode} metadata={metadata}>
+  <Container class="bg-surface">
+    <div class={SHEET}>
+      <PartLayout {...layout} {...ENTRY} topPager={false}>
+        <Content />
+      </PartLayout>
+    </div>
+  </Container>
+</AcademyLayout>
