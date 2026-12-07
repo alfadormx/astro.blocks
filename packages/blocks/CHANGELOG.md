@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0 — 2026-12-07
+
+### Breaking changes
+
+- **collections:** add SeriesCard and series list pages ([4ecb7c8](https://github.com/alfadormx/astro.blocks/commit/4ecb7c859dc395fd3cffd1452fffe7dbdf324493))
+- **collections:** add preset field extension and card mapper ([bbb521a](https://github.com/alfadormx/astro.blocks/commit/bbb521a9b76fda55c4550689e83e54610150cd40))
+
+### Features
+
+- **blocks:** add PartLayout and renderPart layout ([b15343a](https://github.com/alfadormx/astro.blocks/commit/b15343a807358c7329c8afe424d16f6f43824d78))
+- **blocks:** add SeriesLayout and renderSeries layout ([dfa2a69](https://github.com/alfadormx/astro.blocks/commit/dfa2a69f40b82d2001b6d24e7892387395bdbc25))
+- **blocks:** add SeriesNavigation and Button meta ([dc76f51](https://github.com/alfadormx/astro.blocks/commit/dc76f513280875fe8a1c57242321cc33f0f9295d))
+- **collections:** add series and part routing helpers ([37d639c](https://github.com/alfadormx/astro.blocks/commit/37d639c4125f88f9d9ebb6eba17028535b388175))
+- **collections:** add series and part presets ([8809ac2](https://github.com/alfadormx/astro.blocks/commit/8809ac2b8ca175131125d293b9daf5442a311d05))
+- **blocks:** add Badge and FactList, badge on entry cards and layouts ([d463c63](https://github.com/alfadormx/astro.blocks/commit/d463c63ce4ed84f7225c904a69a5b338ef0dbdda))
+- **Video:** add caption and subtitle tracks to html5 sources ([ae39089](https://github.com/alfadormx/astro.blocks/commit/ae39089fa3a2c7447cc2c4a59744f09b96007663))
+
 ## 0.9.0 — 2026-12-02
 
 ### Features
