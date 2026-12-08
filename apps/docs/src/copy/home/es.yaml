@@ -12,6 +12,7 @@ hero:
   title: 'Sitios completos, hechos con bloques honestos.'
   subtitle: 'Primitivas, composiciones y contenedores de maquetación para Astro y Tailwind CSS. Configúralos con props, dales tema con tokens y publica HTML estático.'
   browseDocsLabel: 'Ver documentación'
+  viewSourceLabel: 'Ver código fuente'
 stats:
   title: 'Piezas pequeñas, sitios completos.'
   subtitle: 'Cada demo de este sitio se monta con los mismos bloques, configurados con props y con tema por tokens, sin CSS propio de página.'
