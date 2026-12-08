@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 — 2026-12-08
+
+### Breaking changes
+
+- **collections:** replace doc preset with single-level parts ([5688326](https://github.com/alfadormx/astro.blocks/commit/568832612bdb793e08711ce2f7ad2942a96b6998))
+  the doc preset is removed. In config.yaml, replace `preset: doc` with `preset: part` and list the folders under `chapters:` as { folder, title } in order; delete `section` from every entry's frontmatter. Each part needs `order` or a numeric file prefix. Such a collection rejects `slug` and language folders. `PartInfo` is now a type alias (a union across collections), so `interface X extends PartInfo` no longer compiles; use a type intersection instead.
+
 ## 0.10.0 — 2026-12-07
 
 ### Breaking changes
