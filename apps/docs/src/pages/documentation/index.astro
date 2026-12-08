@@ -2,8 +2,8 @@
 import Layout from './_layouts/Layout.astro';
 import ItemsGrid from '@alfadormx/blocks/composite/ItemsGrid.astro';
 import { I18N } from 'site-config';
-import { collectionIndex } from '@alfadormx/blocks/collections';
-import { sections, type SectionKey } from './_sections';
+import { collectionIndex, seriesIndex } from '@alfadormx/blocks/collections';
+import { chapterDescriptions } from './_sections';
 import type { ItemProps } from '@alfadormx/blocks/types/item';
 import type { LayerConfig } from '@alfadormx/blocks/types/config';
 
@@ -13,18 +13,24 @@ const metadata = {
   },
 };
 
+const index = await seriesIndex('documentation', undefined, I18N.default);
 const entries = await collectionIndex('documentation', I18N.default);
+const inChapter = (key: string) => entries.filter((e) => e.chapter?.key === key);
 
 // Guides and base tokens are where a newcomer starts, so they lead the page instead of the catalogue.
-const START_HERE: readonly SectionKey[] = ['guides', 'base'];
-const startHere = START_HERE.flatMap((key) => entries.filter((e) => e.data.section === key));
+const START_HERE: readonly string[] = ['guides', 'base'];
+const startHere = START_HERE.flatMap(inChapter);
 
 // Demo guides are listed with their screenshots under "See it in a site", not again in the catalogue.
-const OWN_LIST: readonly SectionKey[] = [...START_HERE, 'demos'];
+const OWN_LIST: readonly string[] = [...START_HERE, 'demos'];
 
-const groups = sections
-  .filter((section) => !OWN_LIST.includes(section.key))
-  .map((section) => ({ section, entries: entries.filter((e) => e.data.section === section.key) }))
+const groups = index.chapters
+  .filter((c): c is typeof c & { key: string } => c.key !== undefined && !OWN_LIST.includes(c.key))
+  .map((c) => ({
+    title: c.title,
+    description: chapterDescriptions[c.key],
+    entries: inChapter(c.key),
+  }))
   .filter((g) => g.entries.length);
 
 // Each item is a single Button carrying label and subtitle, so the whole card is one link.
@@ -89,6 +95,7 @@ const demos = [
 
 <Layout
   metadata={metadata}
+  index={index}
   headline={{
     tagline: 'Documentation',
     title: 'Components',
@@ -143,10 +150,10 @@ const demos = [
     }))}
   />
 
-  {groups.map(({ section, entries }) => (
+  {groups.map(({ title, description, entries }) => (
     <Fragment>
-      <h2>{section.label}</h2>
-      <p>{section.description}</p>
+      <h2>{title}</h2>
+      <p>{description}</p>
       <ItemsGrid
         columns={3}
         gap="tight"

@@ -51,11 +51,6 @@ export const eventSchema = baseEntrySchema.extend({
   registrationUrl: z.url().optional(),
 });
 
-export const docSchema = baseEntrySchema.extend({
-  section: z.string(),
-  order: z.number(),
-});
-
 export const seriesSchema = baseEntrySchema.extend({
   chapters: z.array(z.object({ folder: z.string(), title: z.string() })).default([]),
 });
@@ -90,7 +85,6 @@ export const presetSchemas = {
   post: postSchema,
   caseStudy: caseStudySchema,
   event: eventSchema,
-  doc: docSchema,
   series: seriesSchema,
   part: partSchema,
 };

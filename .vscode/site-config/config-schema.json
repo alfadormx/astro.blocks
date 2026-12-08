@@ -214,7 +214,7 @@
         "type": "object",
         "properties": {
           "preset": {
-            "enum": ["post", "caseStudy", "event", "doc", "series", "part"],
+            "enum": ["post", "caseStudy", "event", "series", "part"],
             "description": "Schema and blocks the collection uses."
           },
           "route": {
@@ -228,7 +228,7 @@
           },
           "sort": {
             "enum": ["date-desc", "date-asc", "start-asc", "title-asc", "order-asc"],
-            "description": "List order (default: start-asc for event, order-asc for doc, title-asc for series, else date-desc). Not allowed on part."
+            "description": "List order (default: start-asc for event, title-asc for series, else date-desc). Not allowed on part."
           },
           "pageSize": {
             "type": "integer",
@@ -242,10 +242,25 @@
           "chapterSegment": {
             "type": "boolean",
             "description": "Part collections only: put the chapter folder in part URLs (default true)."
+          },
+          "chapters": {
+            "type": "array",
+            "description": "Part collections without a series only (preset: part, no series): chapter folders and titles, in order.",
+            "items": {
+              "type": "object",
+              "properties": { "folder": { "type": "string" }, "title": { "type": "string" } },
+              "required": ["folder", "title"],
+              "additionalProperties": false
+            }
           }
         },
         "required": ["preset"],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "if": { "required": ["chapters"] },
+        "then": {
+          "properties": { "preset": { "const": "part" } },
+          "not": { "required": ["series"] }
+        }
       }
     }
   },

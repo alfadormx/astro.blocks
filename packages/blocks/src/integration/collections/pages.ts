@@ -18,6 +18,7 @@ import type { TocHeading } from '#types/toc.types';
 import type { CollectionSettings, PresetName } from '../utils/configBuilder';
 import {
   assertNoReservedSlug,
+  buildPartTree,
   buildSeriesTree,
   comparePart,
   eachPart,
@@ -72,10 +73,19 @@ type SeriesOf<N extends CollectionName> = N extends keyof AstroBlocks.SeriesRegi
   ? AstroBlocks.SeriesRegistry[N] & CollectionName
   : never;
 
-/** Data of a part's series: the series collection's preset and `extend` fields, or the bare series preset when the part collection is not in the registry. */
-type SeriesData<N extends CollectionName> = [SeriesOf<N>] extends [never]
-  ? PresetData['series']
-  : EntryData<SeriesOf<N>>;
+type PartSeries<N extends CollectionName> = {
+  key: string;
+  slug: string;
+  data: EntryData<SeriesOf<N>>;
+};
+
+// Only part collections named in SeriesRegistry have a series; the rest are single-level.
+// Distributes so the wide `PartInfo` (every collection) keeps `series` optional.
+type WithSeries<N extends CollectionName, S> = N extends unknown
+  ? [SeriesOf<N>] extends [never]
+    ? { series?: undefined }
+    : { series: S }
+  : never;
 
 // Projections read only base and preset fields.
 interface StoredEntry {
@@ -90,18 +100,10 @@ export interface BlocksEntry<N extends CollectionName = CollectionName> {
   data: EntryData<N>;
 }
 
-export interface DocEntryData {
-  headline: { title: string };
-  description: string;
-  section: string;
-  langCode: string;
-}
-
 interface LayoutByPreset {
   post: PostLayoutProps;
   caseStudy: CaseStudyLayoutProps;
   event: EventLayoutProps;
-  doc: DocEntryData;
   series: never;
   part: never;
 }
@@ -152,9 +154,6 @@ function assertPreset(name: string, preset: 'series' | 'part', helper: string): 
     throw new Error(
       `Collection "${name}" uses the ${settings.preset} preset; ${helper} serves ${preset} collections`
     );
-  }
-  if (preset === 'part' && !settings.series) {
-    throw new Error(`Collection "${name}" names no series, which ${helper} does not serve yet`);
   }
 }
 
@@ -223,13 +222,29 @@ export interface IndexEntry<N extends CollectionName = CollectionName> {
   key: string;
   href: string;
   data: EntryData<N>;
+  /** The entry's chapter, in a part collection without a series that lists chapters. */
+  chapter?: { key: string; title: string };
 }
 
-/** Every entry in `langCode`, in the collection's sort order, with its URL. */
+/** Every entry in `langCode`, in the collection's sort order, with its URL; a part collection without a series lists its parts in chapter, then part order, each with its chapter. */
 export async function collectionIndex<N extends CollectionName>(
   name: N,
   langCode: string
 ): Promise<IndexEntry<N>[]> {
+  const { preset, series } = settingsOf(name);
+  if (preset === 'part' && !series) {
+    const href = partHref(name);
+    return eachPart(await loadTree(name))
+      .filter(({ part }) => part.langCode === langCode)
+      .map(({ chapter, part }) => ({
+        key: part.key,
+        href: href(part),
+        data: part.entry.data as EntryData<N>,
+        ...(chapter.key !== undefined
+          ? { chapter: { key: chapter.key, title: chapter.title! } }
+          : {}),
+      }));
+  }
   assertFlatPreset(name, 'collectionIndex');
   const all = await linked(name);
   const { route } = settingsOf(name);
@@ -322,8 +337,6 @@ function toCardEntry(
         past: isPast(l.entry, BUILD_NOW),
       };
     }
-    case 'doc':
-      throw new Error(`Collection "${name}" uses the doc preset, which has no card or list page`);
     case 'series':
       return { preset, ...base, partCount: facts?.partCount ?? 0, duration: facts?.duration ?? 0 };
     case 'part':
@@ -338,7 +351,7 @@ interface CardPropsByPreset {
   series: SeriesCardProps;
 }
 
-type CardlessPreset = 'doc' | 'part';
+type CardlessPreset = 'part';
 
 /** Maps an entry's data to card props merged over the projected card; an `undefined` value keeps the projection. */
 export type CardMapper<N extends CollectionName> = [PresetOf<N>] extends [CardlessPreset]
@@ -429,7 +442,7 @@ function toLayout(
   name: string,
   l: LinkedEntry<StoredEntry>,
   readingTime: number
-): PostLayoutProps | CaseStudyLayoutProps | EventLayoutProps | DocEntryData {
+): PostLayoutProps | CaseStudyLayoutProps | EventLayoutProps {
   const { preset } = settingsOf(name);
   const data = l.entry.data;
   const base = {
@@ -471,15 +484,6 @@ function toLayout(
         registrationUrl: event.registrationUrl,
       } satisfies EventLayoutProps;
     }
-    case 'doc': {
-      const doc = data as PresetData['doc'];
-      return {
-        headline: base.headline,
-        description: doc.description,
-        section: doc.section,
-        langCode: l.langCode,
-      } satisfies DocEntryData;
-    }
     case 'series':
     case 'part':
       return refusePreset(name, preset, 'renderEntry');
@@ -506,7 +510,7 @@ function toPartLayout(
   located: LocatedPart<StoredEntry, StoredEntry>,
   index: SeriesIndex,
   headings: TocHeading[],
-  series: { label: string; href: string }
+  series: { label: string; href: string } | undefined
 ): PartLayoutProps {
   const data = located.part.entry.data as PresetData['part'];
   return {
@@ -514,7 +518,7 @@ function toPartLayout(
     image: imageOf(data.cover),
     tags: data.tags,
     langCode: located.part.langCode,
-    series,
+    ...(series ? { series } : {}),
     index,
     headings,
     ...(data.video ? { video: { source: data.video } } : {}),
@@ -524,7 +528,7 @@ function toPartLayout(
 function metadataOf(preset: PresetName, data: StoredEntry['data']): Partial<MetaData> {
   const image = data.ogImage ?? data.cover;
   const post = preset === 'post' ? (data as PresetData['post']) : undefined;
-  const article = preset === 'post' || preset === 'doc';
+  const article = preset === 'post' || preset === 'part';
   return {
     title: { default: data.title },
     description: data.description,
@@ -566,11 +570,9 @@ export async function renderEntry<N extends CollectionName>(
   const { Content, headings, readingTime } = await renderBody(current);
 
   const langsWithList = new Set<string>(
-    preset === 'doc'
-      ? []
-      : I18N.languages
-          .filter((l: Lang) => pagesFor(collection, all, l).length > 0)
-          .map((l: Lang) => l.code)
+    I18N.languages
+      .filter((l: Lang) => pagesFor(collection, all, l).length > 0)
+      .map((l: Lang) => l.code)
   );
   astro.locals.blocksAlternates = entryAlternates(
     key,
@@ -604,7 +606,7 @@ export async function getFeatured<N extends CollectionName>(
   langCode: string,
   { card, sort, filter }: FeaturedOptions<N> = {}
 ): Promise<CollectionListEntry[]> {
-  assertCardPreset(name, 'getFeatured', ['part', 'doc']);
+  assertCardPreset(name, 'getFeatured', ['part']);
   const all = await linked(name);
   const picked = applySort(
     inLang(all, langCode).filter(
@@ -684,20 +686,25 @@ export async function renderSeries<N extends CollectionName>(
 
 export type PartProps = EntryProps;
 
-export interface PartInfo<N extends CollectionName = CollectionName> {
+export type PartInfo<N extends CollectionName = CollectionName> = {
   key: string;
   langCode: string;
   slug: string;
   data: EntryData<N>;
   position: number;
   chapter: { key?: string; title?: string };
-  series: { key: string; slug: string; data: SeriesData<N> };
-}
+} & WithSeries<N, PartSeries<N>>;
 
-/** Part URL base: the part collection's own `route`, else its series collection's, else `/<series>`. */
+type PartPlace<N extends CollectionName> = {
+  position: number;
+  chapter: { key?: string; title?: string };
+} & WithSeries<N, PartSeries<N> & { href: string }>;
+
+/** Part URL base: the collection's own `route`, else its series collection's, else `/<series>`, else `/<name>`. */
 function partRoute(name: string): string {
   const { route, series } = COLLECTIONS.entries[name];
-  return route ?? COLLECTIONS.entries[series!]?.route ?? `/${series}`;
+  if (route) return route;
+  return series ? (COLLECTIONS.entries[series]?.route ?? `/${series}`) : `/${name}`;
 }
 
 const partHref = (name: string) => (p: TreePart) =>
@@ -706,12 +713,22 @@ const partHref = (name: string) => (p: TreePart) =>
 // Same lifetime as loadLinked: one tree per part collection per process in production.
 const loadTree = memoByKey(
   async (name) => {
-    const { series, chapterSegment } = settingsOf(name);
-    const [parts, owners] = await Promise.all([linked(name), linked(series!)]);
+    const { series, chapterSegment, chapters } = settingsOf(name);
+    const codes = I18N.languages.map((l: Lang) => l.code);
+    if (!series) {
+      return buildPartTree<StoredEntry, StoredEntry>(
+        (await linked(name)) as LinkedPart<StoredEntry>[],
+        chapters ?? [],
+        codes,
+        chapterSegment ?? true,
+        name
+      );
+    }
+    const [parts, owners] = await Promise.all([linked(name), linked(series)]);
     return buildSeriesTree(
       parts as LinkedPart<StoredEntry>[],
       owners,
-      I18N.languages.map((l: Lang) => l.code),
+      codes,
       I18N.default,
       chapterSegment ?? true,
       name
@@ -748,21 +765,20 @@ const partInfo = <N extends CollectionName>({
   series,
   chapter,
   part,
-}: LocatedPart<StoredEntry, StoredEntry>): PartInfo<N> => ({
-  key: part.key,
-  langCode: part.langCode,
-  slug: part.slug,
-  data: part.entry.data as EntryData<N>,
-  position: part.position,
-  chapter: { key: chapter.key, title: chapter.title },
-  series: {
-    key: series.key,
-    slug: series.series.slug,
-    data: series.series.entry.data as SeriesData<N>,
-  },
-});
+}: LocatedPart<StoredEntry, StoredEntry>): PartInfo<N> =>
+  ({
+    key: part.key,
+    langCode: part.langCode,
+    slug: part.slug,
+    data: part.entry.data as EntryData<N>,
+    position: part.position,
+    chapter: { key: chapter.key, title: chapter.title },
+    ...(series.series
+      ? { series: { key: series.key!, slug: series.series.slug, data: series.series.entry.data } }
+      : {}),
+  }) as PartInfo<N>;
 
-/** `getStaticPaths` for `[series]/[chapter]/[part].astro` (or `[series]/[part].astro`); `filter` keeps a subset, such as the free parts. */
+/** `getStaticPaths` for `[series]/[chapter]/[part].astro` (or `[series]/[part].astro`), or `[chapter]/[part].astro` for a collection without a series; `filter` keeps a subset, such as the free parts. */
 export async function partPaths<N extends CollectionName>(
   name: N,
   { filter }: { filter?: (part: PartInfo<N>) => boolean } = {}
@@ -774,7 +790,7 @@ export async function partPaths<N extends CollectionName>(
     .map(({ series, chapter, part }) => ({
       params: {
         lang: langParam(langOf(part.langCode)),
-        series: series.series.slug,
+        ...(series.series ? { series: series.series.slug } : {}),
         ...(chapterSegment !== false && chapter.key ? { chapter: chapter.key } : {}),
         part: part.slug,
       },
@@ -803,8 +819,8 @@ export async function renderPart<N extends CollectionName>(
   const tree = await loadTree(collection);
   const located = eachPart(tree).find(({ part }) => part.key === key && part.langCode === langCode);
   if (!located) throw new Error(`No part "${key}" in ${langCode} for collection "${collection}"`);
-  const seriesName = settingsOf(collection).series!;
-  const owners = await linked(seriesName);
+  const seriesName = settingsOf(collection).series;
+  const owners = seriesName ? await linked(seriesName) : [];
   const langsWithSeriesList = new Set<string>(
     I18N.languages.filter((l: Lang) => inLang(owners, l.code).length > 0).map((l: Lang) => l.code)
   );
@@ -815,19 +831,25 @@ export async function renderPart<N extends CollectionName>(
     owners,
     I18N.languages,
     partRoute(collection),
-    settingsOf(seriesName).route,
+    seriesName ? settingsOf(seriesName).route : partRoute(collection),
     trailingSlash(),
     langsWithSeriesList
   );
   const body = await renderBody(located.part);
   const info = partInfo<N>(located);
   const index = seriesIndexOf(located.series, partHref(collection), key);
-  const seriesHref = entryUrl(
-    langOf(langCode).basePath,
-    settingsOf(seriesName).route,
-    info.series.slug,
-    trailingSlash()
-  );
+  const seriesLink =
+    seriesName && info.series
+      ? {
+          label: info.series.data.title,
+          href: entryUrl(
+            langOf(langCode).basePath,
+            settingsOf(seriesName).route,
+            info.series.slug,
+            trailingSlash()
+          ),
+        }
+      : undefined;
   return {
     entry: located.part.entry as unknown as BlocksEntry<N>,
     Content: body.Content,
@@ -838,25 +860,33 @@ export async function renderPart<N extends CollectionName>(
     part: {
       position: info.position,
       chapter: info.chapter,
-      series: { ...info.series, href: seriesHref },
-    },
+      ...(seriesLink ? { series: { ...info.series!, href: seriesLink.href } } : {}),
+    } as PartPlace<N>,
     index,
     neighbours: partNeighbours(index),
-    layout: toPartLayout(located, index, body.headings, {
-      label: info.series.data.title,
-      href: seriesHref,
-    }),
+    layout: toPartLayout(located, index, body.headings, seriesLink),
   };
 }
 
-/** A series' chapters and parts in `langCode`, with positions, URLs, part count and total duration; `currentKey` flags one part. */
+/** A series' chapters and parts in `langCode` (`seriesKey` undefined for a part collection without a series), with positions, URLs, part count and total duration; `currentKey` flags one part. */
 export async function seriesIndex(
   partCollection: CollectionName,
-  seriesKey: string,
+  seriesKey: string | undefined,
   langCode: string,
   currentKey?: string
 ): Promise<SeriesIndex> {
   assertPreset(partCollection, 'part', 'seriesIndex');
+  const { series } = settingsOf(partCollection);
+  if (series && seriesKey === undefined) {
+    throw new Error(
+      `Collection "${partCollection}" names series "${series}"; seriesIndex needs a series key`
+    );
+  }
+  if (!series && seriesKey !== undefined) {
+    throw new Error(
+      `Collection "${partCollection}" names no series; seriesIndex takes undefined, not series "${seriesKey}"`
+    );
+  }
   const tree = await loadTree(partCollection);
   return seriesIndexOf(
     tree.find((s) => s.key === seriesKey && s.langCode === langCode),

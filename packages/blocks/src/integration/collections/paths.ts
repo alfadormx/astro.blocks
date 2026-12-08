@@ -1,5 +1,5 @@
 import type { SeriesIndex, SeriesIndexChapter, SeriesIndexPart } from '#types/series.types';
-import type { CollectionSort } from '../utils/configBuilder';
+import type { ChapterSetting, CollectionSort } from '../utils/configBuilder';
 
 export { partNeighbours, type PartNeighbours } from '#utils/partNeighbours';
 
@@ -13,7 +13,7 @@ export interface RawEntryData {
   start?: Date;
   end?: Date;
   order?: number;
-  chapters?: { folder: string; title: string }[];
+  chapters?: ChapterSetting[];
   duration?: number;
 }
 
@@ -180,17 +180,68 @@ export function comparePart(a: LinkedPart, b: LinkedPart): number {
 /** One series translation's parts, by its `chapters` list; with no chapters, one implicit chapter. */
 export function groupChapters<E extends RawEntry>(
   parts: LinkedPart<E>[],
-  series: LinkedEntry
+  series: LinkedEntry,
+  collection: string
 ): Chapter<E>[] {
   const own = parts
     .filter((p) => p.series === series.key && p.langCode === series.langCode)
     .sort(comparePart);
-  const chapters = series.entry.data.chapters ?? [];
-  if (chapters.length === 0) return [{ parts: own }];
-  return chapters.map(({ folder, title }) => {
-    const key = cleanSegment(folder).name;
-    return { folder, key, title, parts: own.filter((p) => p.chapter === key) };
+  return byChapters(own, series.entry.data.chapters ?? [], {
+    collection,
+    lister: `series entry ${series.entry.id}`,
+    unchaptered: 'sits directly in its series',
   });
+}
+
+interface ChapterSource {
+  collection: string;
+  /** Who lists the chapters, as the error names it. */
+  lister: string;
+  /** Where a part with no chapter folder sits, as the error names it. */
+  unchaptered: string;
+}
+
+// validateSeries reports these at config setup only; a part added under `astro dev` would otherwise vanish.
+function assertListedChapters(
+  own: LinkedPart[],
+  keys: string[],
+  folders: string[],
+  { collection, lister, unchaptered }: ChapterSource
+): void {
+  const listed = `[${folders.join(', ')}]`;
+  for (const p of own) {
+    if (p.chapter === undefined) {
+      throw new Error(
+        `Collection "${collection}": part ${p.entry.id} ${unchaptered}, but ${lister} lists chapters ${listed}; move it into a chapter folder`
+      );
+    }
+    if (!keys.includes(p.chapter)) {
+      throw new Error(
+        `Collection "${collection}": part ${p.entry.id} is in chapter "${p.chapter}", which ${lister} does not list in chapters ${listed}`
+      );
+    }
+  }
+}
+
+function byChapters<E extends RawEntry>(
+  own: LinkedPart<E>[],
+  chapters: ChapterSetting[],
+  source: ChapterSource
+): Chapter<E>[] {
+  if (chapters.length === 0) return [{ parts: own }];
+  const keys = chapters.map(({ folder }) => cleanSegment(folder).name);
+  assertListedChapters(
+    own,
+    keys,
+    chapters.map((c) => c.folder),
+    source
+  );
+  return chapters.map(({ folder, title }, i) => ({
+    folder,
+    key: keys[i],
+    title,
+    parts: own.filter((p) => p.chapter === keys[i]),
+  }));
 }
 
 /** In production, drops parts whose series (same language, else the default language) is a draft or missing. */
@@ -307,7 +358,7 @@ export function resolveEntry<E extends RawEntry>(
 export interface TreePart<E extends RawEntry = RawEntry> extends LinkedPart<E> {
   /** 1-based, per language, continuous across chapters. */
   position: number;
-  /** URL segments after the route: series slug, chapter key when shown, part slug. */
+  /** URL segments after the route: series slug when there is one, chapter key when shown, part slug. */
   segments: string[];
 }
 
@@ -318,10 +369,11 @@ export interface TreeChapter<E extends RawEntry = RawEntry> {
 }
 
 export interface TreeSeries<E extends RawEntry = RawEntry, S extends RawEntry = RawEntry> {
-  key: string;
+  /** The series key; absent in a part collection without a series. */
+  key?: string;
   langCode: string;
-  /** This language's series entry, else the default language's. */
-  series: LinkedEntry<S>;
+  /** This language's series entry, else the default language's; absent without a series. */
+  series?: LinkedEntry<S>;
   chapters: TreeChapter<E>[];
 }
 
@@ -337,7 +389,7 @@ export interface LocatedPart<E extends RawEntry = RawEntry, S extends RawEntry =
 }
 
 export const partSegments = (
-  seriesSlug: string,
+  seriesSlug: string | undefined,
   chapter: string | undefined,
   partSlug: string,
   chapterSegment: boolean
@@ -375,24 +427,65 @@ export function buildSeriesTree<E extends RawEntry, S extends RawEntry>(
     for (const key of new Set(own.map((p) => p.series!))) {
       const owner = find(key, langCode) ?? find(key, defaultLang);
       if (!owner) continue;
-      let position = 0;
       // groupChapters scopes by the series entry's language; a fallback owner is relabelled to this one.
-      const chapters = groupChapters(own, { ...owner, langCode })
-        .filter((c) => c.parts.length > 0)
-        .map((c) => ({
-          key: c.key,
-          title: c.title,
-          parts: c.parts.map((p) => ({
-            ...p,
-            position: ++position,
-            segments: partSegments(owner.slug, p.chapter, p.slug, chapterSegment),
-          })),
-        }));
+      const chapters = positioned(
+        groupChapters(own, { ...owner, langCode }, collection),
+        owner.slug,
+        chapterSegment
+      );
       tree.push({ key, langCode, series: owner, chapters });
     }
   }
   assertUniquePartUrls(tree, collection);
   return tree;
+}
+
+/** A part collection without a series: per language with parts, one root whose chapters come from config.yaml. */
+export function buildPartTree<E extends RawEntry, S extends RawEntry = RawEntry>(
+  parts: LinkedPart<E>[],
+  chapters: ChapterSetting[],
+  languageCodes: string[],
+  chapterSegment: boolean,
+  collection: string
+): SeriesTree<E, S> {
+  const tree: SeriesTree<E, S> = [];
+  for (const langCode of languageCodes) {
+    const own = parts.filter((p) => p.langCode === langCode).sort(comparePart);
+    if (own.length === 0) continue;
+    tree.push({
+      langCode,
+      chapters: positioned(
+        byChapters(own, chapters, {
+          collection,
+          lister: 'config.yaml',
+          unchaptered: 'sits at the collection root',
+        }),
+        undefined,
+        chapterSegment
+      ),
+    });
+  }
+  assertUniquePartUrls(tree, collection);
+  return tree;
+}
+
+function positioned<E extends RawEntry>(
+  chapters: Chapter<E>[],
+  seriesSlug: string | undefined,
+  chapterSegment: boolean
+): TreeChapter<E>[] {
+  let position = 0;
+  return chapters
+    .filter((c) => c.parts.length > 0)
+    .map((c) => ({
+      key: c.key,
+      title: c.title,
+      parts: c.parts.map((p) => ({
+        ...p,
+        position: ++position,
+        segments: partSegments(seriesSlug, p.chapter, p.slug, chapterSegment),
+      })),
+    }));
 }
 
 export const eachPart = <E extends RawEntry, S extends RawEntry>(
@@ -540,7 +633,7 @@ export function entryAlternates(
 /** Toggle: the translation, else that language's series page, else its series list, else its home. hreflang: translations only. */
 export function partAlternates(
   key: string,
-  seriesKey: string,
+  seriesKey: string | undefined,
   tree: SeriesTree,
   series: LinkedEntry[],
   langs: Lang[],

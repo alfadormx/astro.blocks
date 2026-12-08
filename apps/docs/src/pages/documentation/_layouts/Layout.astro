@@ -24,9 +24,7 @@ import Pager from '@alfadormx/blocks/composite/Pager.astro';
 import Toc from '@alfadormx/blocks/composite/Toc.astro';
 import Modal from '@alfadormx/blocks/layout/Modal.astro';
 import { mergeConfigs } from '@alfadormx/blocks/utils/mergeConfigs';
-import { docLinks } from '../_site';
-import { DOCS_HOME, currentSection, fullTree, neighbours, type DocLink } from '../_nav';
-import { sections } from '../_sections';
+import type { PartNeighbours, SeriesIndex } from '@alfadormx/blocks/collections';
 
 export type Props = {
   langCode?: string;
@@ -34,9 +32,11 @@ export type Props = {
   topmostContainer?: Partial<ContainerProps>;
   headline?: Partial<HeadlineProps>;
   headings?: TocHeading[];
+  index: SeriesIndex;
+  neighbours?: PartNeighbours;
 };
 
-const { langCode, metadata, topmostContainer, headline, headings } = Astro.props;
+const { langCode, metadata, topmostContainer, headline, headings, index, neighbours } = Astro.props;
 
 const currentLang =
   I18N.languages.find((lang: (typeof I18N.languages)[number]) => lang.code === langCode) ||
@@ -84,9 +84,7 @@ const mergedMetadata = mergeConfigs<Partial<MetaData>>(
 const mergedTopmostContainer = mergeConfigs({}, defaultTopmostContainer, topmostContainer);
 const mergedHeadline = mergeConfigs({}, defaultHeadline, headline);
 
-const links = await docLinks();
-const path = Astro.url.pathname;
-const section = currentSection(links, path);
+const DOCS_HOME = '/documentation';
 
 // Groups read as bold headings with the chevron on the right; pages are small and muted.
 const group = (item: NavigationTreeItem): NavigationTreeItem => ({
@@ -96,7 +94,12 @@ const group = (item: NavigationTreeItem): NavigationTreeItem => ({
 });
 const tree: NavigationTreeItem[] = [
   { label: 'Overview', href: DOCS_HOME },
-  ...fullTree(links, sections).map(group),
+  ...index.chapters.map((c) =>
+    group({
+      label: c.title ?? '',
+      children: c.parts.map((p) => ({ label: p.title, href: p.href })),
+    })
+  ),
 ];
 const docsNav: NavigationTreeProps = {
   items: tree,
@@ -107,8 +110,6 @@ const docsNav: NavigationTreeProps = {
   activeItemConfig: { variant: 'ghost', intent: 'primary', class: 'bg-primary/10' },
 };
 const HOME = '/';
-const { previous, next } = neighbours(links, path);
-const pagerButton = (l?: DocLink) => (l ? { href: l.href, subtitle: l.title } : undefined);
 const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
@@ -228,13 +229,13 @@ const hasToc = (headings ?? []).some((h) => h.depth >= 2 && h.depth <= 3);
           <div class="mx-auto max-w-5xl">
             <Headline {...mergedHeadline} />
             <slot />
-            {section && (
+            {neighbours && (
               <Pager
                 id="docs-pager"
                 langCode={htmlLang}
                 ariaLabel="Documentation pages"
-                prevButton={pagerButton(previous)}
-                nextButton={pagerButton(next)}
+                prevButton={neighbours.prevButton}
+                nextButton={neighbours.nextButton}
                 class="mt-16 border-t border-border pt-8"
               />
             )}

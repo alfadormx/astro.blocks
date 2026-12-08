@@ -25,14 +25,16 @@ describe('collectionsWithoutEntryPages', () => {
     ).toEqual([['posts', '/demos/blog']]);
   });
 
-  it('counts a nested doc entry as an entry page', () => {
+  it('counts a chaptered part entry of a collection without series as an entry page', () => {
     const docs = {
       entries: {
         docs: {
-          preset: 'doc' as const,
+          preset: 'part' as const,
           route: '/demos/docs',
           path: 'z',
           sort: 'order-asc' as const,
+          chapterSegment: true,
+          chapters: [],
         },
       },
     };
@@ -165,10 +167,10 @@ describe('getCollections', () => {
     });
   });
 
-  it('defaults a doc collection to order-asc', async () => {
+  it('rejects the removed doc preset', async () => {
     const { getCollections } = await import('../../src/integration/utils/configBuilder');
-    expect(getCollections({ collections: { docs: { preset: 'doc' } } }).entries.docs.sort).toBe(
-      'order-asc'
+    expect(() => getCollections({ collections: { docs: { preset: 'doc' as never } } })).toThrow(
+      'Collection "docs" has unknown preset "doc"; use one of post, caseStudy, event, series, part'
     );
   });
 
@@ -185,9 +187,84 @@ describe('getCollections', () => {
     expect(entries.lessons.sort).toBe('order-asc');
   });
 
-  it('allows a part collection without series', async () => {
+  it('gives a part collection without series an empty chapters list by default', async () => {
     const { getCollections } = await import('../../src/integration/utils/configBuilder');
-    expect(() => getCollections({ collections: { lessons: { preset: 'part' } } })).not.toThrow();
+    expect(
+      getCollections({ collections: { guides: { preset: 'part' } } }).entries.guides.chapters
+    ).toEqual([]);
+  });
+
+  it('passes chapters through in order on a part collection without series', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    const chapters = [
+      { folder: 'basics', title: 'Basics' },
+      { folder: '02-advanced', title: 'Advanced' },
+    ];
+    expect(
+      getCollections({ collections: { guides: { preset: 'part', chapters } } }).entries.guides
+        .chapters
+    ).toEqual(chapters);
+  });
+
+  it('rejects chapters on a part collection with a series', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({
+        collections: {
+          courses: { preset: 'series' },
+          lessons: {
+            preset: 'part',
+            series: 'courses',
+            chapters: [{ folder: 'basics', title: 'Basics' }],
+          },
+        },
+      })
+    ).toThrow(
+      'Collection "lessons" sets chapters, but its chapters come from the series entry in "courses"'
+    );
+  });
+
+  it('rejects chapters on a collection that is not a part collection', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({
+        collections: { posts: { preset: 'post', chapters: [{ folder: 'a', title: 'A' }] } },
+      })
+    ).toThrow('Collection "posts" sets chapters, which only a part collection takes');
+  });
+
+  it.each([
+    ['a chapter with a non-string folder', [{ folder: 1, title: 'A' }]],
+    ['a string', 'guides'],
+  ])('rejects malformed chapters: %s', async (_, chapters) => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    expect(() =>
+      getCollections({ collections: { guides: { preset: 'part', chapters: chapters as never } } })
+    ).toThrow(
+      'Collection "guides" has malformed chapters; use a list of { folder, title } strings'
+    );
+  });
+
+  it.each([
+    ['folders that clean to one key', ['basics', '01-basics'], '"basics" and "01-basics"'],
+    ['the same folder twice', ['basics', 'basics'], '"basics" and "basics"'],
+  ])('rejects chapters listing %s, naming both folders', async (_, folders, named) => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    const chapters = folders.map((folder) => ({ folder, title: folder }));
+    expect(() => getCollections({ collections: { guides: { preset: 'part', chapters } } })).toThrow(
+      `Collection "guides" lists chapter folders ${named}, which both clean to "basics"`
+    );
+  });
+
+  it('gives a part collection with a series no chapters key', async () => {
+    const { getCollections } = await import('../../src/integration/utils/configBuilder');
+    const { entries } = getCollections({
+      collections: {
+        courses: { preset: 'series' },
+        lessons: { preset: 'part', series: 'courses' },
+      },
+    });
+    expect('chapters' in entries.lessons).toBe(false);
   });
 
   it('rejects a series that names an undeclared collection', async () => {

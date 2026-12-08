@@ -1,7 +1,6 @@
 ---
 title: Collections and copy
 description: Write posts, case studies, events and docs in Markdown or MDX, and page copy in YAML, in every language.
-section: guides
 order: 3
 ---
 
@@ -31,6 +30,9 @@ import {
   featuredSeries,
   partPage,
   onDemandPartPage,
+  singleLevelConfigExample,
+  singleLevelFolderExample,
+  singleLevelPartPage,
 } from '~/examples/guides/Collections/snippets';
 
 ## Declaring a collection
@@ -39,23 +41,23 @@ Add a `collections` section to `src/config.yaml`. Each collection names a **pres
 
 <CodeBlock code={configExample} lang="yaml" title="src/config.yaml" />
 
-| Key              | Default                                                                                      | Meaning                                                       |
-| ---------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `preset`         | required                                                                                     | `post`, `caseStudy`, `event`, `doc`, `series` or `part`       |
-| `route`          | `/<name>`                                                                                    | URL base the cards link to, without the language prefix       |
-| `path`           | `src/content/<name>`                                                                         | Content folder                                                |
-| `sort`           | `date-desc`; events `start-asc`; docs `order-asc`; series `title-asc`; not allowed on `part` | Also `date-asc`, `title-asc`, `order-asc`                     |
-| `pageSize`       | none                                                                                         | Entries per list page; unset means one page                   |
-| `series`         | none                                                                                         | On a `part` collection: the `series` collection it belongs to |
-| `chapterSegment` | `true`                                                                                       | On a `part` collection: put the chapter folder in part URLs   |
-| `timezone`       | `UTC`                                                                                        | Reserved key: the zone event times show in                    |
+| Key              | Default                                                                    | Meaning                                                                              |
+| ---------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `preset`         | required                                                                   | `post`, `caseStudy`, `event`, `series` or `part`                                     |
+| `route`          | `/<name>`                                                                  | URL base the cards link to, without the language prefix                              |
+| `path`           | `src/content/<name>`                                                       | Content folder                                                                       |
+| `sort`           | `date-desc`; events `start-asc`; series `title-asc`; not allowed on `part` | Also `date-asc`, `title-asc`, `order-asc`                                            |
+| `pageSize`       | none                                                                       | Entries per list page; unset means one page                                          |
+| `series`         | none                                                                       | On a `part` collection: the `series` collection it belongs to                        |
+| `chapterSegment` | `true`                                                                     | On a `part` collection: put the chapter folder in part URLs                          |
+| `chapters`       | `[]`                                                                       | On a `part` collection without `series`: chapter `folder` and `title` list, in order |
+| `timezone`       | `UTC`                                                                      | Reserved key: the zone event times show in                                           |
 
 Every preset has `title`, `description` (the card excerpt and meta description), `cover`, `ogImage`, `tags`, `featured`, `draft` and `slug`. On top of those:
 
 - `post`: `date`, `updated`, `author`.
 - `caseStudy`: `date`, `client`, `results` (`label`, `value`), `location`, `gallery`.
 - `event`: `start`, `end`, `timezone`, `location`, `registrationUrl`.
-- `doc`: `section`, `order`.
 - `series`: `chapters`, a list of `folder` and `title`; its order is the chapter order.
 - `part`: `duration` (whole seconds), `order`, `video` (the [Video](/documentation/primitives/Video) `source` shape: `provider: html5` with `sources`, `poster` and `tracks`, or `provider: youtube` or `vimeo` with `id`).
 
@@ -162,7 +164,50 @@ A visitor who can't read the part still gets its headline, navigation and pagers
 
 To order series without code, extend the series collection with an `order` or `date` field and set `sort: order-asc` or `sort: date-desc` on it in `config.yaml`.
 
-`collectionEntries`, `collectionIndex`, `findEntry` and `renderEntry` still throw on series collections, and every list helper throws on part collections, naming the collection. The [academy demo](/demos/academy) is a working series site: courses, chapters, free lessons and a gated one.
+`collectionEntries`, `findEntry` and `renderEntry` still throw on series collections; `collectionIndex` serves part collections without a series only; every list helper throws on part collections, naming the collection. The [academy demo](/demos/academy) is a working series site: courses, chapters, free lessons and a gated one.
+
+### Single-level part collections
+
+A part collection with no `series` is one series on its own: documentation, a handbook, a single course. Its chapters come from `chapters` on its `config.yaml` entry, a list of `folder` and `title` in chapter order. This site's docs are one:
+
+<CodeBlock code={singleLevelConfigExample} lang="yaml" title="src/config.yaml" />
+
+Parts sit in the listed chapter folders, named as on disk (prefix included). With no `chapters`, they sit at the collection root as one untitled chapter. Parts rank by `order`, else by the file's `NN-` prefix, then by title, as in a series. Unlike in a series, every part needs one of the two: a part with neither `order` nor a numeric prefix stops the build.
+
+<CodeBlock code={singleLevelFolderExample} lang="plaintext" />
+
+A chapter folder can't share a name with a configured language code, such as `es/`, because the folder would be read as a language folder.
+
+The build stops, naming the file, on:
+
+- a language folder: the collection is single-language, as its chapter titles are plain strings;
+- `slug` in front matter: the URL is the file path;
+- a part in a folder `chapters` doesn't list, or at the root when `chapters` lists any.
+
+`config.yaml` is rejected when `chapters` is set on a part collection with `series` (its chapters come from the series entry) or on any other preset, and when two of its folders give the same chapter key, such as `basics` and `01-basics`.
+
+The part helpers serve it with no series argument:
+
+- `partPaths(name)` gives params `{ chapter?, part }`; `chapter` follows `chapterSegment`. A single-language route such as `src/pages/documentation/[chapter]/[part].astro` keeps those two.
+- `seriesIndex(name, undefined, langCode, currentKey?)` returns the chapters for a sidebar.
+- `renderPart` returns `neighbours` across chapters, and `part.chapter` for a tagline. `part.series` and `layout.series` are absent, so PartLayout shows no series link.
+- `collectionIndex(name, langCode)` returns every part in chapter order, each with its `chapter` (`key`, `title`), its URL and its data, such as `description`.
+- Parts get `og:type` `article`.
+
+<CodeBlock
+  code={singleLevelPartPage}
+  lang="astro"
+  title="src/pages/documentation/[chapter]/[part].astro"
+/>
+
+#### Migrating from `doc`
+
+The `doc` preset is gone; `preset: doc` is an unknown-preset error. To move a `doc` collection:
+
+1. In `config.yaml`, replace `preset: doc` with `preset: part` and list its folders under `chapters:` as `{ folder, title }`, in order.
+2. Delete `section` from every entry's front matter. `order` stays.
+3. Drop any `slug` and language folders: such a collection rejects them.
+4. Rename `[...slug].astro` to `[chapter]/[part].astro`, and swap `collectionEntries` and `renderEntry` for `partPaths` and `renderPart`.
 
 ## The two pages
 
@@ -174,7 +219,7 @@ The pages stay yours: use your own layout, header and footer. The helpers handle
 
 Use `CaseStudyLayout` or `EventLayout` for the other presets. To link to a list from anywhere, `collectionUrl('posts', langCode)` returns its URL in that language. See the [blog](/demos/saas/blog), [case study](/demos/portfolio/work), [event](/demos/local/events) and [course](/demos/academy/courses) demos. After a build, a warning names any collection whose `route` has no entry page, static or on-demand.
 
-A `doc` collection has no list page and no card. This site's `documentation` collection is single-language, and its keys are `<section>/<Block>` (`primitives/Button`), so its entry page is `src/pages/documentation/[...slug].astro`. That route has no `lang` param, so its `getStaticPaths` keeps only `slug` from `collectionEntries('documentation')`. `collectionIndex('documentation', langCode)` returns the entries in sort order, each with its URL, and feeds the docs sidebar and previous/next links. An entry's `section` must match its folder, and a `slug` is rejected: a docs URL is its file path. Guides live in `guides/` like any other section; the old `/documentation/Composing` and `/documentation/Collections` URLs redirect there.
+This site's docs are a [single-level part collection](#single-level-part-collections); the old `/documentation/Composing` and `/documentation/Collections` URLs redirect to their pages under `guides/`.
 
 ## Gated or on-demand entries
 
@@ -196,7 +241,7 @@ Answer a miss with a 404 response. A site with a `404.astro` page can `return As
 
 <CodeBlock code={featuredSeries} lang="ts" />
 
-`getFeatured` throws on `part` and `doc` collections, which have no cards.
+`getFeatured` throws on `part` collections, which have no cards.
 
 ## Localising a static page
 

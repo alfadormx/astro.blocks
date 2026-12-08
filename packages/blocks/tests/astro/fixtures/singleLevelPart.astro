@@ -1,0 +1,24 @@
+---
+import PartLayout from '~/components/blocks/composite/PartLayout.astro';
+import { renderPart } from '~/integration/collections/pages';
+
+const { entry, Content, metadata, part, index, neighbours, layout } = await renderPart(
+  Astro,
+  'guides'
+);
+---
+
+<div
+  data-props={JSON.stringify(Astro.props)}
+  data-entry-title={JSON.stringify(entry.data.title)}
+  data-metadata={JSON.stringify(metadata)}
+  data-alternates={JSON.stringify(Astro.locals.blocksAlternates)}
+  data-part={JSON.stringify(part)}
+  data-index={JSON.stringify(index)}
+  data-neighbours={JSON.stringify(neighbours)}
+  data-layout={JSON.stringify(layout)}
+>
+  <PartLayout {...layout}>
+    <Content />
+  </PartLayout>
+</div>

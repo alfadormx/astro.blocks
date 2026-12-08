@@ -1,5 +1,6 @@
 import type { MetaData } from '#types/metadata.types';
 import { mergeConfigs } from '#utils/mergeConfigs';
+import { cleanSegment } from '../collections/paths';
 
 export type Config = {
   site?: SiteConfig;
@@ -46,19 +47,23 @@ export interface AnalyticsConfig {
   };
 }
 
-export type PresetName = 'post' | 'caseStudy' | 'event' | 'doc' | 'series' | 'part';
-const PRESETS: PresetName[] = ['post', 'caseStudy', 'event', 'doc', 'series', 'part'];
+export type PresetName = 'post' | 'caseStudy' | 'event' | 'series' | 'part';
+const PRESETS: PresetName[] = ['post', 'caseStudy', 'event', 'series', 'part'];
 export type CollectionSort = 'date-desc' | 'date-asc' | 'start-asc' | 'title-asc' | 'order-asc';
 
 const DEFAULT_SORT: Record<PresetName, CollectionSort> = {
   post: 'date-desc',
   caseStudy: 'date-desc',
   event: 'start-asc',
-  doc: 'order-asc',
   series: 'title-asc',
   // Parts are ranked structurally (comparePart); sortEntries never reads this.
   part: 'order-asc',
 };
+
+export interface ChapterSetting {
+  folder: string;
+  title: string;
+}
 
 export interface RawCollectionSettings {
   preset: PresetName;
@@ -68,6 +73,7 @@ export interface RawCollectionSettings {
   pageSize?: number;
   series?: string;
   chapterSegment?: boolean;
+  chapters?: ChapterSetting[];
 }
 
 export type RawCollectionsConfig = { timezone?: string } & {
@@ -79,13 +85,15 @@ export interface CollectionSettings {
   route?: string;
   /** Content folder relative to the project root (default: `src/content/<name>`). */
   path: string;
-  /** Resolved sort (default: `start-asc` for `event`, `order-asc` for `doc`, `title-asc` for `series`, else `date-desc`). */
+  /** Resolved sort (default: `start-asc` for `event`, `title-asc` for `series`, else `date-desc`). */
   sort: CollectionSort;
   pageSize?: number;
   /** Series collection a part collection belongs to. */
   series?: string;
   /** Part collections only: put the chapter folder in part URLs (default `true`). */
   chapterSegment?: boolean;
+  /** Part collections without a series: chapter folders and titles, in order (default `[]`). */
+  chapters?: ChapterSetting[];
 }
 
 export interface CollectionsConfig {
@@ -221,6 +229,35 @@ export const getCollections = (config: Config): CollectionsConfig => {
         );
       }
     }
+    if (raw.chapters !== undefined) {
+      if (raw.preset !== 'part') {
+        throw new Error(`Collection "${name}" sets chapters, which only a part collection takes`);
+      }
+      if (raw.series !== undefined) {
+        throw new Error(
+          `Collection "${name}" sets chapters, but its chapters come from the series entry in "${raw.series}"`
+        );
+      }
+      if (
+        !Array.isArray(raw.chapters) ||
+        raw.chapters.some((c) => !c || typeof c.folder !== 'string' || typeof c.title !== 'string')
+      ) {
+        throw new Error(
+          `Collection "${name}" has malformed chapters; use a list of { folder, title } strings`
+        );
+      }
+      const folderOf = new Map<string, string>();
+      for (const { folder } of raw.chapters) {
+        const key = cleanSegment(folder).name;
+        const twin = folderOf.get(key);
+        if (twin !== undefined) {
+          throw new Error(
+            `Collection "${name}" lists chapter folders "${twin}" and "${folder}", which both clean to "${key}"`
+          );
+        }
+        folderOf.set(key, folder);
+      }
+    }
     entries[name] = {
       preset: raw.preset,
       route: raw.route,
@@ -228,7 +265,12 @@ export const getCollections = (config: Config): CollectionsConfig => {
       sort: raw.sort ?? DEFAULT_SORT[raw.preset],
       pageSize: raw.pageSize,
       series: raw.series,
-      ...(raw.preset === 'part' ? { chapterSegment: raw.chapterSegment ?? true } : {}),
+      ...(raw.preset === 'part'
+        ? {
+            chapterSegment: raw.chapterSegment ?? true,
+            ...(raw.series ? {} : { chapters: raw.chapters ?? [] }),
+          }
+        : {}),
     };
   }
   return { timezone: typeof timezone === 'string' ? timezone : undefined, entries };

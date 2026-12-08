@@ -84,6 +84,16 @@ collections:
   posts: { preset: post, route: /demos/saas/blog, pageSize: 2 }
   cases: { preset: caseStudy, route: /demos/portfolio/work }
   events: { preset: event, route: /demos/local/events }
-  documentation: { preset: doc, route: /documentation }
+  documentation:
+    preset: part
+    route: /documentation
+    chapters:
+      - { folder: guides, title: Guides }
+      - { folder: demos, title: Demo sites }
+      - { folder: base, title: Base }
+      - { folder: primitives, title: Primitives }
+      - { folder: layout, title: Layout }
+      - { folder: composite, title: Composite }
+      - { folder: utilities, title: Utilities }
   courses: { preset: series, route: /demos/academy/courses }
   lessons: { preset: part, series: courses }

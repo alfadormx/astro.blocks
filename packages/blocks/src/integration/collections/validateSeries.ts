@@ -46,26 +46,30 @@ function contentFiles(
   };
 }
 
-function chapterFolders(abs: string): string[] | undefined {
+function frontMatter(abs: string): Record<string, unknown> | undefined {
   const match = FRONT_MATTER.exec(fs.readFileSync(abs, 'utf8'));
   if (!match) return undefined;
   try {
-    const fm = load(match[1]) as { chapters?: unknown } | null;
-    if (!fm || typeof fm !== 'object') return undefined;
-    return Array.isArray(fm.chapters)
-      ? fm.chapters
-          .map((c: { folder?: unknown } | null) => c?.folder)
-          .filter((f): f is string => typeof f === 'string')
-      : [];
+    const fm = load(match[1]);
+    return fm && typeof fm === 'object' ? (fm as Record<string, unknown>) : undefined;
   } catch {
     return undefined;
   }
 }
 
+function chapterFolders(fm: Record<string, unknown> | undefined): string[] | undefined {
+  if (!fm) return undefined;
+  return Array.isArray(fm.chapters)
+    ? fm.chapters
+        .map((c: { folder?: unknown } | null) => c?.folder)
+        .filter((f): f is string => typeof f === 'string')
+    : [];
+}
+
 const sameFolders = (a: string[], b: string[]) =>
   a.length === b.length && a.every((f, i) => f === b[i]);
 
-/** Checks every part collection's paths against its series' `chapters`; errors fail the build, warnings are logged. */
+/** Checks every part collection's paths against its series' `chapters`, or config.yaml's for one without a series; errors fail the build, warnings are logged. */
 export function validateSeries({
   root,
   collections,
@@ -93,7 +97,7 @@ export function validateSeries({
       defaultLang
     ).files) {
       if (!byLang.has(lang)) byLang.set(lang, new Map());
-      byLang.get(lang)!.set(key, { file: rel(abs), folders: chapterFolders(abs) });
+      byLang.get(lang)!.set(key, { file: rel(abs), folders: chapterFolders(frontMatter(abs)) });
     }
     seriesFiles.set(name, byLang);
   }
@@ -109,6 +113,20 @@ export function validateSeries({
     if (settings.series) {
       const roots = layout === 'multi' ? languages.map((l) => path.join(dir, l)) : [dir];
       partRoots.set(settings.series, [...(partRoots.get(settings.series) ?? []), ...roots]);
+    } else {
+      if (layout === 'multi') {
+        // Every other key would misparse under the language folder, so stop at this one error.
+        const first = files.find((f) => languages.includes(f.lang))!;
+        fail(`is single-language; ${rel(first.abs)} sits in language folder "${first.lang}"`);
+        continue;
+      }
+      for (const { folder } of settings.chapters ?? []) {
+        if (!fs.existsSync(path.join(dir, folder))) {
+          warnings.push(
+            `Collection "${name}": config.yaml lists chapter folder "${folder}", but ${rel(dir)} has no such folder`
+          );
+        }
+      }
     }
 
     const seen = new Map<string, string>();
@@ -129,7 +147,32 @@ export function validateSeries({
       }
       seen.set(`${lang}\0${cleaned}`, file);
 
-      if (!settings.series || parsed.series === undefined) continue;
+      if (!settings.series) {
+        const fm = frontMatter(abs);
+        if (fm?.slug !== undefined) fail(`${file} sets slug; its URL is its file path`);
+        if (fm && typeof fm.order !== 'number' && parsed.prefix === undefined) {
+          fail(
+            `${file} has no position; add \`order\` to its front matter or a numeric prefix to its file name, such as 01-`
+          );
+        }
+        const folders = (settings.chapters ?? []).map((c) => c.folder);
+        const { chapterFolder } = parsed;
+        if (folders.length === 0 && chapterFolder) {
+          fail(
+            `${file} is in chapter folder "${chapterFolder}", but config.yaml lists no chapters`
+          );
+        } else if (folders.length > 0 && !chapterFolder) {
+          fail(
+            `${file} sits at the collection root, but config.yaml lists chapters; move it into a chapter folder`
+          );
+        } else if (chapterFolder && !folders.includes(chapterFolder)) {
+          fail(
+            `${file} is in chapter folder "${chapterFolder}", which config.yaml does not list in chapters`
+          );
+        }
+        continue;
+      }
+      if (parsed.series === undefined) continue;
       const byLang = seriesFiles.get(settings.series);
       const owner =
         byLang?.get(lang)?.get(parsed.series) ?? byLang?.get(defaultLang)?.get(parsed.series);

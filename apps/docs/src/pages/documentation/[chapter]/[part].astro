@@ -1,0 +1,35 @@
+---
+import Layout from '../_layouts/Layout.astro';
+import { partPaths, renderPart, type PartProps } from '@alfadormx/blocks/collections';
+
+// This route has no `lang` param: keep only `chapter` and `part` (`primitives`, `Button`).
+export async function getStaticPaths() {
+  const paths = await partPaths('documentation');
+  return paths.map(
+    ({ params, props }: { params: { chapter?: string; part: string }; props: PartProps }) => ({
+      params: { chapter: params.chapter, part: params.part },
+      props,
+    })
+  );
+}
+
+const { Content, headings, langCode, metadata, part, index, neighbours, layout } = await renderPart(
+  Astro,
+  'documentation'
+);
+---
+
+<Layout
+  langCode={langCode}
+  metadata={metadata}
+  headings={headings}
+  index={index}
+  neighbours={neighbours}
+  headline={{
+    tagline: part.chapter.title,
+    title: layout.headline.title,
+    subtitle: layout.headline.subtitle,
+  }}
+>
+  <Content />
+</Layout>

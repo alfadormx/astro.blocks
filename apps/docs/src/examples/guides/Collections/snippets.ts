@@ -245,6 +245,45 @@ const { Content, langCode, metadata, layout } = await renderPart(Astro, 'lessons
   </Container>
 </Layout>`;
 
+export const singleLevelConfigExample = `collections:
+  documentation:
+    preset: part
+    route: /documentation
+    chapters:
+      - { folder: guides, title: Guides }
+      - { folder: primitives, title: Primitives }`;
+
+export const singleLevelFolderExample = `src/content/documentation/
+  guides/
+    Starting.mdx    ← order: 1, URL /documentation/guides/Starting
+    Installing.mdx  ← order: 2
+  primitives/
+    Button.mdx      ← URL /documentation/primitives/Button`;
+
+export const singleLevelPartPage = `---
+import Layout from '@alfadormx/blocks/Layout.astro';
+import Container from '@alfadormx/blocks/layout/Container.astro';
+import PartLayout from '@alfadormx/blocks/composite/PartLayout.astro';
+import { partPaths, renderPart } from '@alfadormx/blocks/collections';
+
+export async function getStaticPaths() {
+  const paths = await partPaths('documentation');
+  return paths.map(({ params, props }) => ({
+    params: { chapter: params.chapter, part: params.part },
+    props,
+  }));
+}
+const { Content, langCode, metadata, layout } = await renderPart(Astro, 'documentation');
+---
+
+<Layout langCode={langCode} metadata={metadata}>
+  <Container>
+    <PartLayout {...layout}>
+      <Content />
+    </PartLayout>
+  </Container>
+</Layout>`;
+
 export const onDemandPartPage = `---
 import Layout from '@alfadormx/blocks/Layout.astro';
 import Container from '@alfadormx/blocks/layout/Container.astro';

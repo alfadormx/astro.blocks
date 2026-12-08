@@ -11,7 +11,6 @@ import type {
   renderList,
   renderPart,
 } from '~/integration/collections/pages';
-import type { seriesSchema } from '~/integration/collections/presets';
 
 declare const define: typeof defineBlocksCollections;
 declare const paths: typeof partPaths;
@@ -101,11 +100,19 @@ describe('extended collection types', () => {
     expectTypeOf<Rendered['part']['series']['data']['free']>().toEqualTypeOf<boolean>();
   });
 
-  it('falls back to the bare series preset for a collection with no series', () => {
-    expectTypeOf<PartInfo<'notes'>['series']['data']>().toEqualTypeOf<
-      z.output<typeof seriesSchema>
+  it('gives a part collection without a series no series', () => {
+    expectTypeOf<PartInfo<'guides'>['series']>().toEqualTypeOf<undefined>();
+    type Rendered = Awaited<ReturnType<typeof renderPart<'guides'>>>;
+    expectTypeOf<Rendered['part']['series']>().toEqualTypeOf<undefined>();
+  });
+
+  it('keeps series optional on a part from any collection', () => {
+    expectTypeOf<undefined>().toExtend<PartInfo['series']>();
+  });
+
+  it('types the optional chapter on collectionIndex entries', () => {
+    expectTypeOf<IndexEntry<'notes'>['chapter']>().toEqualTypeOf<
+      { key: string; title: string } | undefined
     >();
-    // @ts-expect-error notes names no series collection
-    expectTypeOf<PartInfo<'notes'>['series']['data']['free']>();
   });
 });

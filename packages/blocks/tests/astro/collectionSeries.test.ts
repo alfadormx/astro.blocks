@@ -222,6 +222,14 @@ describe('part pages', () => {
     expect(es.part.series.href).toBe('/es/courses/posicionamiento');
   });
 
+  it('marks a part with a series as an article', async () => {
+    const page = await render(StaticPart, {
+      props: { langCode: 'en', collection: 'lessons', key: 'seo/basics/setup' },
+      path: '/courses/seo/basics/setup',
+    });
+    expect(page.metadata.openGraph.type).toBe('article');
+  });
+
   it("toggles an untranslated part to that language's series page", async () => {
     const page = await render(StaticPart, {
       props: { langCode: 'en', collection: 'lessons', key: 'seo/advanced/links' },
@@ -275,6 +283,12 @@ describe('series index and neighbours', () => {
     const index = await seriesIndex('lessons', 'seo', 'es');
     expect(index.partCount).toBe(2);
     expect(index.chapters.map((c) => c.title)).toEqual(['Fundamentos']);
+  });
+
+  it('refuses seriesIndex without a series key on a part collection with a series', async () => {
+    await expect(seriesIndex('lessons', undefined, 'en')).rejects.toThrow(
+      'Collection "lessons" names series "courses"; seriesIndex needs a series key'
+    );
   });
 
   it('renders Pager links to the neighbours, equal on demand', async () => {

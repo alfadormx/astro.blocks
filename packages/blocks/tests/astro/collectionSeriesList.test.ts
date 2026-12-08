@@ -147,10 +147,4 @@ describe('featured series', () => {
       'uses the part preset, which getFeatured does not serve'
     );
   });
-
-  it('refuses a doc collection even when nothing is featured', async () => {
-    await expect(getFeatured('guides' as never, 3, 'en')).rejects.toThrow(
-      'uses the doc preset, which getFeatured does not serve'
-    );
-  });
 });

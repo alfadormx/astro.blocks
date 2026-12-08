@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildPartTree,
   buildSeriesTree,
   eachPart,
   filterDrafts,
@@ -106,7 +107,7 @@ describe('buildSeriesTree', () => {
   it("uses the default language's series for a language the series is not written in", () => {
     const t = tree({ owners: rawSeries.filter((s) => s.id !== 'es/seo') });
     const { series: owner, chapter, part } = located(t, 'seo/basics/setup', 'es');
-    expect(owner.series.langCode).toBe('en');
+    expect(owner.series?.langCode).toBe('en');
     expect(chapter.title).toBe('Basics');
     expect(part.segments).toEqual(['seo', 'basics', 'configuracion']);
   });
@@ -115,6 +116,100 @@ describe('buildSeriesTree', () => {
     const raw = [entry('en/seo/01-basics/01-intro'), entry('en/seo/02-advanced/01-intro')];
     expect(() => tree({ raw, chapterSegment: false })).toThrow(
       /parts "seo\/basics\/intro" and "seo\/advanced\/intro" share the URL \/seo\/intro in en/
+    );
+  });
+
+  it('throws on a part in a chapter folder its series does not list, naming the series and its folders', () => {
+    const raw = [...rawParts, entry('en/seo/03-extra/01-bonus')];
+    expect(() => tree({ raw })).toThrow(
+      'Collection "lessons": part en/seo/03-extra/01-bonus is in chapter "extra", which series entry en/seo does not list in chapters [01-basics, 02-advanced]'
+    );
+  });
+
+  it('throws on a part directly in a series that lists chapters', () => {
+    const raw = [...rawParts, entry('en/seo/01-loose')];
+    expect(() => tree({ raw })).toThrow(
+      'Collection "lessons": part en/seo/01-loose sits directly in its series, but series entry en/seo lists chapters [01-basics, 02-advanced]; move it into a chapter folder'
+    );
+  });
+});
+
+describe('buildPartTree', () => {
+  const guideChapters = [
+    { folder: 'basics', title: 'Basics' },
+    { folder: '02-empty', title: 'Empty' },
+    { folder: '03-advanced', title: 'Advanced' },
+  ];
+  const rawGuides = [
+    entry('basics/start', { title: 'Start', order: 1 }),
+    entry('basics/setup', { title: 'Setup', order: 1 }),
+    entry('03-advanced/01-links', { title: 'Links' }),
+  ];
+  const guides = (raw: RawEntry[]) => linkParts(raw, 'en', codes, false);
+  const partTree = ({ raw = rawGuides, chapters = guideChapters, chapterSegment = true } = {}) =>
+    buildPartTree(guides(raw), chapters, codes, chapterSegment, 'guides');
+
+  it('gives one root per language with parts, with no series key or entry', () => {
+    const raw = [entry('en/basics/start'), entry('es/basics/inicio')];
+    const t = buildPartTree(guides(raw), guideChapters, codes, true, 'guides');
+    expect(t.map((s) => s.langCode)).toEqual(['en', 'es']);
+    for (const root of t) {
+      expect(root.key).toBeUndefined();
+      expect(root.series).toBeUndefined();
+    }
+  });
+
+  it('keeps config chapter order and drops a chapter with no parts', () => {
+    expect(partTree()[0].chapters.map((c) => [c.key, c.title])).toEqual([
+      ['basics', 'Basics'],
+      ['advanced', 'Advanced'],
+    ]);
+  });
+
+  it('puts every part in one untitled chapter when config lists no chapters', () => {
+    const raw = [entry('a', { title: 'A' }), entry('b', { title: 'B' })];
+    const [root] = partTree({ raw, chapters: [] });
+    expect(root.chapters).toHaveLength(1);
+    expect(root.chapters[0].key).toBeUndefined();
+    expect(root.chapters[0].title).toBeUndefined();
+    expect(root.chapters[0].parts.map((p) => p.segments)).toEqual([['a'], ['b']]);
+  });
+
+  it('numbers positions on across chapters', () => {
+    expect(partTree()[0].chapters.flatMap((c) => c.parts.map((p) => [p.key, p.position]))).toEqual([
+      ['basics/setup', 1],
+      ['basics/start', 2],
+      ['advanced/links', 3],
+    ]);
+  });
+
+  it('builds chapter and part segments, or the part alone without chapterSegment', () => {
+    const segments = (chapterSegment: boolean) =>
+      eachPart(partTree({ chapterSegment })).map(({ part }) => part.segments);
+    expect(segments(true)).toEqual([
+      ['basics', 'setup'],
+      ['basics', 'start'],
+      ['advanced', 'links'],
+    ]);
+    expect(segments(false)).toEqual([['setup'], ['start'], ['links']]);
+  });
+
+  it('throws on two parts sharing a URL', () => {
+    const raw = [entry('basics/intro'), entry('03-advanced/intro')];
+    expect(() => partTree({ raw, chapterSegment: false })).toThrow('share the URL');
+  });
+
+  it('throws on a part in a chapter folder config.yaml does not list, naming the collection and its folders', () => {
+    const raw = [...rawGuides, entry('04-extra/bonus')];
+    expect(() => partTree({ raw })).toThrow(
+      'Collection "guides": part 04-extra/bonus is in chapter "extra", which config.yaml does not list in chapters [basics, 02-empty, 03-advanced]'
+    );
+  });
+
+  it('throws on a part at the collection root when config.yaml lists chapters', () => {
+    const raw = [...rawGuides, entry('loose')];
+    expect(() => partTree({ raw })).toThrow(
+      'Collection "guides": part loose sits at the collection root, but config.yaml lists chapters [basics, 02-empty, 03-advanced]; move it into a chapter folder'
     );
   });
 });

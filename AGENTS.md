@@ -38,7 +38,7 @@ The rules most often missed:
 
 - `packages/blocks/tests/unit/`: Vitest in `node`. A spec that needs a DOM starts with `// @vitest-environment happy-dom`.
 - `packages/blocks/tests/astro/`: blocks rendered to HTML with the Astro container API, against the minimal site in `packages/blocks/tests/fixture/`.
-- `apps/docs/tests/unit/`: site rules (docs nav, page endpoints, API reference, site imports).
+- `apps/docs/tests/unit/`: site rules (page endpoints, API reference, site imports, class hooks, inline whitespace, layout examples).
 - `apps/docs/tests/browser/`: Playwright against the dev server; self-skips when Chromium isn't installed (`pnpm exec playwright install chromium`). Scope specs by `[data-doc-section]`, select by `data-*` and ARIA, assert ARIA and `hidden` over class strings, and wait for the block's post-init signal. `tabs.spec.ts` is the worked example.
 - A new spec for a fix fails before the fix.
 

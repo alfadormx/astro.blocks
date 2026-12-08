@@ -165,7 +165,8 @@ describe.each(['en', 'es'])('in the %s folder', (lang) => {
         seriesOf([
           { folder: '02-b', title: 'B' },
           { folder: '01-a', title: 'A' },
-        ])
+        ]),
+        'lessons'
       );
       expect(chapters.map((c) => c.folder)).toEqual(['02-b', '01-a']);
     });
@@ -177,7 +178,7 @@ describe.each(['en', 'es'])('in the %s folder', (lang) => {
         codes,
         true
       );
-      const [chapter] = groupChapters(parts, seriesOf([{ folder: '01-a', title: 'A' }]));
+      const [chapter] = groupChapters(parts, seriesOf([{ folder: '01-a', title: 'A' }]), 'lessons');
       expect(chapter).toMatchObject({ folder: '01-a', key: 'a', title: 'A' });
       expect(chapter.parts.map((p) => p.part)).toEqual(['x', 'y']);
     });
@@ -194,7 +195,7 @@ describe.each(['en', 'es'])('in the %s folder', (lang) => {
         codes,
         true
       );
-      const [chapter] = groupChapters(parts, seriesOf([{ folder: '01-a', title: 'A' }]));
+      const [chapter] = groupChapters(parts, seriesOf([{ folder: '01-a', title: 'A' }]), 'lessons');
       expect(chapter.parts.map((p) => p.entry.id)).toEqual([file('seo/01-a/01-x')]);
     });
 
@@ -205,7 +206,7 @@ describe.each(['en', 'es'])('in the %s folder', (lang) => {
         codes,
         true
       );
-      const chapters = groupChapters(parts, seriesOf([]));
+      const chapters = groupChapters(parts, seriesOf([]), 'lessons');
       expect(chapters).toHaveLength(1);
       expect(Object.keys(chapters[0])).toEqual(['parts']);
       expect(chapters[0].parts.map((p) => p.part)).toEqual(['x', 'y']);

@@ -58,5 +58,8 @@ collections:
     preset: part
     series: courses
   guides:
-    preset: doc
+    preset: part
     route: /guides
+    chapters:
+      - { folder: basics, title: Basics }
+      - { folder: advanced, title: Advanced }

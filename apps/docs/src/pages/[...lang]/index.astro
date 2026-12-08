@@ -33,8 +33,8 @@ if (!language) {
 const listFormat = new Intl.ListFormat(language.locale, { type: 'conjunction' });
 
 const docs = await collectionIndex('documentation', I18N.default);
-const titlesIn = (section: string) =>
-  docs.filter((e) => e.data.section === section).map((e) => e.data.title);
+const titlesIn = (chapter: string) =>
+  docs.filter((e) => e.chapter?.key === chapter).map((e) => e.data.title);
 
 /** Soft glows in the palette's own hues, laid over the section's surface. */
 const GLOW =
@@ -67,18 +67,18 @@ const nav: NavigationTreeItem[] = [
 ];
 
 const layers = [
-  { section: 'primitives', copyKey: 'primitives' },
-  { section: 'composite', copyKey: 'composites' },
-  { section: 'layout', copyKey: 'layout' },
+  { chapter: 'primitives', copyKey: 'primitives' },
+  { chapter: 'composite', copyKey: 'composites' },
+  { chapter: 'layout', copyKey: 'layout' },
 ] as const;
 
 const counts = Object.fromEntries(
-  layers.map(({ section, copyKey }) => [copyKey, titlesIn(section).length])
+  layers.map(({ chapter, copyKey }) => [copyKey, titlesIn(chapter).length])
 ) as Record<(typeof layers)[number]['copyKey'], number>;
 
-const layerItems: ItemProps[] = layers.map(({ section, copyKey }) => ({
+const layerItems: ItemProps[] = layers.map(({ chapter, copyKey }) => ({
   title: copy.inside[copyKey].title,
-  content: `**${copy.inside[copyKey].lead}:** ${listFormat.format(titlesIn(section))}.`,
+  content: `**${copy.inside[copyKey].lead}:** ${listFormat.format(titlesIn(chapter))}.`,
   actions: [
     {
       label: copy.inside.count.replace('{count}', String(counts[copyKey])),
@@ -112,7 +112,7 @@ const stats: ItemProps[] = [
 ];
 
 const guideItems: ItemProps[] = docs
-  .filter((e) => e.data.section === 'guides')
+  .filter((e) => e.chapter?.key === 'guides')
   .map((e) => ({
     title: e.data.title,
     content: e.data.description,
